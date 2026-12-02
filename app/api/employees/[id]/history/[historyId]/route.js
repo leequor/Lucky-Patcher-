@@ -1,19 +1,9 @@
 import { authorizeEmployeeRight } from "../../../../../lib/employee-access";
 import { validateEmployeeJobHistoryInput } from "../../../../../lib/employee-job-history-validation.mjs";
+import { employeeJobHistoryMutationResponse } from "../../../../../lib/employee-job-history-response.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-function mapRow(row) {
-  return {
-    id: row.id,
-    effectiveDate: row.effective_date,
-    jobCode: row.jobcode,
-    departmentCode: row.deptcode,
-    action: row.action,
-    salary: row.salary,
-  };
-}
 
 export async function PATCH(request, { params }) {
   const authorization = await authorizeEmployeeRight(request, "historyEdit");
@@ -40,7 +30,7 @@ export async function PATCH(request, { params }) {
   }
 
   try {
-    const { data, error } = await authorization.supabase
+    const { count, error } = await authorization.supabase
       .from("employee_job_history")
       .update({
         effective_date: validation.value.effectiveDate,
@@ -48,12 +38,10 @@ export async function PATCH(request, { params }) {
         deptcode: validation.value.departmentCode,
         action: validation.value.action,
         salary: validation.value.salary,
-      })
+      }, { count: "exact" })
       .eq("id", historyId)
       .eq("employee_id", id)
-      .eq("is_deleted", false)
-      .select("id, effective_date, jobcode, deptcode, action, salary")
-      .maybeSingle();
+      .eq("is_deleted", false);
 
     if (error?.code === "23505") {
       return Response.json(
@@ -68,11 +56,15 @@ export async function PATCH(request, { params }) {
       console.error("Could not update employee job history.", error);
       return Response.json({ error: "Job history could not be updated." }, { status: 500 });
     }
-    if (!data) {
+    if (count === 0) {
       return Response.json({ error: "Job history row was not found." }, { status: 404 });
     }
+    if (count !== 1) {
+      console.error("Employee job history update returned an unexpected row count.", count);
+      return Response.json({ error: "Job history update could not be verified." }, { status: 502 });
+    }
 
-    return Response.json({ history: mapRow(data) });
+    return employeeJobHistoryMutationResponse();
   } catch (error) {
     console.error("Could not reach Supabase while updating employee job history.", error);
     return Response.json(
@@ -92,24 +84,26 @@ export async function DELETE(request, { params }) {
   }
 
   try {
-    const { data, error } = await authorization.supabase
+    const { count, error } = await authorization.supabase
       .from("employee_job_history")
-      .update({ is_deleted: true })
+      .update({ is_deleted: true }, { count: "exact" })
       .eq("id", historyId)
       .eq("employee_id", id)
-      .eq("is_deleted", false)
-      .select("id, effective_date, jobcode, deptcode, action, salary")
-      .maybeSingle();
+      .eq("is_deleted", false);
 
     if (error) {
       console.error("Could not delete employee job history.", error);
       return Response.json({ error: "Job history could not be deleted." }, { status: 500 });
     }
-    if (!data) {
+    if (count === 0) {
       return Response.json({ error: "Job history row was not found." }, { status: 404 });
     }
+    if (count !== 1) {
+      console.error("Employee job history delete returned an unexpected row count.", count);
+      return Response.json({ error: "Job history deletion could not be verified." }, { status: 502 });
+    }
 
-    return Response.json({ history: mapRow(data) });
+    return employeeJobHistoryMutationResponse();
   } catch (error) {
     console.error("Could not reach Supabase while deleting employee job history.", error);
     return Response.json(

@@ -1,5 +1,6 @@
 import { authorizeEmployeeRight } from "../../../../lib/employee-access";
 import { validateEmployeeJobHistoryInput } from "../../../../lib/employee-job-history-validation.mjs";
+import { employeeJobHistoryMutationResponse } from "../../../../lib/employee-job-history-response.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -77,7 +78,7 @@ export async function POST(request, { params }) {
   }
 
   try {
-    const { data, error } = await authorization.supabase
+    const { count, error } = await authorization.supabase
       .from("employee_job_history")
       .insert({
         employee_id: id,
@@ -87,9 +88,7 @@ export async function POST(request, { params }) {
         action: validation.value.action,
         salary: validation.value.salary,
         is_deleted: false,
-      })
-      .select("id, effective_date, jobcode, deptcode, action, salary")
-      .single();
+      }, { count: "exact" });
 
     if (error?.code === "23505") {
       return Response.json(
@@ -104,8 +103,12 @@ export async function POST(request, { params }) {
       console.error("Could not add employee job history.", error);
       return Response.json({ error: "Job history could not be added." }, { status: 500 });
     }
+    if (count !== 1) {
+      console.error("Employee job history insert returned an unexpected row count.", count);
+      return Response.json({ error: "Job history could not be verified." }, { status: 502 });
+    }
 
-    return Response.json({ history: mapRow(data) }, { status: 201 });
+    return employeeJobHistoryMutationResponse(201);
   } catch (error) {
     console.error("Could not reach Supabase while adding employee job history.", error);
     return Response.json(
