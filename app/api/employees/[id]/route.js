@@ -33,7 +33,7 @@ export async function PATCH(request, { params }) {
       .from("users")
       .update(validation.value)
       .eq("id", id)
-      .select("id, name, email, role, created_at")
+      .select("id, name, email, role, created_at, service_date, separation_date, is_deleted")
       .maybeSingle();
 
     if (error?.code === "23505") {
@@ -61,6 +61,48 @@ export async function PATCH(request, { params }) {
     console.error("Could not reach Supabase while updating an employee.", error);
     return Response.json(
       { error: "Employee could not be updated. Check your connection and try again." },
+      { status: 502 },
+    );
+  }
+}
+
+export async function DELETE(request, { params }) {
+  const authorization = await authorizeEmployeeRight(request, "delete");
+  if (authorization.response) return authorization.response;
+
+  const { id } = await params;
+  if (!id) {
+    return Response.json({ error: "Choose a valid employee to delete." }, { status: 400 });
+  }
+
+  try {
+    const { data, error } = await authorization.supabase.rpc("soft_delete_employee", {
+      p_employee_id: id,
+    });
+    if (error) {
+      if (error.code === "42501") {
+        return Response.json(
+          { error: "You are not allowed to delete this employee." },
+          { status: 403 },
+        );
+      }
+      console.error("Could not soft delete employee.", error);
+      return Response.json(
+        { error: "Employee could not be deleted." },
+        { status: 500 },
+      );
+    }
+    if (!data?.success) {
+      return Response.json(
+        { error: "Employee was not found or is not available." },
+        { status: 404 },
+      );
+    }
+    return Response.json({ employee: data.employee });
+  } catch (error) {
+    console.error("Could not reach Supabase while deleting an employee.", error);
+    return Response.json(
+      { error: "Employee could not be deleted. Check your connection and try again." },
       { status: 502 },
     );
   }

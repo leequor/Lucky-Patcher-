@@ -9,9 +9,11 @@ function getValues(employee) {
         name: employee.name || "",
         email: employee.email || "",
         role: employee.role || "user",
+        serviceDate: employee.service_date || "",
+        separationDate: employee.separation_date || "",
         password: "",
       }
-    : { name: "", email: "", role: "user", password: "" };
+    : { name: "", email: "", role: "user", serviceDate: "", separationDate: "", password: "" };
 }
 
 export default function EmployeeForm({
@@ -147,6 +149,40 @@ export default function EmployeeForm({
             <option value="superadmin">Superadmin</option>
           </select>
           {errors.role && <p className="mt-1 text-sm text-rose-700">{errors.role}</p>}
+        </div>
+        <div>
+          <label className="text-sm font-medium text-slate-700" htmlFor="employee-service-date">
+            Service date
+          </label>
+          <input
+            aria-invalid={Boolean(errors.serviceDate)}
+            className={inputClass}
+            id="employee-service-date"
+            name="serviceDate"
+            onChange={updateField}
+            type="date"
+            value={values.serviceDate}
+          />
+          {errors.serviceDate && (
+            <p className="mt-1 text-sm text-rose-700">{errors.serviceDate}</p>
+          )}
+        </div>
+        <div>
+          <label className="text-sm font-medium text-slate-700" htmlFor="employee-separation-date">
+            Separation date
+          </label>
+          <input
+            aria-invalid={Boolean(errors.separationDate)}
+            className={inputClass}
+            id="employee-separation-date"
+            name="separationDate"
+            onChange={updateField}
+            type="date"
+            value={values.separationDate}
+          />
+          {errors.separationDate && (
+            <p className="mt-1 text-sm text-rose-700">{errors.separationDate}</p>
+          )}
         </div>
         {mode !== "edit" && (
           <div>

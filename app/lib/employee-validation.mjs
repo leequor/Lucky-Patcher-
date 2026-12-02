@@ -7,6 +7,10 @@ export function validateEmployeeInput(input, { editing = false } = {}) {
     typeof input?.role === "string" ? input.role.trim().toLowerCase() : "";
   const password =
     typeof input?.password === "string" ? input.password : "";
+  const serviceDate =
+    typeof input?.serviceDate === "string" ? input.serviceDate.trim() : "";
+  const separationDate =
+    typeof input?.separationDate === "string" ? input.separationDate.trim() : "";
 
   const errors = {};
 
@@ -26,6 +30,22 @@ export function validateEmployeeInput(input, { editing = false } = {}) {
     errors.role = "Choose a valid employee role.";
   }
 
+  for (const [field, value, label] of [
+    ["serviceDate", serviceDate, "service date"],
+    ["separationDate", separationDate, "separation date"],
+  ]) {
+    if (value && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      errors[field] = `Enter a valid ${label}.`;
+    }
+  }
+  if (
+    serviceDate &&
+    separationDate &&
+    new Date(separationDate) < new Date(serviceDate)
+  ) {
+    errors.separationDate = "Separation date cannot be before the service date.";
+  }
+
   if (!editing) {
     if (!password) {
       errors.password = "Password is required.";
@@ -38,7 +58,20 @@ export function validateEmployeeInput(input, { editing = false } = {}) {
 
   return {
     value: editing
-      ? { name, email, role }
-      : { name, email, role, password },
+      ? {
+          name,
+          email,
+          role,
+          service_date: serviceDate || null,
+          separation_date: separationDate || null,
+        }
+      : {
+          name,
+          email,
+          role,
+          password,
+          service_date: serviceDate || null,
+          separation_date: separationDate || null,
+        },
   };
 }

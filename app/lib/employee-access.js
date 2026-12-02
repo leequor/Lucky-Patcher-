@@ -4,6 +4,8 @@ const EMPLOYEE_RIGHTS = {
   view: "employees.view",
   add: "employees.add",
   edit: "employees.edit",
+  delete: "employees.delete",
+  restore: "employees.restore",
 };
 
 export function getEmployeeRights(request) {

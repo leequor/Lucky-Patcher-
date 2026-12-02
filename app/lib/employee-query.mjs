@@ -5,6 +5,7 @@ export function parseEmployeeListParams(searchParams) {
   const rawPageSize = searchParams.get("pageSize") || String(EMPLOYEE_PAGE_SIZE);
   const search = (searchParams.get("search") || "").trim();
   const role = searchParams.get("role") || "all";
+  const status = searchParams.get("status") || "active";
 
   const page = Number(rawPage);
   const pageSize = Number(rawPageSize);
@@ -18,11 +19,14 @@ export function parseEmployeeListParams(searchParams) {
   if (!["all", "superadmin", "admin", "user"].includes(role)) {
     return { error: "Choose a valid employee role." };
   }
+  if (!["active", "deleted"].includes(status)) {
+    return { error: "Status must be active or deleted." };
+  }
   if (search.length > 100) {
     return { error: "Search must be 100 characters or fewer." };
   }
 
-  return { filters: { search, role, page, pageSize } };
+  return { filters: { search, role, status, page, pageSize } };
 }
 
 export function escapeEmployeeSearch(search) {
