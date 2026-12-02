@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { EMPLOYEE_PAGE_SIZE } from "../lib/employee-query.mjs";
+import EmployeeForm from "./employee-form";
 import { getSupabaseClient } from "./supabase-client";
 
 export default function EmployeeList() {
@@ -16,6 +17,10 @@ export default function EmployeeList() {
   const [employees, setEmployees] = useState([]);
   const [total, setTotal] = useState(0);
   const [canView, setCanView] = useState(null);
+  const [rights, setRights] = useState(null);
+  const [activeForm, setActiveForm] = useState(null);
+  const [notice, setNotice] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [state, setState] = useState({ kind: "loading", message: "" });
 
   useEffect(() => {
@@ -57,6 +62,11 @@ export default function EmployeeList() {
         }
         if (!response.ok) throw new Error(result.error || "Employee access could not be checked.");
         setCanView(result.canViewEmployees === true);
+        setRights({
+          view: result.canViewEmployees,
+          add: result.canAddEmployees,
+          edit: result.canEditEmployees,
+        });
         if (!result.canViewEmployees) {
           setState({ kind: "forbidden", message: "You do not have the Employee view right." });
         }
@@ -107,7 +117,7 @@ export default function EmployeeList() {
 
     loadEmployees();
     return () => controller.abort();
-  }, [accessToken, canView, filters, page, router]);
+  }, [accessToken, canView, filters, page, reloadKey, router]);
 
   function submitFilters(event) {
     event.preventDefault();
@@ -143,8 +153,29 @@ export default function EmployeeList() {
           <Link className="text-sm font-semibold text-indigo-700" href="/">Dashboard</Link>
         </div>
 
+        {notice && (
+          <p className="mb-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            {notice}
+          </p>
+        )}
+
+        {activeForm && (
+          <EmployeeForm
+            accessToken={accessToken}
+            employee={activeForm.employee}
+            mode={activeForm.mode}
+            onAuthExpired={() => router.replace("/login")}
+            onCancel={() => setActiveForm(null)}
+            onSuccess={(message) => {
+              setActiveForm(null);
+              setNotice(message);
+              setReloadKey((current) => current + 1);
+            }}
+          />
+        )}
+
         <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
             <form className="flex flex-wrap gap-2" onSubmit={submitFilters}>
               <input
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
@@ -169,6 +200,15 @@ export default function EmployeeList() {
                 Search
               </button>
             </form>
+            {rights?.add && (
+              <button
+                className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white"
+                onClick={() => setActiveForm({ mode: "add", employee: null })}
+                type="button"
+              >
+                Add employee
+              </button>
+            )}
           </div>
 
           {state.kind === "loading" && <p className="p-6 text-sm text-slate-600">Loading employees...</p>}
@@ -186,6 +226,7 @@ export default function EmployeeList() {
                         <th className="px-4 py-3">Email</th>
                         <th className="px-4 py-3">Role</th>
                         <th className="px-4 py-3">Joined</th>
+                        {rights?.edit && <th className="px-4 py-3 text-right">Actions</th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -199,6 +240,17 @@ export default function EmployeeList() {
                               ? new Date(employee.created_at).toLocaleDateString()
                               : "-"}
                           </td>
+                          {rights?.edit && (
+                            <td className="px-4 py-3 text-right">
+                              <button
+                                className="text-sm font-semibold text-indigo-700"
+                                onClick={() => setActiveForm({ mode: "edit", employee })}
+                                type="button"
+                              >
+                                Edit
+                              </button>
+                            </td>
+                          )}
                         </tr>
                       ))}
                     </tbody>
