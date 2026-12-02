@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { EMPLOYEE_PAGE_SIZE } from "../lib/employee-query.mjs";
 import EmployeeForm from "./employee-form";
+import EmployeeJobHistory from "./employee-job-history";
 import { getSupabaseClient } from "./supabase-client";
 
 export default function EmployeeList() {
@@ -25,6 +26,7 @@ export default function EmployeeList() {
   const [pendingAction, setPendingAction] = useState(null);
   const [actionError, setActionError] = useState("");
   const [isMutating, setIsMutating] = useState(false);
+  const [expandedEmployee, setExpandedEmployee] = useState(null);
   const [state, setState] = useState({ kind: "loading", message: "" });
 
   useEffect(() => {
@@ -72,6 +74,10 @@ export default function EmployeeList() {
           edit: result.canEditEmployees,
           delete: result.canDeleteEmployees,
           restore: result.canRestoreEmployees,
+          historyView: result.canViewEmployeeHistory,
+          historyAdd: result.canAddEmployeeHistory,
+          historyEdit: result.canEditEmployeeHistory,
+          historyDelete: result.canDeleteEmployeeHistory,
         });
         if (!result.canViewEmployees) {
           setState({ kind: "forbidden", message: "You do not have the Employee view right." });
@@ -279,7 +285,8 @@ export default function EmployeeList() {
                     </thead>
                     <tbody>
                       {employees.map((employee) => (
-                        <tr className="border-t border-slate-100" key={employee.id}>
+                        <Fragment key={employee.id}>
+                        <tr className="border-t border-slate-100">
                           <td className="px-4 py-3 font-semibold">{employee.name || "-"}</td>
                           <td className="px-4 py-3">{employee.email || "-"}</td>
                           <td className="px-4 py-3 capitalize">{employee.role}</td>
@@ -302,6 +309,19 @@ export default function EmployeeList() {
                               )
                             ) : (
                               <>
+                                {rights?.historyView && (
+                                  <button
+                                    className="mr-3 text-sm font-semibold text-slate-700"
+                                    onClick={() =>
+                                      setExpandedEmployee((current) =>
+                                        current === employee.id ? null : employee.id,
+                                      )
+                                    }
+                                    type="button"
+                                  >
+                                    {expandedEmployee === employee.id ? "Hide history" : "Job history"}
+                                  </button>
+                                )}
                                 {rights?.edit && (
                               <button
                                 className="text-sm font-semibold text-indigo-700"
@@ -324,6 +344,19 @@ export default function EmployeeList() {
                             )}
                           </td>
                         </tr>
+                        {expandedEmployee === employee.id && (
+                          <tr className="border-t border-slate-100">
+                            <td className="p-4" colSpan="6">
+                              <EmployeeJobHistory
+                                accessToken={accessToken}
+                                employee={employee}
+                                onAuthExpired={() => router.replace("/login")}
+                                rights={rights}
+                              />
+                            </td>
+                          </tr>
+                        )}
+                        </Fragment>
                       ))}
                     </tbody>
                   </table>
