@@ -9,5 +9,7 @@ export async function GET(request) {
 
   return Response.json({
     canViewEmployees: access.rights.view,
+    canAddEmployees: access.rights.add,
+    canEditEmployees: access.rights.edit,
   });
 }

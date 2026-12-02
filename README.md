@@ -42,7 +42,7 @@ Users with the `departments.view` right can open the Departments page from the d
 
 Users with the `jobs.view` right can open the Jobs page from the dashboard. The module supports job code/title/description search, active and deleted status filters, pagination, and add/edit/delete/restore actions according to the matching job rights.
 
-Users with the `employees.view` right can open the Employees page from the dashboard. The list supports searching by name, email, role, or account ID, role filtering, and pagination.
+Users with the `employees.view` right can open the Employees page from the dashboard. The list supports searching by name, email, role, or account ID, role filtering, and pagination. Users with `employees.add` can create authenticated employee accounts and set an initial profile role. Users with `employees.edit` can update employee name, email, and role from the employee list.
 
 ### S2-DBA-01: Customer and Product Active Views and Indexes
 
