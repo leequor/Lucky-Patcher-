@@ -22,6 +22,38 @@ export default function HomeContent() {
   const [canViewProducts, setCanViewProducts] = useState(false);
   const [canViewDepartments, setCanViewDepartments] = useState(false);
   const [canViewJobs, setCanViewJobs] = useState(false);
+  const [canViewEmployees, setCanViewEmployees] = useState(false);
+
+  useEffect(() => {
+    if (!session?.access_token) {
+      setCanViewEmployees(false);
+      return undefined;
+    }
+
+    let active = true;
+
+    fetch("/api/employees/access", {
+      cache: "no-store",
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    })
+      .then(async (response) => {
+        if (!active) return;
+        if (!response.ok) {
+          setCanViewEmployees(false);
+          return;
+        }
+
+        const access = await response.json();
+        if (active) setCanViewEmployees(access.canViewEmployees === true);
+      })
+      .catch(() => {
+        if (active) setCanViewEmployees(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [session]);
 
   useEffect(() => {
     if (!session?.access_token) {
@@ -302,6 +334,14 @@ export default function HomeContent() {
                 href="/jobs"
               >
                 Jobs
+              </Link>
+            )}
+            {canViewEmployees && (
+              <Link
+                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-50"
+                href="/employees"
+              >
+                Employees
               </Link>
             )}
             <span>{session.user.email}</span>
