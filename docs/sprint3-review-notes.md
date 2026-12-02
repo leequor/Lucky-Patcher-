@@ -13,3 +13,16 @@
 - `npm.cmd test` — passed; 59 tests.
 - `npm.cmd run build` — passed.
 - No live Supabase data or browser screenshot was captured for this review.
+
+## S3-DEV-08: Restrict job history and salary visibility
+
+- The employee timeline UI is rendered only when the user has `employees.history.view`.
+- The history API checks that right before returning job rows, including salary.
+- Row Level Security on `employee_job_history` uses the same view right for SELECT access.
+- Add, edit, and delete endpoints continue to enforce their individual action rights and now return only a success indicator; they do not return salary or other history data.
+
+### Verification
+
+- `npm.cmd test` — passed; 59 tests.
+- `npm.cmd run build` — passed.
+- No live Supabase RLS query or browser screenshot was captured for this review.
