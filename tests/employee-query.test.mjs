@@ -12,9 +12,10 @@ describe("employee list query", () => {
       pageSize: "20",
       search: " Admin ",
       role: "admin",
+      status: "deleted",
     });
     assert.deepEqual(parseEmployeeListParams(params), {
-      filters: { search: "Admin", role: "admin", page: 2, pageSize: 20 },
+      filters: { search: "Admin", role: "admin", status: "deleted", page: 2, pageSize: 20 },
     });
   });
 

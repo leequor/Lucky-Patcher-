@@ -17,6 +17,8 @@ describe("employee validation", () => {
           email: "ada@example.com",
           role: "admin",
           password: "secret1",
+          service_date: null,
+          separation_date: null,
         },
       },
     );
@@ -33,6 +35,8 @@ describe("employee validation", () => {
           name: "Ada Lovelace",
           email: "ada@example.com",
           role: "user",
+          service_date: null,
+          separation_date: null,
         },
       },
     );

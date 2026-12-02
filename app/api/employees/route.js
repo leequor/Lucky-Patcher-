@@ -15,10 +15,7 @@ export async function GET(request) {
     return Response.json({ error: parsed.error }, { status: 400 });
   }
 
-  const authorization = await authorizeEmployeeRight(request, "view");
-  if (authorization.response) return authorization.response;
-
-  const { search, role, page, pageSize } = parsed.filters;
+  const { search, role, status, page, pageSize } = parsed.filters;
   const firstRow = (page - 1) * pageSize;
   if (!Number.isSafeInteger(firstRow) || !Number.isSafeInteger(firstRow + pageSize - 1)) {
     return Response.json(
@@ -27,13 +24,18 @@ export async function GET(request) {
     );
   }
 
-  let query = authorization.supabase
-    .from("users")
-    .select("id, name, email, role, created_at", { count: "exact" })
+  const authorizationRight = status === "deleted" ? "restore" : "view";
+  const listedAuthorization = await authorizeEmployeeRight(request, authorizationRight);
+  if (listedAuthorization.response) return listedAuthorization.response;
+
+  let query = listedAuthorization.supabase
+    .from(status === "active" ? "employee_active" : "users")
+    .select("id, name, email, role, created_at, service_date, separation_date, is_deleted", { count: "exact" })
     .order("name", { ascending: true, nullsFirst: false })
     .range(firstRow, firstRow + pageSize - 1);
 
   if (role !== "all") query = query.eq("role", role);
+  if (status === "deleted") query = query.eq("is_deleted", true);
 
   const safeSearch = escapeEmployeeSearch(search);
   if (safeSearch) {
@@ -150,9 +152,11 @@ export async function POST(request) {
         name: validation.value.name,
         email: validation.value.email,
         role: validation.value.role,
+        service_date: validation.value.service_date,
+        separation_date: validation.value.separation_date,
       })
       .eq("id", data.user.id)
-      .select("id, name, email, role, created_at")
+      .select("id, name, email, role, created_at, service_date, separation_date, is_deleted")
       .maybeSingle();
 
     if (profileError) {

@@ -12,7 +12,7 @@ export default function EmployeeList() {
   const [accessToken, setAccessToken] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [roleInput, setRoleInput] = useState("all");
-  const [filters, setFilters] = useState({ search: "", role: "all" });
+  const [filters, setFilters] = useState({ search: "", role: "all", status: "active" });
   const [page, setPage] = useState(1);
   const [employees, setEmployees] = useState([]);
   const [total, setTotal] = useState(0);
@@ -21,6 +21,10 @@ export default function EmployeeList() {
   const [activeForm, setActiveForm] = useState(null);
   const [notice, setNotice] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [statusInput, setStatusInput] = useState("active");
+  const [pendingAction, setPendingAction] = useState(null);
+  const [actionError, setActionError] = useState("");
+  const [isMutating, setIsMutating] = useState(false);
   const [state, setState] = useState({ kind: "loading", message: "" });
 
   useEffect(() => {
@@ -66,6 +70,8 @@ export default function EmployeeList() {
           view: result.canViewEmployees,
           add: result.canAddEmployees,
           edit: result.canEditEmployees,
+          delete: result.canDeleteEmployees,
+          restore: result.canRestoreEmployees,
         });
         if (!result.canViewEmployees) {
           setState({ kind: "forbidden", message: "You do not have the Employee view right." });
@@ -89,6 +95,7 @@ export default function EmployeeList() {
       pageSize: String(EMPLOYEE_PAGE_SIZE),
       search: filters.search,
       role: filters.role,
+      status: filters.status,
     });
 
     async function loadEmployees() {
@@ -122,7 +129,39 @@ export default function EmployeeList() {
   function submitFilters(event) {
     event.preventDefault();
     setPage(1);
-    setFilters({ search: searchInput.trim(), role: roleInput });
+    setFilters({ search: searchInput.trim(), role: roleInput, status: statusInput });
+  }
+
+  async function confirmAction() {
+    if (!pendingAction) return;
+    setActionError("");
+    setIsMutating(true);
+    try {
+      const isRestore = pendingAction.action === "restore";
+      const endpoint = isRestore
+        ? `/api/employees/${encodeURIComponent(pendingAction.employee.id)}/restore`
+        : `/api/employees/${encodeURIComponent(pendingAction.employee.id)}`;
+      const response = await fetch(endpoint, {
+        method: isRestore ? "POST" : "DELETE",
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      const result = await response.json();
+      if (response.status === 401) {
+        router.replace("/login");
+        return;
+      }
+      if (!response.ok) {
+        setActionError(result.error || "Employee could not be updated.");
+        return;
+      }
+      setPendingAction(null);
+      setNotice(isRestore ? "Employee restored." : "Employee moved to deleted records.");
+      setReloadKey((current) => current + 1);
+    } catch {
+      setActionError("We couldn't reach the server. Check your connection and try again.");
+    } finally {
+      setIsMutating(false);
+    }
   }
 
   if (state.kind === "forbidden") {
@@ -193,6 +232,14 @@ export default function EmployeeList() {
                 <option value="admin">Admin</option>
                 <option value="user">User</option>
               </select>
+              <select
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                value={statusInput}
+                onChange={(event) => setStatusInput(event.target.value)}
+              >
+                <option value="active">Active</option>
+                <option value="deleted">Deleted</option>
+              </select>
               <button
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold"
                 type="submit"
@@ -225,8 +272,9 @@ export default function EmployeeList() {
                         <th className="px-4 py-3">Name</th>
                         <th className="px-4 py-3">Email</th>
                         <th className="px-4 py-3">Role</th>
-                        <th className="px-4 py-3">Joined</th>
-                        {rights?.edit && <th className="px-4 py-3 text-right">Actions</th>}
+                        <th className="px-4 py-3">Service date</th>
+                        <th className="px-4 py-3">Separation date</th>
+                        <th className="px-4 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -236,12 +284,25 @@ export default function EmployeeList() {
                           <td className="px-4 py-3">{employee.email || "-"}</td>
                           <td className="px-4 py-3 capitalize">{employee.role}</td>
                           <td className="px-4 py-3 text-slate-600">
-                            {employee.created_at
-                              ? new Date(employee.created_at).toLocaleDateString()
-                              : "-"}
+                            {employee.service_date || "-"}
                           </td>
-                          {rights?.edit && (
-                            <td className="px-4 py-3 text-right">
+                          <td className="px-4 py-3 text-slate-600">
+                            {employee.separation_date || "-"}
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            {filters.status === "deleted" ? (
+                              rights?.restore && (
+                                <button
+                                  className="text-sm font-semibold text-emerald-700"
+                                  onClick={() => setPendingAction({ action: "restore", employee })}
+                                  type="button"
+                                >
+                                  Restore
+                                </button>
+                              )
+                            ) : (
+                              <>
+                                {rights?.edit && (
                               <button
                                 className="text-sm font-semibold text-indigo-700"
                                 onClick={() => setActiveForm({ mode: "edit", employee })}
@@ -249,8 +310,19 @@ export default function EmployeeList() {
                               >
                                 Edit
                               </button>
-                            </td>
-                          )}
+                                )}
+                                {rights?.delete && (
+                                  <button
+                                    className="ml-3 text-sm font-semibold text-rose-700"
+                                    onClick={() => setPendingAction({ action: "delete", employee })}
+                                    type="button"
+                                  >
+                                    Delete
+                                  </button>
+                                )}
+                              </>
+                            )}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -272,6 +344,40 @@ export default function EmployeeList() {
             </>
           )}
         </section>
+        {pendingAction && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
+            <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+              <h2 className="text-lg font-semibold">
+                {pendingAction.action === "restore" ? "Restore employee?" : "Delete employee?"}
+              </h2>
+              <p className="mt-2 text-sm text-slate-600">
+                {pendingAction.employee.name || pendingAction.employee.email}
+              </p>
+              {actionError && <p className="mt-3 text-sm text-rose-700">{actionError}</p>}
+              <div className="mt-5 flex justify-end gap-3">
+                <button
+                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm"
+                  onClick={() => setPendingAction(null)}
+                  type="button"
+                >
+                  Cancel
+                </button>
+                <button
+                  className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                  disabled={isMutating}
+                  onClick={confirmAction}
+                  type="button"
+                >
+                  {isMutating
+                    ? "Working..."
+                    : pendingAction.action === "restore"
+                      ? "Restore"
+                      : "Delete"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </main>
   );
