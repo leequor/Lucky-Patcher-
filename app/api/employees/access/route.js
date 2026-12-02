@@ -13,5 +13,9 @@ export async function GET(request) {
     canEditEmployees: access.rights.edit,
     canDeleteEmployees: access.rights.delete,
     canRestoreEmployees: access.rights.restore,
+    canViewEmployeeHistory: access.rights.historyView,
+    canAddEmployeeHistory: access.rights.historyAdd,
+    canEditEmployeeHistory: access.rights.historyEdit,
+    canDeleteEmployeeHistory: access.rights.historyDelete,
   });
 }

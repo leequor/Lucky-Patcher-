@@ -44,6 +44,8 @@ Users with the `jobs.view` right can open the Jobs page from the dashboard. The 
 
 Users with the `employees.view` right can open the Employees page from the dashboard. The list supports searching by name, email, role, or account ID, role and active/deleted filtering, and pagination. Users with `employees.add` can create authenticated employee accounts and set an initial profile role and service/separation dates. Users with `employees.edit` can update employee details and dates. Users with `employees.delete` or `employees.restore` can soft-delete or restore employee profiles; deletion records the separation date when it is not already set.
 
+The employee Job History panel records promotions, transfers, and initial assignments with an effective date, job, optional department, and salary. Matching `employees.history.view`, `employees.history.add`, `employees.history.edit`, and `employees.history.delete` rights control access to history actions.
+
 ### S2-DBA-01: Customer and Product Active Views and Indexes
 
 The database migration `20261122160000_customer_product_active_indexes.sql` creates the `customer_active` and `product_active` views and supporting indexes for active customer and product searches.

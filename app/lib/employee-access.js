@@ -6,6 +6,10 @@ const EMPLOYEE_RIGHTS = {
   edit: "employees.edit",
   delete: "employees.delete",
   restore: "employees.restore",
+  historyView: "employees.history.view",
+  historyAdd: "employees.history.add",
+  historyEdit: "employees.history.edit",
+  historyDelete: "employees.history.delete",
 };
 
 export function getEmployeeRights(request) {
