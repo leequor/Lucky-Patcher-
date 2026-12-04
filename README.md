@@ -46,6 +46,8 @@ Users with the `employees.view` right can open the Employees page from the dashb
 
 The employee Job History panel records promotions, transfers, and initial assignments with an effective date, job, optional department, and salary. Matching `employees.history.view`, `employees.history.add`, `employees.history.edit`, and `employees.history.delete` rights control access to history actions.
 
+Users with the `sales.view` right can open the Sales page from the dashboard. The page lists sales with transaction, customer, salesperson, and sale-date fields and supports transaction/customer-code search. Users with `sales.add` can create a new sale from customer and salesperson dropdowns; the database sequence generates the next `S000001`-style transaction number. The `20261204120000_create_sales_header.sql` migration creates the sale table, active view, indexes, Row Level Security policies, transaction-number function, and audit trigger.
+
 ### S2-DBA-01: Customer and Product Active Views and Indexes
 
 The database migration `20261122160000_customer_product_active_indexes.sql` creates the `customer_active` and `product_active` views and supporting indexes for active customer and product searches.
