@@ -1,5 +1,7 @@
 # Sprint 2 — Mid-Sprint Check
 
+> **Latest checkpoint: 2026-12-05.** The November 21 checkpoint is retained below. This later recovery check is not a backdated mid-sprint meeting.
+
 **Purpose:** S2-SM-03 (issue #94) — progress review and impediment record.
 **Scope:** Sprint 2 issues #67–#96.
 **Date:** 2026-11-21
@@ -65,3 +67,21 @@ Full register: `IMPEDIMENT_LOG.md`.
 
 - Issue #94: https://github.com/leequor/Lucky-Patcher-/issues/94
 - `docs/scrum/SPRINT_2_BURNDOWN.md`, `docs/scrum/IMPEDIMENT_LOG.md`
+
+## Recovery check — 2026-12-05
+
+Sprint 2's recorded iteration ended November 23. Current completion is **21/30 issues**, versus **10/30** at that boundary. The remaining nine issues keep their Sprint 2 identity so late work remains visible.
+
+| Member | Closed / assigned | Current impediment | Next action / evidence target |
+|---|---:|---|---|
+| `SabridoRian` — Developer | 8 / 8 | No remaining Sprint 2 implementation issue | Provide any clarification needed by #84 QA; no new implementation is assigned by this report. |
+| `eoh-navi` — DBA | 6 / 6 | Clean rebuild / current shared-environment state not verified in this pass | Link the relevant migration and database evidence for the QA owner; final rebuild evidence belongs to #170. |
+| `Jaymark-DG` — Tester | 4 / 6 | #84 permission execution, #86 bug/fix verification open | Attach role matrix results and defect/retest links before the release decision. |
+| `takt-axl` — UI/UX | 3 / 5 | #89 handoff and #91 usability review open | Link actual artifacts and findings before final design acceptance. |
+| `leequor` — Scrum Master | 0 / 5 | PRs #120–#124 await independent review; team acceptance is not recorded | Publish this checkpoint and request acceptance through the existing review workflow. |
+
+**Resolved since the old checkpoint:** #71/#72 implementation PRs merged; #73/#74 closed; all six Sprint 2 DBA issues closed; design #87/#88/#90 closed; regression #85 and lifecycle #83 closed. PR #99 is closed; PR #97 is still titled `-- ignore --` and is excluded from completion/forecast credit.
+
+**Escalation record:** this report and its linked issue update expose remaining risks for the team. No stand-up, chat delivery, owner response, or escalation meeting is claimed. `leequor` checks for an owner response at the next actual team check and records the receipt. If a blocker remains unresolved for two working days after acknowledgement, escalate to the team lead/instructor with the evidence link.
+
+**Verification:** reviewed current issue/PR states and committed documentation at `d613ea1`; `npm.cmd test` passed 65/65 units on December 5. Live database, browser acceptance, and ceremony attendance remain unverified. The updated register follows in `IMPEDIMENT_LOG.md`.
