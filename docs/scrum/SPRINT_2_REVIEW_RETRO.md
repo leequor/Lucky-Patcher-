@@ -1,5 +1,7 @@
 # Sprint 2 — Review and Retrospective Report
 
+> **Latest checkpoint: 2026-12-05.** The November 21 report is preserved below. The current evidence review follows it. A completed review meeting or demo is still not evidenced.
+
 **Purpose:** S2-SM-05 (issue #96) — Sprint 2 review evidence, demo checklist and retrospective observations.
 **Scope:** Sprint 2 issues #67–#96.
 **Date:** 2026-11-21
@@ -79,3 +81,30 @@ These are observations and proposals, not agreed retrospective decisions. Team v
 
 - Issue #96: https://github.com/leequor/Lucky-Patcher-/issues/96
 - `docs/scrum/SPRINT_2_BURNDOWN.md`, `docs/scrum/SPRINT_2_MID_SPRINT.md`, `docs/scrum/IMPEDIMENT_LOG.md`, `docs/scrum/SPRINT_2_RETRO_FOLLOWUP.md`
+
+## Updated review and retrospective preparation — 2026-12-05
+
+**Goal status:** implementation has advanced, but acceptance is incomplete. Current closure is 21/30; the historical November 23 sprint boundary was 10/30. No new ceremony or demonstration was performed for this document.
+
+| Goal element | Current repository evidence | Remaining acceptance |
+|---|---|---|
+| Customer / Product CRUD and lifecycle | #67–#72 closed; corresponding implementation merged | Demo and current environment acceptance |
+| Dated prices, current price and per-action rights | #73/#74 closed; PRs #188/#189 merged | #84 role-specific allow/deny results |
+| Views, indexes, constraints, historical-price query, seed and integrity checks | #75–#80 closed; DBA reports committed | Final environment / clean-rebuild evidence is separate from code presence |
+| Lifecycle and regression verification | #83/#85 closed; PRs #202/#201 merged | #86 defect/retest reconciliation; historical baseline is retained |
+| Design artifacts | #87/#88/#90 closed | #89 handoff and #91 usability review |
+| Scrum deliverables | PRs #120–#124 prepared and refreshed | Teammate approval, merge, team confirmation and actual demo evidence |
+
+**Demo sequence to execute:** D1–D10 above remain the script. Proposed speakers: `leequor` introduces the board and scope; `SabridoRian` demonstrates customer/product/price flows; `eoh-navi` explains query/integrity evidence; `Jaymark-DG` presents rights and regression results; `takt-axl` covers usability. Speaker agreement, rehearsal, demo receipts, and attendance are pending. Use sanitized screenshots or a local recording as backup and label them with their real environment/date.
+
+### Proposed retrospective actions
+
+| Priority | Observation / evidence | Proposed owner | Measure and next trigger | Status |
+|---|---|---|---|---|
+| 1 | QA acceptance #84/#86 and UI acceptance #89/#91 remain open after the sprint window | `Jaymark-DG` / `takt-axl`; `leequor` facilitates | Each issue has an artifact and acceptance result before final release review | Proposed; owners have not confirmed new commitments |
+| 2 | All five Scrum PRs remain unapproved | Independent teammate reviewer | One actual review per PR; no self-approval or admin bypass | Awaiting review |
+| 3 | Calendar and issue-state history give different answers from current closure totals | `leequor` | Every checkpoint reports both sprint-boundary and current counts | Applied in December 5 reports |
+
+Keep the earlier six observations as historical inputs. The team chooses at most three actions at the next actual retrospective and records accept/amend/reject, owner, target and receipt. No sentiment, team maturity, attendance, or action-completion score can be inferred from the available records.
+
+**Verification:** the December 5 unit run at `d613ea1` passed **65/65**. Existing DBA/tester documents are attributed evidence, not a fresh live test by the Scrum Master. #96 stays open until a real demo and the document's review/merge requirements are satisfied.
