@@ -8,7 +8,7 @@ The dated snapshot records **Sprint 1: 20/20**, **Sprint 2: 21/30**, **Sprint 3:
 
 ## Task coverage
 
-Existing Sprint 2 PRs are refreshed individually. Sprint 3–4 records and common evidence share one documentation review. A prepared report stays open until its actual acceptance requirements and the [Definition of Done](../working-agreement.md) are met.
+Existing Sprint 2 PRs are refreshed individually. Sprint 3–4 records and common evidence are in [PR #210](https://github.com/leequor/Lucky-Patcher-/pull/210). A prepared report stays open until its actual acceptance requirements and the [Definition of Done](../working-agreement.md) are met.
 
 | Issue / plan ID | Deliverable | Review / remaining acceptance |
 |---|---|---|
@@ -35,6 +35,8 @@ Existing Sprint 2 PRs are refreshed individually. Sprint 3–4 records and commo
 - The [saved issue/timeline inputs](data/2026-12-05-snapshot.json), [derived throughput](data/2026-12-05-throughput.json), [Sprint 2 daily CSV](data/2026-12-05-sprint-2-burndown.csv), and [burndown chart](visuals/2026-12-05-sprint-2-burndown.svg) support the counts. UTC daily values include a partial December 5 snapshot.
 - `npm.cmd test` on application commit `d613ea1` passed **65 tests, 0 failed** on December 5. No live Supabase, browser acceptance, production build rerun, demo or deployment was performed for this Scrum pass.
 - The active `main` ruleset requires a pull request and **one teammate approval**. The Scrum Master's own PRs cannot be self-approved.
+- The [GitHub tracking audit](data/2026-12-05-tracking-audit.json) records all six Scrum PRs open and unmerged, their documentation-only paths, and verified milestone/iteration grouping. Its PR hashes identify the checkpoint before this audit file was added.
+- Changes continue through PR branches only. No self-approval or merge was performed. Further direct issue/project status updates are deferred; existing issue states remain open while acceptance and review are pending.
 
 Rebuild or verify the saved analytics without network access or extra packages:
 

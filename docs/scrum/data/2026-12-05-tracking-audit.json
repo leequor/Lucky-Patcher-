@@ -1,0 +1,179 @@
+{
+  "verifiedAt": "2026-12-05T12:31:32.9313735+08:00",
+  "repository": "leequor/Lucky-Patcher-",
+  "userConstraint": "Pull requests only; no self-approval or merging of own PRs. Further direct issue/project updates are deferred.",
+  "pullRequests": [
+    {
+      "number": 210,
+      "state": "OPEN",
+      "mergedAt": null,
+      "reviewDecision": "REVIEW_REQUIRED",
+      "headRefOid": "c53ed7e781d1f5eb451678a8340ee93bad9f0fe8",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/210",
+      "paths": [
+        "README.md",
+        "docs/scrum/FINAL_PEER_EVALUATIONS.md",
+        "docs/scrum/FINAL_PROJECT_REVIEW.md",
+        "docs/scrum/README.md",
+        "docs/scrum/SPRINT_3_CARRYOVER.md",
+        "docs/scrum/SPRINT_3_MID_SPRINT.md",
+        "docs/scrum/SPRINT_3_PLAN.md",
+        "docs/scrum/SPRINT_3_REVIEW_RETRO.md",
+        "docs/scrum/SPRINT_3_VELOCITY_RISKS.md",
+        "docs/scrum/SPRINT_4_MID_SPRINT.md",
+        "docs/scrum/SPRINT_4_PLAN.md",
+        "docs/scrum/SPRINT_4_RELEASE_DEMO.md",
+        "docs/scrum/data/2026-12-05-snapshot.json",
+        "docs/scrum/data/2026-12-05-sprint-2-burndown.csv",
+        "docs/scrum/data/2026-12-05-throughput.json",
+        "docs/scrum/refresh-metrics.mjs",
+        "docs/scrum/visuals/2026-12-05-sprint-2-burndown.svg",
+        "docs/scrum/visuals/2026-12-05-sprint-progress.svg",
+        "docs/scrum/visuals/sprint-3-dependencies.svg",
+        "docs/scrum/visuals/sprint-4-release-gates.svg",
+        "docs/sprint3-review-notes.md",
+        "docs/sprint4-review-notes.md"
+      ]
+    },
+    {
+      "number": 124,
+      "state": "OPEN",
+      "mergedAt": null,
+      "reviewDecision": "REVIEW_REQUIRED",
+      "headRefOid": "b7e282584ea2575361848109c71d96d5acc32093",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/124",
+      "paths": "docs/scrum/SPRINT_2_REVIEW_RETRO.md"
+    },
+    {
+      "number": 123,
+      "state": "OPEN",
+      "mergedAt": null,
+      "reviewDecision": "REVIEW_REQUIRED",
+      "headRefOid": "1c90f95ba42da1c3d643d9d71e5545966aa7d362",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/123",
+      "paths": [
+        "docs/scrum/SPRINT_2_BURNDOWN.md",
+        "docs/scrum/data/2026-12-05-sprint-2-burndown.csv",
+        "docs/scrum/visuals/2026-12-05-sprint-2-burndown.svg"
+      ]
+    },
+    {
+      "number": 122,
+      "state": "OPEN",
+      "mergedAt": null,
+      "reviewDecision": "REVIEW_REQUIRED",
+      "headRefOid": "8eb603ee7f3e7d0501264810725b85ccef9a17dc",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/122",
+      "paths": [
+        "docs/scrum/IMPEDIMENT_LOG.md",
+        "docs/scrum/SPRINT_2_MID_SPRINT.md"
+      ]
+    },
+    {
+      "number": 121,
+      "state": "OPEN",
+      "mergedAt": null,
+      "reviewDecision": "REVIEW_REQUIRED",
+      "headRefOid": "65f536d394abe19717cc8b5d2af7da70d144e579",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/121",
+      "paths": "docs/scrum/SPRINT_2_RETRO_FOLLOWUP.md"
+    },
+    {
+      "number": 120,
+      "state": "OPEN",
+      "mergedAt": null,
+      "reviewDecision": "REVIEW_REQUIRED",
+      "headRefOid": "154c5ab6db46921a306caf85a7df0f78af24612a",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/120",
+      "paths": [
+        "docs/scrum/DECISIONS_LOG.md",
+        "docs/scrum/SPRINT_2_PLAN.md",
+        "docs/scrum/visuals/sprint-2-dependencies.svg"
+      ]
+    }
+  ],
+  "tracking": {
+    "project": 2,
+    "milestones": [
+      {
+        "number": 3,
+        "title": "Sprint 4",
+        "due_on": null,
+        "open_issues": 29,
+        "closed_issues": 1
+      },
+      {
+        "number": 4,
+        "title": "Sprint 3",
+        "due_on": "2026-12-07T00:00:00Z",
+        "open_issues": 22,
+        "closed_issues": 8
+      }
+    ],
+    "sprint3Assigned": 30,
+    "sprint2Assigned": 30,
+    "scrumCardStates": [
+      {
+        "number": 92,
+        "status": "In Progress"
+      },
+      {
+        "number": 93,
+        "status": "In Progress"
+      },
+      {
+        "number": 94,
+        "status": "In Progress"
+      },
+      {
+        "number": 95,
+        "status": "In Progress"
+      },
+      {
+        "number": 96,
+        "status": "In Progress"
+      },
+      {
+        "number": 152,
+        "status": "Todo"
+      },
+      {
+        "number": 153,
+        "status": "Todo"
+      },
+      {
+        "number": 154,
+        "status": "Todo"
+      },
+      {
+        "number": 155,
+        "status": "Todo"
+      },
+      {
+        "number": 156,
+        "status": "Todo"
+      },
+      {
+        "number": 182,
+        "status": "Todo"
+      },
+      {
+        "number": 183,
+        "status": "Todo"
+      },
+      {
+        "number": 184,
+        "status": "Todo"
+      },
+      {
+        "number": 185,
+        "status": "Todo"
+      },
+      {
+        "number": 186,
+        "status": "Todo"
+      }
+    ]
+  },
+  "scopeCheck": "All changed paths across the six PRs are README.md or docs/. No application, migration or test implementation changes."
+}
