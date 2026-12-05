@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" role="img" aria-labelledby="title desc">
+  <title id="title">Sprint 3 dependency map</title>
+  <desc id="desc">Database contracts and UI handoffs support the developer slice. Implementation and verification feed the Scrum Master acceptance gate. The snapshot has eight developer issues closed, with database, UI, tester and Scrum acceptance still open.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L10,3 L0,6 Z" fill="#475569"/></marker>
+  </defs>
+  <rect width="960" height="420" fill="#f8fafc"/>
+  <g font-family="Arial, sans-serif" fill="#0f172a">
+    <text x="36" y="40" font-size="24" font-weight="700">Sprint 3 dependency map</text>
+    <text x="36" y="66" font-size="14">Evidence dependencies, not a claim that ceremonies occurred · 2026-12-05</text>
+    <rect x="290" y="150" width="190" height="92" rx="8" fill="#dbeafe" stroke="#0369a1" stroke-width="2"/>
+    <text x="312" y="183" font-size="18" font-weight="700">DEV #127–134</text><text x="312" y="210" font-size="14">8 closed / merged PRs</text><text x="312" y="230" font-size="13">department, job, employee</text>
+    <rect x="50" y="90" width="190" height="92" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+    <text x="72" y="123" font-size="18" font-weight="700">DBA #135–140</text><text x="72" y="150" font-size="14">6 open</text><text x="72" y="170" font-size="13">queries, RLS, data</text>
+    <rect x="50" y="220" width="190" height="92" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+    <text x="72" y="253" font-size="18" font-weight="700">UI/UX #147–151</text><text x="72" y="280" font-size="14">5 open</text><text x="72" y="300" font-size="13">handoff, usability</text>
+    <rect x="530" y="150" width="190" height="92" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+    <text x="552" y="183" font-size="18" font-weight="700">TST #141–146</text><text x="552" y="210" font-size="14">6 open</text><text x="552" y="230" font-size="13">matrix, regression</text>
+    <rect x="770" y="150" width="150" height="92" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+    <text x="790" y="183" font-size="18" font-weight="700">SM #152–156</text><text x="790" y="210" font-size="14">5 open</text><text x="790" y="230" font-size="13">review gate</text>
+    <path d="M240 136 C260 136 270 174 290 174" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M240 266 C260 266 270 220 290 220" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M480 196 L530 196" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M720 196 L770 196" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="50" y="370" font-size="14">DoD gate: merged PR + linked issue + teammate approval + documented test + no secrets.</text>
+    <text x="50" y="394" font-size="14">Live Supabase/RLS, E2E, screenshots, and release sign-off remain separate evidence.</text>
+  </g>
+</svg>

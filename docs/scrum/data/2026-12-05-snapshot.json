@@ -1,0 +1,2395 @@
+{
+  "capturedAt": "2026-12-05T12:01:28.4441075+08:00",
+  "repository": "leequor/Lucky-Patcher-",
+  "baseCommit": "d613ea15c27e7b9913105fe8aece5d46eb7429fd",
+  "sources": [
+    "gh issue list --repo leequor/Lucky-Patcher- --state all --limit 200 --json number,title,state,assignees,labels,milestone,body,url,createdAt,updatedAt,closedAt",
+    "gh api graphql: issue timelineItems CLOSED_EVENT and REOPENED_EVENT, both pages inspected",
+    "gh api graphql: existing Project 2 Sprint iteration configuration",
+    "gh pr list --repo leequor/Lucky-Patcher- --state all --limit 100"
+  ],
+  "historyCoverage": "All 111 issue timelines inspected, each below 100 events. Only issue 59 reopened; unrelated test issue 19 excluded.",
+  "sprints": [
+    {
+      "number": 1,
+      "start": "2026-10-19",
+      "end": "2026-11-09"
+    },
+    {
+      "number": 2,
+      "start": "2026-11-10",
+      "end": "2026-11-23"
+    },
+    {
+      "number": 3,
+      "start": "2026-11-24",
+      "end": "2026-12-07"
+    },
+    {
+      "number": 4,
+      "start": null,
+      "end": null
+    }
+  ],
+  "issues": [
+    {
+      "number": 22,
+      "title": "S1-SM-01 Repo setup: PR and issue templates, branch rules",
+      "sprint": 1,
+      "planId": "S1-SM-01",
+      "role": "SM",
+      "assignees": [
+        "leequor"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-10-19T09:05:28Z",
+      "closedAt": "2026-11-08T23:24:35Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-08T23:24:35Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/22"
+    },
+    {
+      "number": 23,
+      "title": "S1-DBA-01 Team database setup, migration script, setup README",
+      "sprint": 1,
+      "planId": "S1-DBA-01",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-10-19T09:07:54Z",
+      "closedAt": "2026-11-03T05:26:42Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-03T05:26:42Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/23"
+    },
+    {
+      "number": 24,
+      "title": "S1-UIX-01 Design system: colors, typography, core components",
+      "sprint": 1,
+      "planId": "S1-UIX-01",
+      "role": "UIX",
+      "assignees": [
+        "takt-axl"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-10-19T09:09:33Z",
+      "closedAt": "2026-11-08T03:49:39Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-08T03:49:39Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/24"
+    },
+    {
+      "number": 25,
+      "title": "S1-DEV-01 Project scaffold: app skeleton, env config, Supabase connection",
+      "sprint": 1,
+      "planId": "S1-DEV-01",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-10-19T09:10:37Z",
+      "closedAt": "2026-11-03T11:13:55Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-03T11:13:55Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/25"
+    },
+    {
+      "number": 26,
+      "title": "S1-TST-01 Sprint 1 test plan and acceptance criteria",
+      "sprint": 1,
+      "planId": "S1-TST-01",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-10-19T09:12:07Z",
+      "closedAt": "2026-10-26T12:39:06Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-10-26T12:39:06Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/26"
+    },
+    {
+      "number": 30,
+      "title": "Build the Register page",
+      "sprint": 1,
+      "planId": "S1-DEV-02",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-10-19T10:55:46Z",
+      "closedAt": "2026-11-03T11:28:48Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-03T11:28:48Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/30"
+    },
+    {
+      "number": 31,
+      "title": "Create the users and roles tables",
+      "sprint": 1,
+      "planId": "S1-DBA-02",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-10-19T10:56:29Z",
+      "closedAt": "2026-11-06T06:32:07Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-06T06:32:07Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/31"
+    },
+    {
+      "number": 32,
+      "title": "Create the password reset token table",
+      "sprint": 1,
+      "planId": "S1-DBA-04",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-10-19T10:56:57Z",
+      "closedAt": "2026-11-06T08:02:09Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-06T08:02:09Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/32"
+    },
+    {
+      "number": 33,
+      "title": "Add demo accounts and secure the database",
+      "sprint": 1,
+      "planId": "S1-DBA-05",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-10-19T10:57:29Z",
+      "closedAt": "2026-11-07T05:31:57Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-07T05:31:57Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/33"
+    },
+    {
+      "number": 34,
+      "title": "Wireframes for Login, Register and Reset password",
+      "sprint": 1,
+      "planId": "S1-UIX-02",
+      "role": "UIX",
+      "assignees": [
+        "takt-axl"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-10-19T10:58:12Z",
+      "closedAt": "2026-11-08T03:49:32Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-08T03:49:32Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/34"
+    },
+    {
+      "number": 35,
+      "title": "Final mockups for all screens and notes for the developer",
+      "sprint": 1,
+      "planId": "S1-UIX-03",
+      "role": "UIX",
+      "assignees": [
+        "takt-axl"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-10-19T10:58:51Z",
+      "closedAt": "2026-11-08T23:22:24Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-08T23:22:24Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/35"
+    },
+    {
+      "number": 36,
+      "title": "Build Login and Logout",
+      "sprint": 1,
+      "planId": "S1-DEV-03",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-10-19T10:59:15Z",
+      "closedAt": "2026-11-05T03:00:42Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-05T03:00:42Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/36"
+    },
+    {
+      "number": 37,
+      "title": "Build Set and Reset Password",
+      "sprint": 1,
+      "planId": "S1-DEV-04",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-10-19T10:59:37Z",
+      "closedAt": "2026-11-05T04:11:00Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-05T04:11:00Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/37"
+    },
+    {
+      "number": 38,
+      "title": "Build the Main landing page",
+      "sprint": 1,
+      "planId": "S1-DEV-08",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-10-19T10:59:54Z",
+      "closedAt": "2026-11-06T04:03:52Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-06T04:03:52Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/38"
+    },
+    {
+      "number": 39,
+      "title": "Write test cases for Register and Login",
+      "sprint": 1,
+      "planId": "S1-TST-02",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-10-19T11:00:29Z",
+      "closedAt": "2026-10-26T14:43:58Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-10-26T14:43:58Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/39"
+    },
+    {
+      "number": 40,
+      "title": "Write test cases for Password reset and Landing page",
+      "sprint": 1,
+      "planId": "S1-TST-02",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-10-19T11:00:47Z",
+      "closedAt": "2026-11-03T11:22:00Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-03T11:22:00Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/40"
+    },
+    {
+      "number": 41,
+      "title": "Run the full test and report bugs",
+      "sprint": 1,
+      "planId": "S1-TST-05",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-10-19T11:10:02Z",
+      "closedAt": "2026-11-08T09:21:16Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-08T09:21:16Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/41"
+    },
+    {
+      "number": 42,
+      "title": "Write the Working Agreement and Definition of Done",
+      "sprint": 1,
+      "planId": "S1-SM-03",
+      "role": "SM",
+      "assignees": [
+        "leequor"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-10-19T11:10:44Z",
+      "closedAt": "2026-11-09T01:31:31Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-09T01:31:31Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/42"
+    },
+    {
+      "number": 43,
+      "title": "Prepare the demo script and rehearse",
+      "sprint": 1,
+      "planId": "",
+      "role": "SM",
+      "assignees": [
+        "leequor"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-10-19T11:11:12Z",
+      "closedAt": "2026-11-09T01:32:03Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-09T01:32:03Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/43"
+    },
+    {
+      "number": 59,
+      "title": "[BUG] User Logout does not redirect to login page (LOG-04)",
+      "sprint": 1,
+      "planId": "",
+      "role": "UIX",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-08T09:05:24Z",
+      "closedAt": "2026-11-08T13:24:12Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-08T12:59:00Z"
+        },
+        {
+          "state": "OPEN",
+          "at": "2026-11-08T13:11:17Z"
+        },
+        {
+          "state": "CLOSED",
+          "at": "2026-11-08T13:24:12Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/59"
+    },
+    {
+      "number": 67,
+      "title": "S2-DEV-01 Customer list with search and filter (permission-checked)",
+      "sprint": 2,
+      "planId": "S2-DEV-01",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:29:05Z",
+      "closedAt": "2026-11-17T03:56:29Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-17T03:56:29Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/67"
+    },
+    {
+      "number": 68,
+      "title": "S2-DEV-02 Customer create and edit form",
+      "sprint": 2,
+      "planId": "S2-DEV-02",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:29:08Z",
+      "closedAt": "2026-11-17T03:57:18Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-17T03:57:18Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/68"
+    },
+    {
+      "number": 69,
+      "title": "S2-DEV-03 Customer soft delete and restore",
+      "sprint": 2,
+      "planId": "S2-DEV-03",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:29:11Z",
+      "closedAt": "2026-11-17T04:22:40Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-17T04:22:40Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/69"
+    },
+    {
+      "number": 70,
+      "title": "S2-DEV-04 Product list with search and filter",
+      "sprint": 2,
+      "planId": "S2-DEV-04",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:29:14Z",
+      "closedAt": "2026-11-17T04:23:51Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-17T04:23:51Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/70"
+    },
+    {
+      "number": 71,
+      "title": "S2-DEV-05 Product create and edit form",
+      "sprint": 2,
+      "planId": "S2-DEV-05",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:29:17Z",
+      "closedAt": "2026-11-22T05:15:33Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-22T05:15:33Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/71"
+    },
+    {
+      "number": 72,
+      "title": "S2-DEV-06 Product soft delete and restore",
+      "sprint": 2,
+      "planId": "S2-DEV-06",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:29:20Z",
+      "closedAt": "2026-11-22T05:15:32Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-22T05:15:32Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/72"
+    },
+    {
+      "number": 73,
+      "title": "S2-DEV-07 Price history: add, edit and delete price with effective date",
+      "sprint": 2,
+      "planId": "S2-DEV-07",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:29:23Z",
+      "closedAt": "2026-11-24T09:21:44Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-24T09:21:44Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/73"
+    },
+    {
+      "number": 74,
+      "title": "S2-DEV-08 Current-price display on product page; per-action rights checks (Add/Edit/Delete) across both modules",
+      "sprint": 2,
+      "planId": "S2-DEV-08",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:29:26Z",
+      "closedAt": "2026-11-24T09:34:22Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-24T09:34:22Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/74"
+    },
+    {
+      "number": 75,
+      "title": "S2-DBA-01 Customer and product active views, indexes",
+      "sprint": 2,
+      "planId": "S2-DBA-01",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:29:29Z",
+      "closedAt": "2026-11-23T07:01:58Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-23T07:01:58Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/75"
+    },
+    {
+      "number": 76,
+      "title": "S2-DBA-02 Query: current price as of a given date",
+      "sprint": 2,
+      "planId": "S2-DBA-02",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:29:31Z",
+      "closedAt": "2026-11-26T08:25:45Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-26T08:25:45Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/76"
+    },
+    {
+      "number": 77,
+      "title": "S2-DBA-03 Validation constraints (payTerms, unit)",
+      "sprint": 2,
+      "planId": "S2-DBA-03",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:29:34Z",
+      "closedAt": "2026-11-26T08:26:35Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-26T08:26:35Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/77"
+    },
+    {
+      "number": 78,
+      "title": "S2-DBA-04 Verify child-record delete checks for customer and product",
+      "sprint": 2,
+      "planId": "S2-DBA-04",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:29:38Z",
+      "closedAt": "2026-11-29T04:46:52Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-29T04:46:52Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/78"
+    },
+    {
+      "number": 79,
+      "title": "S2-DBA-05 Demo data for customer, product, price history",
+      "sprint": 2,
+      "planId": "S2-DBA-05",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:29:41Z",
+      "closedAt": "2026-11-29T04:47:42Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-29T04:47:42Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/79"
+    },
+    {
+      "number": 80,
+      "title": "S2-DBA-06 Search performance check and index tuning",
+      "sprint": 2,
+      "planId": "S2-DBA-06",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:29:44Z",
+      "closedAt": "2026-11-29T08:43:09Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-29T08:43:09Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/80"
+    },
+    {
+      "number": 81,
+      "title": "S2-TST-01 Test cases: customer module",
+      "sprint": 2,
+      "planId": "S2-TST-01",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:29:47Z",
+      "closedAt": "2026-11-13T10:59:48Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-13T10:59:48Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/81"
+    },
+    {
+      "number": 82,
+      "title": "S2-TST-02 Test cases: product and price history",
+      "sprint": 2,
+      "planId": "S2-TST-02",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:29:50Z",
+      "closedAt": "2026-11-13T14:11:46Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-13T14:11:46Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/82"
+    },
+    {
+      "number": 83,
+      "title": "S2-TST-03 Soft delete/restore tests, incl. delete blocked by active children",
+      "sprint": 2,
+      "planId": "S2-TST-03",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:29:53Z",
+      "closedAt": "2026-11-30T06:19:44Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-30T06:19:44Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/83"
+    },
+    {
+      "number": 84,
+      "title": "S2-TST-04 Per-right permission tests for customer and product (Add/Edit/Delete, price rights)",
+      "sprint": 2,
+      "planId": "S2-TST-04",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-12T03:29:57Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/84"
+    },
+    {
+      "number": 85,
+      "title": "S2-TST-05 Regression test of Sprint 1",
+      "sprint": 2,
+      "planId": "S2-TST-05",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:29:59Z",
+      "closedAt": "2026-11-29T17:03:33Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-29T17:03:33Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/85"
+    },
+    {
+      "number": 86,
+      "title": "S2-TST-06 Bug reports and fix verification",
+      "sprint": 2,
+      "planId": "S2-TST-06",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-12T03:30:02Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/86"
+    },
+    {
+      "number": 87,
+      "title": "S2-UIX-01 Wireframes: customer screens",
+      "sprint": 2,
+      "planId": "S2-UIX-01",
+      "role": "UIX",
+      "assignees": [
+        "takt-axl"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:30:05Z",
+      "closedAt": "2026-11-23T12:49:49Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-23T12:49:49Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/87"
+    },
+    {
+      "number": 88,
+      "title": "S2-UIX-02 Wireframes: product and price history screens",
+      "sprint": 2,
+      "planId": "S2-UIX-02",
+      "role": "UIX",
+      "assignees": [
+        "takt-axl"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:30:08Z",
+      "closedAt": "2026-11-27T12:56:03Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-27T12:56:03Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/88"
+    },
+    {
+      "number": 89,
+      "title": "S2-UIX-03 Hi-fi mockups and handoff notes",
+      "sprint": 2,
+      "planId": "S2-UIX-03",
+      "role": "UIX",
+      "assignees": [
+        "takt-axl"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-12T03:30:11Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/89"
+    },
+    {
+      "number": 90,
+      "title": "S2-UIX-04 Empty, error and confirm-delete states",
+      "sprint": 2,
+      "planId": "S2-UIX-04",
+      "role": "UIX",
+      "assignees": [
+        "takt-axl"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-12T03:30:14Z",
+      "closedAt": "2026-11-29T04:47:23Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-29T04:47:23Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/90"
+    },
+    {
+      "number": 91,
+      "title": "S2-UIX-05 Usability review of built screens",
+      "sprint": 2,
+      "planId": "S2-UIX-05",
+      "role": "UIX",
+      "assignees": [
+        "takt-axl"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-12T03:30:17Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/91"
+    },
+    {
+      "number": 92,
+      "title": "S2-SM-01 Sprint 2 planning notes and board",
+      "sprint": 2,
+      "planId": "S2-SM-01",
+      "role": "SM",
+      "assignees": [
+        "leequor"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-12T03:30:20Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/92"
+    },
+    {
+      "number": 93,
+      "title": "S2-SM-02 Follow up Sprint 1 retro actions",
+      "sprint": 2,
+      "planId": "S2-SM-02",
+      "role": "SM",
+      "assignees": [
+        "leequor"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-12T03:30:23Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/93"
+    },
+    {
+      "number": 94,
+      "title": "S2-SM-03 Mid-sprint check and impediment log",
+      "sprint": 2,
+      "planId": "S2-SM-03",
+      "role": "SM",
+      "assignees": [
+        "leequor"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-12T03:30:25Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/94"
+    },
+    {
+      "number": 95,
+      "title": "S2-SM-04 Update velocity and burndown",
+      "sprint": 2,
+      "planId": "S2-SM-04",
+      "role": "SM",
+      "assignees": [
+        "leequor"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-12T03:30:31Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/95"
+    },
+    {
+      "number": 96,
+      "title": "S2-SM-05 Sprint 2 review and retrospective report",
+      "sprint": 2,
+      "planId": "S2-SM-05",
+      "role": "SM",
+      "assignees": [
+        "leequor"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-12T03:30:34Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/96"
+    },
+    {
+      "number": 127,
+      "title": "S3-DEV-01 Department list and CRUD",
+      "sprint": 3,
+      "planId": "S3-DEV-01",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-24T03:19:09Z",
+      "closedAt": "2026-11-26T03:41:27Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-26T03:41:27Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/127"
+    },
+    {
+      "number": 128,
+      "title": "S3-DEV-02 Job list and CRUD",
+      "sprint": 3,
+      "planId": "S3-DEV-02",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-24T03:19:24Z",
+      "closedAt": "2026-11-26T03:42:26Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-11-26T03:42:26Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/128"
+    },
+    {
+      "number": 129,
+      "title": "S3-DEV-03 Employee list with search and filter",
+      "sprint": 3,
+      "planId": "S3-DEV-03",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-24T03:19:29Z",
+      "closedAt": "2026-12-02T08:05:18Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-12-02T08:05:18Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/129"
+    },
+    {
+      "number": 130,
+      "title": "S3-DEV-04 Employee create and edit form",
+      "sprint": 3,
+      "planId": "S3-DEV-04",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-24T03:19:36Z",
+      "closedAt": "2026-12-02T08:18:45Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-12-02T08:18:45Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/130"
+    },
+    {
+      "number": 131,
+      "title": "S3-DEV-05 Employee soft delete/restore and separation date",
+      "sprint": 3,
+      "planId": "S3-DEV-05",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-24T03:19:41Z",
+      "closedAt": "2026-12-02T08:34:47Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-12-02T08:34:47Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/131"
+    },
+    {
+      "number": 132,
+      "title": "S3-DEV-06 Job history: add, edit and delete promotion or transfer (effective date, salary)",
+      "sprint": 3,
+      "planId": "S3-DEV-06",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-24T03:19:46Z",
+      "closedAt": "2026-12-02T13:52:46Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-12-02T13:52:46Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/132"
+    },
+    {
+      "number": 133,
+      "title": "S3-DEV-07 Employee profile with job timeline",
+      "sprint": 3,
+      "planId": "S3-DEV-07",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-24T03:19:51Z",
+      "closedAt": "2026-12-02T14:24:55Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-12-02T14:24:55Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/133"
+    },
+    {
+      "number": 134,
+      "title": "S3-DEV-08 Restrict job history and salary visibility with the View Job History right",
+      "sprint": 3,
+      "planId": "S3-DEV-08",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-24T03:19:56Z",
+      "closedAt": "2026-12-02T14:42:41Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-12-02T14:42:41Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/134"
+    },
+    {
+      "number": 135,
+      "title": "S3-DBA-01 Views/queries: employee current job and department",
+      "sprint": 3,
+      "planId": "S3-DBA-01",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:20:01Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/135"
+    },
+    {
+      "number": 136,
+      "title": "S3-DBA-02 Job history validation (no duplicate effective dates)",
+      "sprint": 3,
+      "planId": "S3-DBA-02",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:20:06Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/136"
+    },
+    {
+      "number": 137,
+      "title": "S3-DBA-03 Link app_user.empno to employee",
+      "sprint": 3,
+      "planId": "S3-DBA-03",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:20:11Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/137"
+    },
+    {
+      "number": 138,
+      "title": "S3-DBA-04 Verify child-record delete checks for employee, department, job",
+      "sprint": 3,
+      "planId": "S3-DBA-04",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:20:17Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/138"
+    },
+    {
+      "number": 139,
+      "title": "S3-DBA-05 HR demo data",
+      "sprint": 3,
+      "planId": "S3-DBA-05",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:20:22Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/139"
+    },
+    {
+      "number": 140,
+      "title": "S3-DBA-06 Indexes and backup/restore script",
+      "sprint": 3,
+      "planId": "S3-DBA-06",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:20:29Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/140"
+    },
+    {
+      "number": 141,
+      "title": "S3-TST-01 Test cases: department and job",
+      "sprint": 3,
+      "planId": "S3-TST-01",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:20:34Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/141"
+    },
+    {
+      "number": 142,
+      "title": "S3-TST-02 Test cases: employee",
+      "sprint": 3,
+      "planId": "S3-TST-02",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:20:40Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/142"
+    },
+    {
+      "number": 143,
+      "title": "S3-TST-03 Job history tests (effective date, salary)",
+      "sprint": 3,
+      "planId": "S3-TST-03",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:20:44Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/143"
+    },
+    {
+      "number": 144,
+      "title": "S3-TST-04 Salary visibility and HR per-right permission tests",
+      "sprint": 3,
+      "planId": "S3-TST-04",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:20:49Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/144"
+    },
+    {
+      "number": 145,
+      "title": "S3-TST-05 Regression test of Sprints 1-2",
+      "sprint": 3,
+      "planId": "S3-TST-05",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:20:54Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/145"
+    },
+    {
+      "number": 146,
+      "title": "S3-TST-06 Bug reports and fix verification",
+      "sprint": 3,
+      "planId": "S3-TST-06",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:21:00Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/146"
+    },
+    {
+      "number": 147,
+      "title": "S3-UIX-01 Wireframes: department and job screens",
+      "sprint": 3,
+      "planId": "S3-UIX-01",
+      "role": "UIX",
+      "assignees": [
+        "takt-axl"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:21:05Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/147"
+    },
+    {
+      "number": 148,
+      "title": "S3-UIX-02 Wireframes: employee and profile screens",
+      "sprint": 3,
+      "planId": "S3-UIX-02",
+      "role": "UIX",
+      "assignees": [
+        "takt-axl"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:21:10Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/148"
+    },
+    {
+      "number": 149,
+      "title": "S3-UIX-03 Job timeline component design",
+      "sprint": 3,
+      "planId": "S3-UIX-03",
+      "role": "UIX",
+      "assignees": [
+        "takt-axl"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:21:15Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/149"
+    },
+    {
+      "number": 150,
+      "title": "S3-UIX-04 Hi-fi mockups and handoff notes",
+      "sprint": 3,
+      "planId": "S3-UIX-04",
+      "role": "UIX",
+      "assignees": [
+        "takt-axl"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:21:22Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/150"
+    },
+    {
+      "number": 151,
+      "title": "S3-UIX-05 Usability review of built screens",
+      "sprint": 3,
+      "planId": "S3-UIX-05",
+      "role": "UIX",
+      "assignees": [
+        "takt-axl"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:21:27Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/151"
+    },
+    {
+      "number": 152,
+      "title": "S3-SM-01 Sprint 3 planning notes and board",
+      "sprint": 3,
+      "planId": "S3-SM-01",
+      "role": "SM",
+      "assignees": [
+        "leequor"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:21:32Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/152"
+    },
+    {
+      "number": 153,
+      "title": "S3-SM-02 Re-prioritize any Sprint 2 carryover",
+      "sprint": 3,
+      "planId": "S3-SM-02",
+      "role": "SM",
+      "assignees": [
+        "leequor"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:21:38Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/153"
+    },
+    {
+      "number": 154,
+      "title": "S3-SM-03 Mid-sprint check and impediment log",
+      "sprint": 3,
+      "planId": "S3-SM-03",
+      "role": "SM",
+      "assignees": [
+        "leequor"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:21:43Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/154"
+    },
+    {
+      "number": 155,
+      "title": "S3-SM-04 Update velocity and Sprint 4 risk register",
+      "sprint": 3,
+      "planId": "S3-SM-04",
+      "role": "SM",
+      "assignees": [
+        "leequor"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:21:48Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/155"
+    },
+    {
+      "number": 156,
+      "title": "S3-SM-05 Sprint 3 review and retrospective report",
+      "sprint": 3,
+      "planId": "S3-SM-05",
+      "role": "SM",
+      "assignees": [
+        "leequor"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:21:53Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/156"
+    },
+    {
+      "number": 157,
+      "title": "S4-DEV-01 Sales list with search and New Sale header (auto-numbered transaction, customer and salesperson drop-downs)",
+      "sprint": 4,
+      "planId": "S4-DEV-01",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "CLOSED",
+      "createdAt": "2026-11-24T03:21:58Z",
+      "closedAt": "2026-12-04T16:01:05Z",
+      "stateEvents": [
+        {
+          "state": "CLOSED",
+          "at": "2026-12-04T16:01:05Z"
+        }
+      ],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/157"
+    },
+    {
+      "number": 158,
+      "title": "S4-DEV-02 Sale details: add, edit and delete line items (product, quantity); auto-fill unit price from price history as of sales date",
+      "sprint": 4,
+      "planId": "S4-DEV-02",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:22:03Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/158"
+    },
+    {
+      "number": 159,
+      "title": "S4-DEV-03 Record payment against a transaction",
+      "sprint": 4,
+      "planId": "S4-DEV-03",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:22:09Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/159"
+    },
+    {
+      "number": 160,
+      "title": "S4-DEV-04 Reports module, part 1: Product Master List, Active Employees, All Employees, Employee Job History (per-report rights, Print / Save as PDF)",
+      "sprint": 4,
+      "planId": "S4-DEV-04",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:22:15Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/160"
+    },
+    {
+      "number": 161,
+      "title": "S4-DEV-05 Reports module, part 2: Top Customers, Top Products, Top Sales (date range, Top N, per-report rights, Print / Save as PDF)",
+      "sprint": 4,
+      "planId": "S4-DEV-05",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:22:22Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/161"
+    },
+    {
+      "number": 162,
+      "title": "S4-DEV-06 Balance view per transaction and customer",
+      "sprint": 4,
+      "planId": "S4-DEV-06",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:22:28Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/162"
+    },
+    {
+      "number": 163,
+      "title": "S4-DEV-07 Sales soft delete and restore with status and stamp; Sale and Sale Detail rights enforced",
+      "sprint": 4,
+      "planId": "S4-DEV-07",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:22:34Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/163"
+    },
+    {
+      "number": 164,
+      "title": "S4-DEV-08 Audit log viewer for superadmin",
+      "sprint": 4,
+      "planId": "S4-DEV-08",
+      "role": "DEV",
+      "assignees": [
+        "SabridoRian"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:22:40Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/164"
+    },
+    {
+      "number": 165,
+      "title": "S4-DBA-01 Query: sales totals and line amounts",
+      "sprint": 4,
+      "planId": "S4-DBA-01",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:22:45Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/165"
+    },
+    {
+      "number": 166,
+      "title": "S4-DBA-02 Payment balance view",
+      "sprint": 4,
+      "planId": "S4-DBA-02",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:22:50Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/166"
+    },
+    {
+      "number": 167,
+      "title": "S4-DBA-03 Report queries: master list, active/all employees, employee job history, Top Customers/Products/Sales (date range, Top N)",
+      "sprint": 4,
+      "planId": "S4-DBA-03",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:22:55Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/167"
+    },
+    {
+      "number": 168,
+      "title": "S4-DBA-04 Audit log query with filters",
+      "sprint": 4,
+      "planId": "S4-DBA-04",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:23:01Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/168"
+    },
+    {
+      "number": 169,
+      "title": "S4-DBA-05 Verify delete rules for sales with details or payments",
+      "sprint": 4,
+      "planId": "S4-DBA-05",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:23:06Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/169"
+    },
+    {
+      "number": 170,
+      "title": "S4-DBA-06 Final DB review: rebuild from migrations, backup, docs",
+      "sprint": 4,
+      "planId": "S4-DBA-06",
+      "role": "DBA",
+      "assignees": [
+        "eoh-navi"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:23:12Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/170"
+    },
+    {
+      "number": 171,
+      "title": "S4-TST-01 Test cases: sales transaction and price-as-of-date",
+      "sprint": 4,
+      "planId": "S4-TST-01",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:23:17Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/171"
+    },
+    {
+      "number": 172,
+      "title": "S4-TST-02 Payment and balance tests",
+      "sprint": 4,
+      "planId": "S4-TST-02",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:23:23Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/172"
+    },
+    {
+      "number": 173,
+      "title": "S4-TST-03 Report tests: all seven reports (date range, Top N, per-report rights, Print / Save as PDF)",
+      "sprint": 4,
+      "planId": "S4-TST-03",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:23:30Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/173"
+    },
+    {
+      "number": 174,
+      "title": "S4-TST-04 End-to-end test: register, approve, assign rights, login, sell, pay, run reports",
+      "sprint": 4,
+      "planId": "S4-TST-04",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:23:36Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/174"
+    },
+    {
+      "number": 175,
+      "title": "S4-TST-05 Full regression across all modules",
+      "sprint": 4,
+      "planId": "S4-TST-05",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:23:43Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/175"
+    },
+    {
+      "number": 176,
+      "title": "S4-TST-06 Final test sign-off report",
+      "sprint": 4,
+      "planId": "S4-TST-06",
+      "role": "TST",
+      "assignees": [
+        "Jaymark-DG"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:23:48Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/176"
+    },
+    {
+      "number": 177,
+      "title": "S4-UIX-01 Wireframes: sales entry and line items",
+      "sprint": 4,
+      "planId": "S4-UIX-01",
+      "role": "UIX",
+      "assignees": [
+        "takt-axl"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:23:53Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/177"
+    },
+    {
+      "number": 178,
+      "title": "S4-UIX-02 Wireframes: payment and balance screens",
+      "sprint": 4,
+      "planId": "S4-UIX-02",
+      "role": "UIX",
+      "assignees": [
+        "takt-axl"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:23:58Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/178"
+    },
+    {
+      "number": 179,
+      "title": "S4-UIX-03 Report screens (7 reports, filters, Print / Save as PDF) and audit-viewer design",
+      "sprint": 4,
+      "planId": "S4-UIX-03",
+      "role": "UIX",
+      "assignees": [
+        "takt-axl"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:24:03Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/179"
+    },
+    {
+      "number": 180,
+      "title": "S4-UIX-04 Hi-fi mockups and handoff notes",
+      "sprint": 4,
+      "planId": "S4-UIX-04",
+      "role": "UIX",
+      "assignees": [
+        "takt-axl"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:24:08Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/180"
+    },
+    {
+      "number": 181,
+      "title": "S4-UIX-05 Final UI consistency and usability pass",
+      "sprint": 4,
+      "planId": "S4-UIX-05",
+      "role": "UIX",
+      "assignees": [
+        "takt-axl"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:24:13Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/181"
+    },
+    {
+      "number": 182,
+      "title": "S4-SM-01 Sprint 4 planning notes and board",
+      "sprint": 4,
+      "planId": "S4-SM-01",
+      "role": "SM",
+      "assignees": [
+        "leequor"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:24:18Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/182"
+    },
+    {
+      "number": 183,
+      "title": "S4-SM-02 Mid-sprint check and impediment log",
+      "sprint": 4,
+      "planId": "S4-SM-02",
+      "role": "SM",
+      "assignees": [
+        "leequor"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:24:24Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/183"
+    },
+    {
+      "number": 184,
+      "title": "S4-SM-03 Release checklist and demo script",
+      "sprint": 4,
+      "planId": "S4-SM-03",
+      "role": "SM",
+      "assignees": [
+        "leequor"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:24:28Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/184"
+    },
+    {
+      "number": 185,
+      "title": "S4-SM-04 Collect final peer evaluations",
+      "sprint": 4,
+      "planId": "S4-SM-04",
+      "role": "SM",
+      "assignees": [
+        "leequor"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:24:33Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/185"
+    },
+    {
+      "number": 186,
+      "title": "S4-SM-05 Final review, retrospective and project report",
+      "sprint": 4,
+      "planId": "S4-SM-05",
+      "role": "SM",
+      "assignees": [
+        "leequor"
+      ],
+      "state": "OPEN",
+      "createdAt": "2026-11-24T03:24:39Z",
+      "closedAt": null,
+      "stateEvents": [],
+      "url": "https://github.com/leequor/Lucky-Patcher-/issues/186"
+    }
+  ],
+  "pullRequests": [
+    {
+      "number": 209,
+      "title": "feat(sales): add sales list and new sale header",
+      "state": "MERGED",
+      "author": "SabridoRian",
+      "headRefName": "157-s4-dev-01",
+      "baseRefName": "main",
+      "mergedAt": "2026-12-04T16:01:04Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/209"
+    },
+    {
+      "number": 208,
+      "title": "fix(employees): hide history data from mutation responses",
+      "state": "MERGED",
+      "author": "SabridoRian",
+      "headRefName": "134-s3-dev-08",
+      "baseRefName": "main",
+      "mergedAt": "2026-12-02T14:42:35Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/208"
+    },
+    {
+      "number": 207,
+      "title": "docs: add Sprint 3 employee timeline review notes",
+      "state": "MERGED",
+      "author": "SabridoRian",
+      "headRefName": "133-s3-dev-07",
+      "baseRefName": "main",
+      "mergedAt": "2026-12-02T14:24:53Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/207"
+    },
+    {
+      "number": 206,
+      "title": "feat: add employee job history management",
+      "state": "MERGED",
+      "author": "SabridoRian",
+      "headRefName": "132-s3-dev-06",
+      "baseRefName": "main",
+      "mergedAt": "2026-12-02T13:52:44Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/206"
+    },
+    {
+      "number": 205,
+      "title": "feat: add employee soft delete and restore lifecycle",
+      "state": "MERGED",
+      "author": "SabridoRian",
+      "headRefName": "131-s3-dev-05",
+      "baseRefName": "main",
+      "mergedAt": "2026-12-02T08:34:46Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/205"
+    },
+    {
+      "number": 204,
+      "title": "feat: add employee create and edit forms",
+      "state": "MERGED",
+      "author": "SabridoRian",
+      "headRefName": "130-s3-dev-04",
+      "baseRefName": "main",
+      "mergedAt": "2026-12-02T08:18:43Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/204"
+    },
+    {
+      "number": 203,
+      "title": "feat: add employee list with search and role filtering",
+      "state": "MERGED",
+      "author": "SabridoRian",
+      "headRefName": "129-s3-dev-03",
+      "baseRefName": "main",
+      "mergedAt": "2026-12-02T08:05:15Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/203"
+    },
+    {
+      "number": 202,
+      "title": "Add soft delete and restore test cases",
+      "state": "MERGED",
+      "author": "Jaymark-DG",
+      "headRefName": "S2-TST-03",
+      "baseRefName": "main",
+      "mergedAt": "2026-12-02T14:58:42Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/202"
+    },
+    {
+      "number": 201,
+      "title": "S2 tst 05",
+      "state": "MERGED",
+      "author": "Jaymark-DG",
+      "headRefName": "S2-TST-05",
+      "baseRefName": "main",
+      "mergedAt": "2026-12-02T14:59:32Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/201"
+    },
+    {
+      "number": 200,
+      "title": "S2-DBA-06: Search performance check and index tuning",
+      "state": "MERGED",
+      "author": "eoh-navi",
+      "headRefName": "ivan-issue-80",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-29T08:43:07Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/200"
+    },
+    {
+      "number": 199,
+      "title": "S2-DBA-05: Add idempotent demo data for customer, product, and price history",
+      "state": "MERGED",
+      "author": "eoh-navi",
+      "headRefName": "ivan-issue-79",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-29T04:47:40Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/199"
+    },
+    {
+      "number": 198,
+      "title": "S2 UI x 04 empty, error and confirm delete states",
+      "state": "MERGED",
+      "author": "takt-axl",
+      "headRefName": "S2-UIX-04-Empty,-error-and-confirm-delete-states",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-29T04:47:21Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/198"
+    },
+    {
+      "number": 197,
+      "title": "S2-DBA-04: Verify customer and product child-record delete checks",
+      "state": "MERGED",
+      "author": "eoh-navi",
+      "headRefName": "ivan-issue-78",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-29T04:46:50Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/197"
+    },
+    {
+      "number": 196,
+      "title": "Wireframes product and price history",
+      "state": "MERGED",
+      "author": "takt-axl",
+      "headRefName": "Wireframes-product-and-price-history",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-26T14:06:29Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/196"
+    },
+    {
+      "number": 195,
+      "title": "Wireframes customer screens",
+      "state": "MERGED",
+      "author": "takt-axl",
+      "headRefName": "Wireframes-customer-screens",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-26T13:45:44Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/195"
+    },
+    {
+      "number": 194,
+      "title": "Update section title from 'Sprint 2' to 'Customers'",
+      "state": "CLOSED",
+      "author": "takt-axl",
+      "headRefName": "Wireframes-customer-screens",
+      "baseRefName": "main",
+      "mergedAt": null,
+      "reviewDecision": "REVIEW_REQUIRED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/194"
+    },
+    {
+      "number": 193,
+      "title": "S2-DBA-03: Add payment term and product unit constraints",
+      "state": "MERGED",
+      "author": "eoh-navi",
+      "headRefName": "ivan-issue-77",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-26T08:26:33Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/193"
+    },
+    {
+      "number": 192,
+      "title": "Add historical product price lookup function",
+      "state": "MERGED",
+      "author": "eoh-navi",
+      "headRefName": "ivan-issue-76",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-26T08:25:44Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/192"
+    },
+    {
+      "number": 191,
+      "title": "128 s3 dev 02",
+      "state": "MERGED",
+      "author": "SabridoRian",
+      "headRefName": "128-s3-dev-02",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-26T03:42:25Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/191"
+    },
+    {
+      "number": 190,
+      "title": "feat: add department CRUD module",
+      "state": "MERGED",
+      "author": "SabridoRian",
+      "headRefName": "127-s3-dev-01",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-26T03:41:26Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/190"
+    },
+    {
+      "number": 189,
+      "title": "feat: enforce rights and audit customer and product changes",
+      "state": "MERGED",
+      "author": "SabridoRian",
+      "headRefName": "74-s2-dev-08",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-24T09:34:20Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/189"
+    },
+    {
+      "number": 188,
+      "title": "73 s2 dev 07",
+      "state": "MERGED",
+      "author": "SabridoRian",
+      "headRefName": "73-s2-dev-07",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-24T09:21:42Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/188"
+    },
+    {
+      "number": 187,
+      "title": "chore(73-s2-dev-07): sync main into feature branch",
+      "state": "MERGED",
+      "author": "SabridoRian",
+      "headRefName": "main",
+      "baseRefName": "73-s2-dev-07",
+      "mergedAt": "2026-11-24T09:03:32Z",
+      "reviewDecision": "",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/187"
+    },
+    {
+      "number": 126,
+      "title": "Wireframes customer screens",
+      "state": "MERGED",
+      "author": "takt-axl",
+      "headRefName": "Wireframes-customer-screens",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-23T12:49:48Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/126"
+    },
+    {
+      "number": 125,
+      "title": "S2-DBA-01: Customer and Product Active Views and Indexes",
+      "state": "MERGED",
+      "author": "eoh-navi",
+      "headRefName": "ivan-issue-75",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-23T07:01:57Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/125"
+    },
+    {
+      "number": 124,
+      "title": "docs(scrum): S2-SM-05 Sprint 2 review and retrospective report (#96)",
+      "state": "OPEN",
+      "author": "leequor",
+      "headRefName": "docs/s2-sm-05-review-retro",
+      "baseRefName": "main",
+      "mergedAt": null,
+      "reviewDecision": "REVIEW_REQUIRED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/124"
+    },
+    {
+      "number": 123,
+      "title": "docs(scrum): S2-SM-04 Update velocity and burndown (#95)",
+      "state": "OPEN",
+      "author": "leequor",
+      "headRefName": "docs/s2-sm-04-burndown",
+      "baseRefName": "main",
+      "mergedAt": null,
+      "reviewDecision": "REVIEW_REQUIRED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/123"
+    },
+    {
+      "number": 122,
+      "title": "docs(scrum): S2-SM-03 Mid-sprint check and impediment log (#94)",
+      "state": "OPEN",
+      "author": "leequor",
+      "headRefName": "docs/s2-sm-03-mid-sprint",
+      "baseRefName": "main",
+      "mergedAt": null,
+      "reviewDecision": "REVIEW_REQUIRED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/122"
+    },
+    {
+      "number": 121,
+      "title": "docs(scrum): S2-SM-02 Follow up Sprint 1 retro actions (#93)",
+      "state": "OPEN",
+      "author": "leequor",
+      "headRefName": "docs/s2-sm-02-retro-followup",
+      "baseRefName": "main",
+      "mergedAt": null,
+      "reviewDecision": "REVIEW_REQUIRED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/121"
+    },
+    {
+      "number": 120,
+      "title": "docs(scrum): S2-SM-01 Sprint 2 planning notes and board (#92)",
+      "state": "OPEN",
+      "author": "leequor",
+      "headRefName": "docs/s2-sm-01-planning",
+      "baseRefName": "main",
+      "mergedAt": null,
+      "reviewDecision": "REVIEW_REQUIRED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/120"
+    },
+    {
+      "number": 119,
+      "title": "docs(scrum): Sprint 2 Scrum Master issue deliverables (#92-#96)",
+      "state": "CLOSED",
+      "author": "leequor",
+      "headRefName": "docs/sprint2-sm-deliverables",
+      "baseRefName": "main",
+      "mergedAt": null,
+      "reviewDecision": "REVIEW_REQUIRED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/119"
+    },
+    {
+      "number": 105,
+      "title": "72 s2 dev 06",
+      "state": "MERGED",
+      "author": "SabridoRian",
+      "headRefName": "72-s2-dev-06",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-22T05:15:30Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/105"
+    },
+    {
+      "number": 104,
+      "title": "feat(products): add product add and edit workflows",
+      "state": "MERGED",
+      "author": "SabridoRian",
+      "headRefName": "71-s2-dev-05",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-22T05:15:32Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/104"
+    },
+    {
+      "number": 103,
+      "title": "70 s2 dev 04",
+      "state": "MERGED",
+      "author": "SabridoRian",
+      "headRefName": "70-s2-dev-04",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-17T04:23:50Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/103"
+    },
+    {
+      "number": 102,
+      "title": "feat(customers): add rights-aware delete and restore flows",
+      "state": "MERGED",
+      "author": "SabridoRian",
+      "headRefName": "69-s2-dev-03",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-17T04:22:39Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/102"
+    },
+    {
+      "number": 101,
+      "title": "68 s2 devs 02",
+      "state": "MERGED",
+      "author": "SabridoRian",
+      "headRefName": "68-s2-devs-02",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-17T03:57:16Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/101"
+    },
+    {
+      "number": 100,
+      "title": "feat(customers): add permission-checked customer list",
+      "state": "MERGED",
+      "author": "SabridoRian",
+      "headRefName": "67-s2-dev-01",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-17T03:56:28Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/100"
+    },
+    {
+      "number": 99,
+      "title": "Revise Sprint 2 test cases for clarity and completeness",
+      "state": "MERGED",
+      "author": "Jaymark-DG",
+      "headRefName": "Jaymark-DG-patch-1",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-22T04:42:22Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/99"
+    },
+    {
+      "number": 98,
+      "title": "Feature/s2 tst 01 customer module",
+      "state": "MERGED",
+      "author": "Jaymark-DG",
+      "headRefName": "feature/S2-TST-01-customer-module",
+      "baseRefName": "main",
+      "mergedAt": "2026-11-13T13:50:07Z",
+      "reviewDecision": "APPROVED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/98"
+    },
+    {
+      "number": 97,
+      "title": "-- ignore --",
+      "state": "OPEN",
+      "author": "leequor",
+      "headRefName": "feat/sprint-2-records",
+      "baseRefName": "main",
+      "mergedAt": null,
+      "reviewDecision": "REVIEW_REQUIRED",
+      "url": "https://github.com/leequor/Lucky-Patcher-/pull/97"
+    }
+  ],
+  "verification": {
+    "tests": 65,
+    "failed": 0,
+    "commit": "d613ea1",
+    "passed": 65,
+    "date": "2026-12-05",
+    "scope": "Automated unit tests only. No live Supabase, E2E, rehearsal, peer review or release sign-off.",
+    "command": "npm.cmd test"
+  }
+}

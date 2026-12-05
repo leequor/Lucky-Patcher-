@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" role="img" aria-labelledby="title desc">
+  <title id="title">Sprint 4 delivery and release gates</title>
+  <desc id="desc">Snapshot of 30 planned Sprint 4 issues: one closed and 29 open. Five assigned workstreams flow through dependencies to a release decision. Scope dates, feature evidence, database validation, QA, UI review and named approval are pending, so release status is HOLD.</desc>
+  <defs>
+    <style>
+      text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#172437}.muted{fill:#536579}.small{font-size:14px}.label{font-size:15px;font-weight:700;letter-spacing:.05em}.title{font-size:28px;font-weight:750}.card{fill:#fff;stroke:#d7e0e8;stroke-width:1.5}.pending{fill:#fff6e7;stroke:#d9942d;stroke-width:1.5}.done{fill:#e9f7ef;stroke:#55a779;stroke-width:1.5}.line{stroke:#9babb8;stroke-width:2;fill:none}.work{font-size:16px;font-weight:700}
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#9babb8"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="660" rx="18" fill="#f4f7fa"/>
+  <text x="44" y="54" class="title">Sprint 4 · delivery to release</text>
+  <text x="44" y="83" class="small muted">Evidence cutoff · 5 Dec 2026 · Project #2 · S4 calendar window not configured</text>
+  <rect x="44" y="108" width="246" height="86" rx="12" class="card"/>
+  <text x="64" y="145" class="title">30</text><text x="125" y="143" class="label">ISSUES PLANNED</text><text x="64" y="174" class="small muted">Five workstreams · #157–186</text>
+  <rect x="306" y="108" width="246" height="86" rx="12" class="done"/>
+  <text x="326" y="145" class="title">1 / 30</text><text x="433" y="143" class="label">CLOSED</text><text x="326" y="174" class="small muted">#157 · merged PR #209</text>
+  <rect x="568" y="108" width="246" height="86" rx="12" class="pending"/>
+  <text x="588" y="145" class="title">29</text><text x="649" y="143" class="label">OPEN</text><text x="588" y="174" class="small muted">Issue count, not story points</text>
+  <rect x="830" y="108" width="326" height="86" rx="12" fill="#fff0ef" stroke="#ce6559" stroke-width="2"/>
+  <text x="854" y="148" font-size="25" font-weight="800" fill="#a72f28">HOLD</text><text x="854" y="174" class="small muted">Required release evidence not complete</text>
+  <text x="44" y="235" class="label muted">BUILD IN DEPENDENCY ORDER · ISSUE TARGETS ARE RELATIVE SPRINT DAYS</text>
+  <rect x="44" y="253" width="200" height="80" rx="11" class="pending"/><text x="62" y="282" class="work">1 · Design &amp; scope</text><text x="62" y="307" class="small muted">#177–181 · #182</text>
+  <path d="M247 293h27" class="line" marker-end="url(#arrow)"/>
+  <rect x="282" y="253" width="200" height="80" rx="11" class="pending"/><text x="300" y="282" class="work">2 · Data contracts</text><text x="300" y="307" class="small muted">#165–170</text>
+  <path d="M485 293h27" class="line" marker-end="url(#arrow)"/>
+  <rect x="520" y="253" width="200" height="80" rx="11" class="pending"/><text x="538" y="282" class="work">3 · Sales features</text><text x="538" y="307" class="small muted">#157–164</text>
+  <path d="M723 293h27" class="line" marker-end="url(#arrow)"/>
+  <rect x="758" y="253" width="170" height="80" rx="11" class="pending"/><text x="776" y="282" class="work">4 · Verify</text><text x="776" y="307" class="small muted">#171–176</text>
+  <path d="M931 293h27" class="line" marker-end="url(#arrow)"/>
+  <rect x="966" y="253" width="190" height="80" rx="11" fill="#fff0ef" stroke="#ce6559" stroke-width="1.5"/><text x="984" y="282" class="work">5 · Decision</text><text x="984" y="307" class="small muted">#184–186 · HOLD</text>
+  <text x="44" y="375" class="label muted">REQUIRED EVIDENCE · PENDING UNLESS LINKED AND VERIFIED</text>
+  <rect x="44" y="395" width="346" height="84" rx="11" class="pending"/><text x="64" y="425" class="work">Scope &amp; configuration</text><text x="64" y="448" class="small muted"><tspan x="64">Confirm S4 dates, goal and iteration</tspan><tspan x="64" dy="19">Scrum planning · #182</tspan></text>
+  <rect x="427" y="395" width="346" height="84" rx="11" class="pending"/><text x="447" y="425" class="work">Features &amp; access rights</text><text x="447" y="448" class="small muted"><tspan x="447">Merged PRs; allow/deny tests</tspan><tspan x="447" dy="19">Independent review · #158–164</tspan></text>
+  <rect x="810" y="395" width="346" height="84" rx="11" class="pending"/><text x="830" y="425" class="work">Database &amp; recovery</text><text x="830" y="448" class="small muted"><tspan x="830">Isolated rebuild; backup/restore proof</tspan><tspan x="830" dy="19">Database evidence · #165–170</tspan></text>
+  <rect x="44" y="493" width="346" height="84" rx="11" class="pending"/><text x="64" y="523" class="work">Integration &amp; regression</text><text x="64" y="546" class="small muted"><tspan x="64">7 reports, payment, E2E and regression</tspan><tspan x="64" dy="19">Test evidence and sign-off · #171–176</tspan></text>
+  <rect x="427" y="493" width="346" height="84" rx="11" class="pending"/><text x="447" y="523" class="work">UI review &amp; safe demo</text><text x="447" y="546" class="small muted"><tspan x="447">Browser evidence and rehearsal</tspan><tspan x="447" dy="19">UI #177–181; demo #184</tspan></text>
+  <rect x="810" y="493" width="346" height="84" rx="11" fill="#fff0ef" stroke="#ce6559" stroke-width="1.5"/><text x="830" y="523" class="work">Approval &amp; rollback owner</text><text x="830" y="546" class="small muted"><tspan x="830">Name approver; verify recovery</tspan><tspan x="830" dy="19">Decision and recovery owner pending</tspan></text>
+  <text x="44" y="619" class="small muted">No S4 calendar dates or production/shared-database approval evidenced. Missing proof means HOLD.</text>
+</svg>
