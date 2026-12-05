@@ -1,5 +1,7 @@
 # Sprint 1 Velocity and Sprint 2 Burndown
 
+> **Latest checkpoint: 2026-12-05.** The November 21 analysis is historical. Updated actuals, chart and forecast follow below. Sprint 2 had 10 closures within its configured window and 11 later closures.
+
 **Purpose:** S2-SM-04 (issue #95) — velocity and burndown from verified data.
 **Scope:** Milestone `Nov 9 Demo` (Sprint 1) and milestone `Sprint 2`.
 **Date:** 2026-11-21
@@ -63,3 +65,43 @@ No issues were added to or removed from Sprint 2. No Sprint 1 issue was created 
 - Issue #95: https://github.com/leequor/Lucky-Patcher-/issues/95
 - Milestones: https://github.com/leequor/Lucky-Patcher-/milestones
 - `docs/scrum/SPRINT_2_MID_SPRINT.md`, `docs/scrum/SPRINT_2_PLAN.md`
+
+## Updated actuals — 2026-12-05
+
+![Sprint 2 observed burndown](visuals/2026-12-05-sprint-2-burndown.svg)
+
+The existing Project 2 calendar records Sprint 1 as October 19–November 9, Sprint 2 as November 10–23, and Sprint 3 as November 24–December 7. Sprint 4 has no configured dates. Counts exclude pull requests and unrelated test issue #19.
+
+| Scope | Tracked issues | Closed by sprint boundary / current cutoff | Closed now | Interpretation |
+|---|---:|---:|---:|---|
+| Sprint 1 | 20 | 20 at November 9 | 20 | Closed-issue throughput; not story-point velocity |
+| Sprint 2 | 30 | **10 at November 23** | **21** | Eleven later closures; nine remain open |
+| Sprint 3 | 30 | 8 at December 5 snapshot | 8 | Active sprint; not a completed-sprint velocity sample |
+| Sprint 4 | 30 | 1 at December 5 snapshot | 1 | Calendar unconfirmed; one early implementation closure |
+
+### Sprint 2 daily states
+
+| UTC date | Created scope | Closed | Remaining |
+|---|---:|---:|---:|
+| 2026-11-10 | 0 | 0 | 0 |
+| 2026-11-12 | 30 | 0 | 30 |
+| 2026-11-13 | 30 | 2 | 28 |
+| 2026-11-17 | 30 | 6 | 24 |
+| 2026-11-22 | 30 | 8 | 22 |
+| **2026-11-23 — sprint end** | **30** | **10** | **20** |
+| 2026-11-24 | 30 | 12 | 18 |
+| 2026-11-26 | 30 | 14 | 16 |
+| 2026-11-27 | 30 | 15 | 15 |
+| 2026-11-29 | 30 | 20 | 10 |
+| 2026-11-30 | 30 | 21 | 9 |
+| 2026-12-05 — partial day | 30 | 21 | 9 |
+
+The zero on November 10 means the issue backlog had not yet been created. This is an **observed issue burndown**, not an original committed-effort baseline. All Sprint 2/3/4 close/reopen timelines were inspected; none reopened. Sprint 1 #59's reopen is retained in the source snapshot.
+
+### Revised forecast and action
+
+There is no remaining Sprint 2 calendar capacity to forecast: that configured window has ended. **Recovery scope is nine issues**: QA #84/#86, design #89/#91, and Scrum #92–#96. If all five Scrum PRs meet acceptance and merge, four QA/design issues still remain; this is a conditional scenario, not a predicted completion date. `leequor` shares this report through #95 and revisits the recovery order at the next actual team check.
+
+Two completed configured sprint windows are insufficient for the skill's minimum three-sprint velocity analysis, and story-point estimates are absent. No Monte Carlo forecast, health score, ceremony participation, or confidence interval is fabricated. Issue size differs, so 20 versus 10 closures must not be treated as a productivity comparison between people.
+
+**Reproducibility:** [daily CSV](data/2026-12-05-sprint-2-burndown.csv). The complete saved issue/timeline inputs and a dependency-free `node docs/scrum/refresh-metrics.mjs --check` command are included in the companion Sprint 3–4 Scrum evidence PR. These artifacts are documentation analytics; application code is unchanged.
