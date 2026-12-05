@@ -1,5 +1,7 @@
 # Sprint 1 Retrospective Follow-up
 
+> **Latest checkpoint: 2026-12-05.** The November 21 proposal below is historical. The updated action register follows it; team confirmation remains outstanding.
+
 **Purpose:** S2-SM-02 (issue #93) — follow up Sprint 1 retrospective actions.
 **Scope:** Sprint 1 → Sprint 2 transition.
 **Date:** 2026-11-21
@@ -47,3 +49,20 @@ There is **no recorded Sprint 1 retrospective meeting, notes, or agreed action l
 - Issue #93: https://github.com/leequor/Lucky-Patcher-/issues/93
 - Issue #42: https://github.com/leequor/Lucky-Patcher-/issues/42
 - `docs/scrum/SPRINT_2_PLAN.md`, `docs/scrum/IMPEDIMENT_LOG.md`
+
+## Action follow-up — 2026-12-05
+
+No agreed Sprint 1 retrospective action list or completed confirmation record was found in the reviewed repository documents and #93 thread. Each R item therefore remains an evidence-derived recommendation. Implementation of a recommendation does not establish that a retrospective adopted it.
+
+| ID | Current evidence and status | Owner | Next action / recovery target |
+|---|---|---|---|
+| R-01 | **Pending team confirmation.** `docs/working-agreement.md` includes every required DoD clause, but its sign-off table is empty; #42 still has unchecked acceptance boxes. | `leequor` + each team member | Record each person's real acceptance before the final review; leave missing acknowledgements pending. |
+| R-02 | **Regression result recorded by tester.** #85 is closed; PR #201 merged and `docs/Regression test of Sprint 1.md` records Sprint 1 regression. The original `docs/test-results.md` remains a historical 13/14 baseline. | `Jaymark-DG` | Reconcile the baseline with a dated retest reference under #86 before final QA sign-off. |
+| R-03 | **Repository gap reduced; clean rebuild still unverified.** #75–#80 closed with migrations, query/index documentation, integrity tests and seed evidence. SQL still references pre-existing tables; no clean rebuild was performed in this Scrum pass. | `eoh-navi` | Supply reproducible environment/backup evidence in #170 before release. |
+| R-04 | **Open process gap.** No `.github/workflows` test/build workflow exists on `d613ea1`. December 5 local unit run: 65/65 passed. | `leequor` facilitates; Developer/DBA own technical work | Record the team's chosen manual test/build gate or a separately assigned CI task before release. No CI implementation is part of this Scrum update. |
+| R-05 | **Applied.** Reports now derive counts from GitHub issues, timestamps, and recorded board iterations. | `leequor` | Refresh the dated snapshot at the next checkpoint and retain the old baseline. |
+| R-06 | **Implementation merged; independent acceptance pending.** #74 closed via PR #189; #84 rights testing remains open. | `SabridoRian` / `Jaymark-DG` | Attach allowed/denied role evidence to #84 before closing the acceptance gap. |
+
+**Carry-forward:** R-01, R-03's remaining rebuild evidence, R-04, and R-06's QA acceptance remain on the next actual team checkpoint. `leequor` records accept/amend/reject and the meeting/comment reference for all six recommendations. R-02 requires documentation reconciliation rather than claiming a new test execution.
+
+**Acceptance for #93:** the factual follow-up register is prepared in PR #121. Confirmation of what the team actually agreed remains pending, and the issue must remain open until its acceptance criteria and the repository DoD are met.
