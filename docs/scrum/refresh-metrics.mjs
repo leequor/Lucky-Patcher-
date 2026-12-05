@@ -94,7 +94,7 @@ const outputs = {
 };
 for (const [name, contents] of Object.entries(outputs)) {
   const url = new URL(name, root);
-  if (process.argv.includes('--check')) assert.equal(readFileSync(url, 'utf8'), contents, `Stale artifact: ${name}`);
+  if (process.argv.includes('--check')) assert.equal(readFileSync(url, 'utf8').replaceAll('\r\n', '\n'), contents, `Stale artifact: ${name}`);
   else {
     mkdirSync(fileURLToPath(new URL('./', url)), { recursive: true });
     writeFileSync(url, contents);

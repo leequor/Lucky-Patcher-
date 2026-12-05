@@ -325,6 +325,8 @@ and add/edit dated price dialogs with scheduled-price handling.
 
 
 ## Team workflow
+
+Scrum Master plans, carryover, impediments, throughput, review preparation, and release/peer-evaluation tracking are indexed in [Scrum Master delivery register](docs/scrum/README.md). Reports distinguish prepared documents from pending team acceptance and live verification.
 1. Pick an issue on the project board and move it to In Progress
 2. Create a branch (never work on main)
 3. Open a PR and write "Closes #<issue number>"
