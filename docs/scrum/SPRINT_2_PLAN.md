@@ -1,5 +1,7 @@
 # Sprint 2 — Planning Notes
 
+> **Latest checkpoint: 2026-12-05.** The November 21 record below is retained as history. Current scope is 21 closed / 9 open; the updated recovery plan is at the end of this document. Team agreement and a planning ceremony are not inferred from this document.
+
 **Purpose:** Sprint 2 planning record for S2-SM-01 (issue #92).
 **Scope:** Weeks 3–4 of the eight-week roadmap — Customer and Product Management.
 **Date:** 2026-11-21
@@ -77,3 +79,29 @@ Use the existing board **Hope ERP - Sprint 2** (https://github.com/users/leequor
 - Issue #92: https://github.com/leequor/Lucky-Patcher-/issues/92
 - Issues #67–#96: https://github.com/leequor/Lucky-Patcher-/milestone/2
 - Companion docs: `SPRINT_2_RETRO_FOLLOWUP.md`, `SPRINT_2_MID_SPRINT.md`, `SPRINT_2_BURNDOWN.md`, `SPRINT_2_REVIEW_RETRO.md`, `IMPEDIMENT_LOG.md`, `DECISIONS_LOG.md`
+
+## Recovery planning checkpoint — 2026-12-05
+
+The existing Project 2 iteration records Sprint 2 as **November 10–23, 2026**. All 30 task issues were created on November 12. Ten were closed by November 23; eleven more closed afterward. The 21 current closures do not represent the historical sprint-end result.
+
+![Sprint 2 evidence and acceptance path](visuals/sprint-2-dependencies.svg)
+
+| Role / owner | Tracked | Closed now | Remaining |
+|---|---:|---:|---|
+| Developer — `SabridoRian` | 8 | 8 | None among #67–#74 |
+| DBA — `eoh-navi` | 6 | 6 | None among #75–#80; release still needs environment-specific evidence |
+| Tester — `Jaymark-DG` | 6 | 4 | #84 rights verification; #86 defect verification |
+| UI/UX — `takt-axl` | 5 | 3 | #89 hi-fi handoff; #91 usability review |
+| Scrum Master — `leequor` | 5 | 0 | #92–#96; existing PRs #120–#124 await teammate review |
+| **Total** | **30** | **21** | **9** |
+
+1. **First priority:** retain #84 and #86 as QA carryover, owned by `Jaymark-DG`; require role-specific allow/deny evidence and a linked defect/retest result before the next release decision.
+2. **Second priority:** retain #89 and #91 as design carryover, owned by `takt-axl`; require an issue-linked artifact and a recorded usability outcome before final review.
+3. **Scrum acceptance:** route PRs #120–#124 to a teammate other than `leequor`. Record actual team confirmation of scope/due days on #92 and actual retrospective/demo evidence on #93/#96. These acceptance steps remain pending.
+4. **Capacity:** proposed order is QA acceptance before more release claims. No points, additional capacity, or team commitment is assumed. Original sprint membership is retained so carryover remains visible.
+
+The existing [master board](https://github.com/users/leequor/projects/2) and [Sprint 2 board](https://github.com/users/leequor/projects/3) are the tracking surfaces; no duplicate board is needed. Reconciliation uses closed issue → Done and an open documentation PR → In Review/Review. Other members' active work is not reclassified as completed.
+
+**Evidence checked:** issues #67–#96, PRs #120–#124, #125, #126, #188–#202, current `main` commit `d613ea1`; `npm.cmd test` passed **65/65** automated tests on December 5. This test run does not prove live Supabase configuration, RLS, a demo, or team acceptance. No application code or shared database was changed for this planning update.
+
+**Next checkpoint:** `leequor` records each owner's status at the next actual team check; owners attach acceptance evidence to the existing issue before closure. Dates beyond the recorded sprint window remain recovery targets, not backdated commitments.

@@ -24,3 +24,15 @@ Any change to scope, priority or acceptance criteria after this date must be add
 
 - Issues #92–#96: https://github.com/leequor/Lucky-Patcher-/labels/scrum
 - `docs/scrum/SPRINT_2_PLAN.md`, `docs/scrum/IMPEDIMENT_LOG.md`
+
+## Recovery decisions — 2026-12-05
+
+These entries extend the historical November 21 scope; they do not rewrite it.
+
+| ID | Decision and reason | Affected issues | Owner / acceptance |
+|---|---|---|---|
+| D-09 | The user requested all Scrum Master work and then explicitly limited work to that role. Prepare reports and tracking updates only. | #92–#96, #152–#156, #182–#186 | `leequor`; no developer, DBA, QA, or UI deliverables claimed |
+| D-10 | Refresh existing Sprint 2 PRs rather than open duplicates. Keep their original checkpoint as history. | PRs #120–#124 | `leequor`; teammate approval still required |
+| D-11 | Reconcile existing boards with issue states, use the recorded Sprint 2/3 iteration dates, and group existing Sprint 3/4 issues in milestones. Sprint 4 has no confirmed calendar. | #67–#96, #127–#186 | `leequor`; verify tracking changes through GitHub readback |
+| D-12 | Separate closures within a sprint window from later closures. Use issue counts, with no invented story points or forecast precision. | #95, #155 | `leequor`; reproducible dated evidence accompanies the reports |
+| D-13 | Release acceptance remains pending live verification, actual reviews/ceremonies, and peer-evaluation receipts. Document requests and owners; do not sign for teammates. | #93, #96, #156, #184–#186 | Team / assigned owners supply the remaining evidence |
