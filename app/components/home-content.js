@@ -24,6 +24,51 @@ export default function HomeContent() {
   const [canViewJobs, setCanViewJobs] = useState(false);
   const [canViewEmployees, setCanViewEmployees] = useState(false);
   const [canViewSales, setCanViewSales] = useState(false);
+  const [canViewReports, setCanViewReports] = useState(false);
+
+  useEffect(() => {
+    if (!session?.access_token) {
+      setCanViewReports(false);
+      return undefined;
+    }
+
+    let active = true;
+    Promise.all([
+      fetch("/api/products/access", {
+        cache: "no-store",
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      }),
+      fetch("/api/employees/access", {
+        cache: "no-store",
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      }),
+    ])
+      .then(async ([productResponse, employeeResponse]) => {
+        if (!active) return;
+        if (!productResponse.ok || !employeeResponse.ok) {
+          setCanViewReports(false);
+          return;
+        }
+        const [product, employee] = await Promise.all([
+          productResponse.json(),
+          employeeResponse.json(),
+        ]);
+        if (active) {
+          setCanViewReports(
+            product.canViewProducts === true ||
+            employee.canViewEmployees === true ||
+            employee.canViewEmployeeHistory === true,
+          );
+        }
+      })
+      .catch(() => {
+        if (active) setCanViewReports(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [session]);
 
   useEffect(() => {
     if (!session?.access_token) {
@@ -380,6 +425,14 @@ export default function HomeContent() {
                 href="/sales"
               >
                 Sales
+              </Link>
+            )}
+            {canViewReports && (
+              <Link
+                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-50"
+                href="/reports"
+              >
+                Reports
               </Link>
             )}
             <span>{session.user.email}</span>
