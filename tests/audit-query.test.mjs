@@ -1,0 +1,25 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { parseAuditParams } from "../app/lib/audit-query.mjs";
+
+describe("audit log query", () => {
+  it("defaults pagination and parses filters", () => {
+    assert.deepEqual(
+      parseAuditParams(new URLSearchParams("entityType=sale&action=update&page=2&pageSize=10")),
+      {
+        filters: {
+          entityType: "sale",
+          action: "update",
+          search: "",
+          page: 2,
+          pageSize: 10,
+        },
+      },
+    );
+  });
+
+  it("rejects invalid pagination and actions", () => {
+    assert.match(parseAuditParams(new URLSearchParams("page=0")).error, /positive whole/);
+    assert.match(parseAuditParams(new URLSearchParams("action=unknown")).error, /valid audit action/);
+  });
+});

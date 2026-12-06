@@ -56,6 +56,8 @@ The Sales payment panel records payments against a transaction for users with `s
 
 Sales support active, deleted, and all status views. Users with `sales.delete` can soft-delete sales or sale line items, and users with `sales.restore` can restore them. The status and updated stamp are shown with lifecycle actions. The `20261207120000_add_sale_soft_delete_restore_rights.sql` migration grants update access to the delete and restore roles.
 
+Only superadmin users can open the Audit Log page. The viewer supports entity, action, and entity-ID search, paginated results, and expandable JSON change details. The `20261207130000_add_audit_log_superadmin_view.sql` migration grants superadmin read access to `audit_log`.
+
 ### S2-DBA-01: Customer and Product Active Views and Indexes
 
 The database migration `20261122160000_customer_product_active_indexes.sql` creates the `customer_active` and `product_active` views and supporting indexes for active customer and product searches.
