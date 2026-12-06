@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { SALE_PAGE_SIZE } from "../lib/sale-query.mjs";
+import { validateSaleDetailInput } from "../lib/sale-detail-validation.mjs";
 import { validateSaleInput } from "../lib/sale-validation.mjs";
 import { getSupabaseClient } from "./supabase-client";
 
@@ -11,6 +12,11 @@ const EMPTY_SALE = {
   customerCode: "",
   salespersonId: "",
   saleDate: new Date().toISOString().slice(0, 10),
+};
+
+const EMPTY_DETAIL = {
+  productCode: "",
+  quantity: "1",
 };
 
 export default function SaleList() {
@@ -24,6 +30,16 @@ export default function SaleList() {
   const [total, setTotal] = useState(0);
   const [customers, setCustomers] = useState([]);
   const [salespersons, setSalespersons] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [expandedSaleId, setExpandedSaleId] = useState("");
+  const [details, setDetails] = useState([]);
+  const [detailFormOpen, setDetailFormOpen] = useState(false);
+  const [detailEditing, setDetailEditing] = useState(null);
+  const [detailValues, setDetailValues] = useState(EMPTY_DETAIL);
+  const [detailErrors, setDetailErrors] = useState({});
+  const [detailError, setDetailError] = useState("");
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailMutating, setDetailMutating] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [formValues, setFormValues] = useState(EMPTY_SALE);
   const [errors, setErrors] = useState({});
@@ -116,6 +132,7 @@ export default function SaleList() {
         setTotal(salesResult.total);
         setCustomers(optionsResult.customers);
         setSalespersons(optionsResult.salespersons);
+        setProducts(optionsResult.products || []);
         setState({ kind: "ready", message: "" });
       })
       .catch((error) => {
@@ -177,6 +194,136 @@ export default function SaleList() {
       setFormError(error.message || "Sale could not be created.");
     } finally {
       setIsSubmitting(false);
+    }
+  }
+
+  async function toggleDetails(sale) {
+    if (expandedSaleId === sale.id) {
+      setExpandedSaleId("");
+      setDetailFormOpen(false);
+      return;
+    }
+    setExpandedSaleId(sale.id);
+    setDetailFormOpen(false);
+    setDetailEditing(null);
+    setDetailValues(EMPTY_DETAIL);
+    setDetailErrors({});
+    setDetailError("");
+    await loadDetails(sale.id);
+  }
+
+  async function loadDetails(saleId) {
+    setDetailLoading(true);
+    setDetailError("");
+    try {
+      const response = await fetch(`/api/sales/${encodeURIComponent(saleId)}/details`, {
+        cache: "no-store",
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      const result = await response.json();
+      if (response.status === 401) {
+        router.replace("/login");
+        return;
+      }
+      if (!response.ok) throw new Error(result.error || "Sale details could not be loaded.");
+      setDetails(result.details);
+    } catch (error) {
+      setDetails([]);
+      setDetailError(error.message || "Sale details could not be loaded.");
+    } finally {
+      setDetailLoading(false);
+    }
+  }
+
+  function startAddDetail() {
+    setDetailEditing(null);
+    setDetailValues(EMPTY_DETAIL);
+    setDetailErrors({});
+    setDetailError("");
+    setDetailFormOpen(true);
+  }
+
+  function startEditDetail(detail) {
+    setDetailEditing(detail);
+    setDetailValues({
+      productCode: detail.productCode,
+      quantity: String(detail.quantity),
+    });
+    setDetailErrors({});
+    setDetailError("");
+    setDetailFormOpen(true);
+  }
+
+  async function submitDetail(event) {
+    event.preventDefault();
+    setDetailErrors({});
+    setDetailError("");
+    const validation = validateSaleDetailInput(detailValues);
+    if (validation.errors) {
+      setDetailErrors(validation.errors);
+      return;
+    }
+
+    setDetailMutating(true);
+    const endpoint = detailEditing
+      ? `/api/sales/${encodeURIComponent(expandedSaleId)}/details/${encodeURIComponent(detailEditing.id)}`
+      : `/api/sales/${encodeURIComponent(expandedSaleId)}/details`;
+    try {
+      const response = await fetch(endpoint, {
+        method: detailEditing ? "PATCH" : "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(validation.value),
+      });
+      const result = await response.json();
+      if (response.status === 401) {
+        router.replace("/login");
+        return;
+      }
+      if (response.status === 422 || response.status === 409) {
+        setDetailErrors(result.errors || {});
+        setDetailError(result.errors ? "" : result.error);
+        return;
+      }
+      if (!response.ok) throw new Error(result.error || "Line item could not be saved.");
+      const wasEditing = Boolean(detailEditing);
+      setDetailEditing(null);
+      setDetailValues(EMPTY_DETAIL);
+      setDetailFormOpen(false);
+      await loadDetails(expandedSaleId);
+      setNotice(wasEditing ? "Sale line item updated." : "Sale line item added.");
+    } catch (error) {
+      setDetailError(error.message || "Line item could not be saved.");
+    } finally {
+      setDetailMutating(false);
+    }
+  }
+
+  async function deleteDetail(detail) {
+    setDetailMutating(true);
+    setDetailError("");
+    try {
+      const response = await fetch(
+        `/api/sales/${encodeURIComponent(expandedSaleId)}/details/${encodeURIComponent(detail.id)}`,
+        {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${accessToken}` },
+        },
+      );
+      const result = await response.json();
+      if (response.status === 401) {
+        router.replace("/login");
+        return;
+      }
+      if (!response.ok) throw new Error(result.error || "Line item could not be deleted.");
+      await loadDetails(expandedSaleId);
+      setNotice("Sale line item deleted.");
+    } catch (error) {
+      setDetailError(error.message || "Line item could not be deleted.");
+    } finally {
+      setDetailMutating(false);
     }
   }
 
@@ -356,16 +503,156 @@ export default function SaleList() {
                         <th className="px-4 py-3">Customer</th>
                         <th className="px-4 py-3">Salesperson</th>
                         <th className="px-4 py-3">Sale date</th>
+                        <th className="px-4 py-3">Details</th>
                       </tr>
                     </thead>
                     <tbody>
                       {sales.map((sale) => (
-                        <tr className="border-t border-slate-100" key={sale.id}>
-                          <td className="px-4 py-3 font-semibold">{sale.transactionNumber}</td>
-                          <td className="px-4 py-3">{sale.customerName || sale.customerCode}</td>
-                          <td className="px-4 py-3">{sale.salespersonName || sale.salespersonId}</td>
-                          <td className="px-4 py-3">{sale.saleDate}</td>
-                        </tr>
+                        <Fragment key={sale.id}>
+                          <tr className="border-t border-slate-100" key={sale.id}>
+                            <td className="px-4 py-3 font-semibold">{sale.transactionNumber}</td>
+                            <td className="px-4 py-3">{sale.customerName || sale.customerCode}</td>
+                            <td className="px-4 py-3">{sale.salespersonName || sale.salespersonId}</td>
+                            <td className="px-4 py-3">{sale.saleDate}</td>
+                            <td className="px-4 py-3">
+                              <button
+                                className="font-semibold text-indigo-700"
+                                onClick={() => toggleDetails(sale)}
+                                type="button"
+                              >
+                                {expandedSaleId === sale.id ? "Hide" : "View"}
+                              </button>
+                            </td>
+                          </tr>
+                          {expandedSaleId === sale.id && (
+                            <tr className="border-t border-slate-100 bg-slate-50" key={`${sale.id}-details`}>
+                              <td className="p-4" colSpan={5}>
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                  <div>
+                                    <h3 className="font-semibold text-slate-900">Sale line items</h3>
+                                    <p className="text-sm text-slate-600">Product, quantity, and sale-date price.</p>
+                                  </div>
+                                  {rights?.add && !detailFormOpen && (
+                                    <button
+                                      className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white"
+                                      onClick={startAddDetail}
+                                      type="button"
+                                    >
+                                      Add line item
+                                    </button>
+                                  )}
+                                </div>
+
+                                {detailError && (
+                                  <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert">
+                                    {detailError}
+                                  </p>
+                                )}
+
+                                {detailFormOpen && (
+                                  <form className="mt-4 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-3" noValidate onSubmit={submitDetail}>
+                                    <label className="text-sm font-medium text-slate-700">
+                                      Product
+                                      <select
+                                        className={inputClass}
+                                        onChange={(event) => setDetailValues((current) => ({ ...current, productCode: event.target.value }))}
+                                        value={detailValues.productCode}
+                                      >
+                                        <option value="">Select product</option>
+                                        {products.map((product) => (
+                                          <option key={product.code} value={product.code}>
+                                            {product.code} - {product.description}
+                                          </option>
+                                        ))}
+                                      </select>
+                                      {detailErrors.productCode && (
+                                        <span className="mt-1 block text-sm text-rose-700">{detailErrors.productCode}</span>
+                                      )}
+                                    </label>
+                                    <label className="text-sm font-medium text-slate-700">
+                                      Quantity
+                                      <input
+                                        className={inputClass}
+                                        min="1"
+                                        onChange={(event) => setDetailValues((current) => ({ ...current, quantity: event.target.value }))}
+                                        type="number"
+                                        value={detailValues.quantity}
+                                      />
+                                      {detailErrors.quantity && (
+                                        <span className="mt-1 block text-sm text-rose-700">{detailErrors.quantity}</span>
+                                      )}
+                                    </label>
+                                    <div className="flex items-end justify-end gap-2">
+                                      <button
+                                        className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold"
+                                        onClick={() => setDetailFormOpen(false)}
+                                        type="button"
+                                      >
+                                        Cancel
+                                      </button>
+                                      <button
+                                        className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                                        disabled={detailMutating}
+                                        type="submit"
+                                      >
+                                        {detailMutating ? "Saving..." : detailEditing ? "Update item" : "Add item"}
+                                      </button>
+                                    </div>
+                                  </form>
+                                )}
+
+                                {detailLoading ? (
+                                  <p className="mt-4 text-sm text-slate-600">Loading line items...</p>
+                                ) : details.length === 0 ? (
+                                  <p className="mt-4 text-sm text-slate-600">No line items found.</p>
+                                ) : (
+                                  <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                                    <table className="w-full text-left text-sm">
+                                      <thead className="bg-slate-50 text-slate-600">
+                                        <tr>
+                                          <th className="px-3 py-2">Product</th>
+                                          <th className="px-3 py-2">Quantity</th>
+                                          <th className="px-3 py-2">Unit price</th>
+                                          <th className="px-3 py-2">Line total</th>
+                                          {rights?.add && <th className="px-3 py-2">Actions</th>}
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        {details.map((detail) => (
+                                          <tr className="border-t border-slate-100" key={detail.id}>
+                                            <td className="px-3 py-2">{detail.productCode} - {detail.productDescription}</td>
+                                            <td className="px-3 py-2">{detail.quantity}</td>
+                                            <td className="px-3 py-2">{detail.unitPrice}</td>
+                                            <td className="px-3 py-2">{detail.lineTotal}</td>
+                                            {rights?.add && (
+                                              <td className="px-3 py-2">
+                                                <button
+                                                  className="mr-3 font-semibold text-indigo-700"
+                                                  onClick={() => startEditDetail(detail)}
+                                                  type="button"
+                                                >
+                                                  Edit
+                                                </button>
+                                                <button
+                                                  className="font-semibold text-rose-700"
+                                                  disabled={detailMutating}
+                                                  onClick={() => deleteDetail(detail)}
+                                                  type="button"
+                                                >
+                                                  Delete
+                                                </button>
+                                              </td>
+                                            )}
+                                          </tr>
+                                        ))}
+                                      </tbody>
+                                    </table>
+                                  </div>
+                                )}
+                              </td>
+                            </tr>
+                          )}
+                        </Fragment>
                       ))}
                     </tbody>
                   </table>
