@@ -9,6 +9,8 @@ const REPORTS = [
   { id: "top-customers", label: "Top Customers" },
   { id: "top-products", label: "Top Products" },
   { id: "top-sales", label: "Top Sales" },
+  { id: "balances-transactions", label: "Balance View - Transactions" },
+  { id: "balances-customers", label: "Balance View - Customers" },
 ];
 
 export default function ReportRankings() {
@@ -76,7 +78,8 @@ export default function ReportRankings() {
     const allowed =
       (report === "top-customers" && rights.customers) ||
       (report === "top-products" && rights.products) ||
-      (report === "top-sales" && rights.sales);
+      (report === "top-sales" && rights.sales) ||
+      (report.startsWith("balances") && rights.sales);
     if (!allowed) {
       setRows([]);
       setTitle("");
@@ -115,6 +118,7 @@ export default function ReportRankings() {
   function canChoose(id) {
     if (id === "top-customers") return rights?.customers;
     if (id === "top-products") return rights?.products;
+    if (id.startsWith("balances")) return rights?.sales;
     return rights?.sales;
   }
 
@@ -123,7 +127,11 @@ export default function ReportRankings() {
       ? ["Rank", "Customer", "Sales", "Revenue"]
       : report === "top-products"
         ? ["Rank", "Product", "Quantity", "Revenue"]
-        : ["Rank", "Transaction", "Customer", "Sale date", "Total"];
+        : report === "top-sales"
+          ? ["Rank", "Transaction", "Customer", "Sale date", "Total"]
+          : report === "balances-transactions"
+            ? ["Rank", "Transaction", "Customer", "Sale date", "Total", "Paid", "Balance"]
+            : ["Rank", "Customer", "Sales", "Total", "Paid", "Balance"];
 
   return (
     <main className="min-h-screen bg-slate-100 px-5 py-6 text-slate-800 sm:px-8 lg:px-12">
@@ -200,6 +208,25 @@ export default function ReportRankings() {
                               <td className="px-3 py-2">{row.customerCode} - {row.customerName}</td>
                               <td className="px-3 py-2">{row.saleDate}</td>
                               <td className="px-3 py-2">{row.total}</td>
+                            </>
+                          )}
+                          {report === "balances-transactions" && (
+                            <>
+                              <td className="px-3 py-2">{row.transaction}</td>
+                              <td className="px-3 py-2">{row.customerCode} - {row.customerName}</td>
+                              <td className="px-3 py-2">{row.saleDate}</td>
+                              <td className="px-3 py-2">{row.total}</td>
+                              <td className="px-3 py-2">{row.paid}</td>
+                              <td className="px-3 py-2 font-semibold">{row.balance}</td>
+                            </>
+                          )}
+                          {report === "balances-customers" && (
+                            <>
+                              <td className="px-3 py-2">{row.customerCode} - {row.customerName}</td>
+                              <td className="px-3 py-2">{row.saleCount}</td>
+                              <td className="px-3 py-2">{row.total}</td>
+                              <td className="px-3 py-2">{row.paid}</td>
+                              <td className="px-3 py-2 font-semibold">{row.balance}</td>
                             </>
                           )}
                         </tr>
