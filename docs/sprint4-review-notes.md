@@ -16,6 +16,8 @@
 - The `20261206130000_create_sale_payments.sql` migration adds the sale payment table, RLS, and audit trigger.
 - S4-DEV-04 Reports includes Product Master List, Active Employees, All Employees, and Employee Job History.
 - Reports are permission-gated and support browser printing or saving as PDF.
+- S4-DEV-07 adds active/deleted/all sales status filters and updated stamps.
+- Sales and sale line items use `sales.delete` and `sales.restore` rights for lifecycle actions.
 
 ### Verification
 

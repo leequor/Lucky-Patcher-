@@ -7,7 +7,7 @@ describe("sale list query", () => {
     assert.deepEqual(
       parseSaleListParams(new URLSearchParams("search=S0001&page=2&pageSize=10")),
       {
-        filters: { search: "S0001", page: 2, pageSize: 10 },
+        filters: { search: "S0001", status: "active", page: 2, pageSize: 10 },
       },
     );
   });

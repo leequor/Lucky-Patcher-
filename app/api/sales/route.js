@@ -15,6 +15,7 @@ function mapSale(row) {
     salespersonName: row.salesperson?.name || row.salesperson?.email || null,
     saleDate: row.saledate,
     stamp: row.stamp,
+    isDeleted: row.is_deleted,
   };
 }
 
@@ -27,7 +28,7 @@ export async function GET(request) {
   const authorization = await authorizeSalesRight(request, "view");
   if (authorization.response) return authorization.response;
 
-  const { search, page, pageSize } = parsed.filters;
+  const { search, status, page, pageSize } = parsed.filters;
   const firstRow = (page - 1) * pageSize;
 
   try {
@@ -37,9 +38,13 @@ export async function GET(request) {
         "saleno,custno,saledate,salesperson_id,stamp,is_deleted,customer:customer(custname),salesperson:users(name,email)",
         { count: "exact" },
       )
-      .eq("is_deleted", false)
       .order("stamp", { ascending: false })
       .range(firstRow, firstRow + pageSize - 1);
+    if (status === "active") {
+      query = query.eq("is_deleted", false);
+    } else if (status === "deleted") {
+      query = query.eq("is_deleted", true);
+    }
 
     if (search) {
       const pattern = `*${escapeSaleSearch(search)}*`;

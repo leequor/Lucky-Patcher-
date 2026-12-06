@@ -10,5 +10,7 @@ export async function GET(request) {
   return Response.json({
     canViewSales: access.rights.view,
     canAddSales: access.rights.add,
+    canDeleteSales: access.rights.delete,
+    canRestoreSales: access.rights.restore,
   });
 }
