@@ -3,6 +3,8 @@ import { authorizeUserRight, getUserRights } from "./user-access";
 const SALES_RIGHTS = {
   view: "sales.view",
   add: "sales.add",
+  delete: "sales.delete",
+  restore: "sales.restore",
 };
 
 export function getSalesRights(request) {

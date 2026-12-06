@@ -36,6 +36,8 @@ export default function SaleList() {
   const [rights, setRights] = useState(null);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
+  const [statusInput, setStatusInput] = useState("active");
+  const [status, setStatus] = useState("active");
   const [page, setPage] = useState(1);
   const [sales, setSales] = useState([]);
   const [total, setTotal] = useState(0);
@@ -111,6 +113,8 @@ export default function SaleList() {
         setRights({
           view: result.canViewSales,
           add: result.canAddSales,
+          delete: result.canDeleteSales,
+          restore: result.canRestoreSales,
         });
         if (!result.canViewSales) {
           setState({ kind: "forbidden", message: "You do not have the Sales view right." });
@@ -130,7 +134,7 @@ export default function SaleList() {
     let active = true;
 
     Promise.all([
-      fetch(`/api/sales?search=${encodeURIComponent(search)}&page=${page}&pageSize=${SALE_PAGE_SIZE}`, {
+      fetch(`/api/sales?search=${encodeURIComponent(search)}&status=${encodeURIComponent(status)}&page=${page}&pageSize=${SALE_PAGE_SIZE}`, {
         cache: "no-store",
         headers: { Authorization: `Bearer ${accessToken}` },
       }),
@@ -163,12 +167,13 @@ export default function SaleList() {
     return () => {
       active = false;
     };
-  }, [accessToken, page, reloadKey, rights?.view, router, search]);
+  }, [accessToken, page, reloadKey, rights?.view, router, search, status]);
 
   function applySearch(event) {
     event.preventDefault();
     setPage(1);
     setSearch(searchInput.trim());
+    setStatus(statusInput);
   }
 
   async function submitSale(event) {
@@ -234,15 +239,15 @@ export default function SaleList() {
     setPaymentValues(EMPTY_PAYMENT);
     setPaymentErrors({});
     setPaymentError("");
-    await loadDetails(sale.id);
+    await loadDetails(sale.id, sale.isDeleted ? "deleted" : "active");
     await loadPayments(sale.id);
   }
 
-  async function loadDetails(saleId) {
+  async function loadDetails(saleId, detailStatus = "active") {
     setDetailLoading(true);
     setDetailError("");
     try {
-      const response = await fetch(`/api/sales/${encodeURIComponent(saleId)}/details`, {
+      const response = await fetch(`/api/sales/${encodeURIComponent(saleId)}/details?status=${encodeURIComponent(detailStatus)}`, {
         cache: "no-store",
         headers: { Authorization: `Bearer ${accessToken}` },
       });
@@ -400,10 +405,83 @@ export default function SaleList() {
       setDetailEditing(null);
       setDetailValues(EMPTY_DETAIL);
       setDetailFormOpen(false);
-      await loadDetails(expandedSaleId);
+      await loadDetails(expandedSaleId, "active");
       setNotice(wasEditing ? "Sale line item updated." : "Sale line item added.");
     } catch (error) {
       setDetailError(error.message || "Line item could not be saved.");
+    } finally {
+      setDetailMutating(false);
+    }
+  }
+
+  async function deleteSale(sale) {
+    if (!window.confirm(`Move sale ${sale.transactionNumber} to deleted records?`)) return;
+    setIsSubmitting(true);
+    setFormError("");
+    try {
+      const response = await fetch(`/api/sales/${encodeURIComponent(sale.id)}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      const result = await response.json();
+      if (response.status === 401) {
+        router.replace("/login");
+        return;
+      }
+      if (!response.ok) throw new Error(result.error || "Sale could not be deleted.");
+      setNotice("Sale moved to deleted records.");
+      setReloadKey((current) => current + 1);
+    } catch (error) {
+      setFormError(error.message || "Sale could not be deleted.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function restoreSale(sale) {
+    setIsSubmitting(true);
+    setFormError("");
+    try {
+      const response = await fetch(`/api/sales/${encodeURIComponent(sale.id)}/restore`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      const result = await response.json();
+      if (response.status === 401) {
+        router.replace("/login");
+        return;
+      }
+      if (!response.ok) throw new Error(result.error || "Sale could not be restored.");
+      setNotice("Sale restored.");
+      setReloadKey((current) => current + 1);
+    } catch (error) {
+      setFormError(error.message || "Sale could not be restored.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function restoreDetail(detail) {
+    setDetailMutating(true);
+    setDetailError("");
+    try {
+      const response = await fetch(
+        `/api/sales/${encodeURIComponent(expandedSaleId)}/details/${encodeURIComponent(detail.id)}/restore`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${accessToken}` },
+        },
+      );
+      const result = await response.json();
+      if (response.status === 401) {
+        router.replace("/login");
+        return;
+      }
+      if (!response.ok) throw new Error(result.error || "Line item could not be restored.");
+      await loadDetails(expandedSaleId, "deleted");
+      setNotice("Sale line item restored.");
+    } catch (error) {
+      setDetailError(error.message || "Line item could not be restored.");
     } finally {
       setDetailMutating(false);
     }
@@ -426,7 +504,7 @@ export default function SaleList() {
         return;
       }
       if (!response.ok) throw new Error(result.error || "Line item could not be deleted.");
-      await loadDetails(expandedSaleId);
+      await loadDetails(expandedSaleId, "active");
       setNotice("Sale line item deleted.");
     } catch (error) {
       setDetailError(error.message || "Line item could not be deleted.");
@@ -586,6 +664,15 @@ export default function SaleList() {
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
               />
+              <select
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                onChange={(event) => setStatusInput(event.target.value)}
+                value={statusInput}
+              >
+                <option value="active">Active</option>
+                <option value="deleted">Deleted</option>
+                <option value="all">All</option>
+              </select>
               <button className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold" type="submit">
                 Search
               </button>
@@ -611,7 +698,10 @@ export default function SaleList() {
                         <th className="px-4 py-3">Customer</th>
                         <th className="px-4 py-3">Salesperson</th>
                         <th className="px-4 py-3">Sale date</th>
+                        <th className="px-4 py-3">Status</th>
+                        <th className="px-4 py-3">Updated</th>
                         <th className="px-4 py-3">Details</th>
+                        <th className="px-4 py-3">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -622,6 +712,8 @@ export default function SaleList() {
                             <td className="px-4 py-3">{sale.customerName || sale.customerCode}</td>
                             <td className="px-4 py-3">{sale.salespersonName || sale.salespersonId}</td>
                             <td className="px-4 py-3">{sale.saleDate}</td>
+                            <td className="px-4 py-3">{sale.isDeleted ? "Deleted" : "Active"}</td>
+                            <td className="px-4 py-3">{sale.stamp ? new Date(sale.stamp).toLocaleString() : "-"}</td>
                             <td className="px-4 py-3">
                               <button
                                 className="font-semibold text-indigo-700"
@@ -631,16 +723,38 @@ export default function SaleList() {
                                 {expandedSaleId === sale.id ? "Hide" : "View"}
                               </button>
                             </td>
+                            <td className="px-4 py-3">
+                              {!sale.isDeleted && rights?.delete && (
+                                <button
+                                  className="font-semibold text-rose-700"
+                                  disabled={isSubmitting}
+                                  onClick={() => deleteSale(sale)}
+                                  type="button"
+                                >
+                                  Delete
+                                </button>
+                              )}
+                              {sale.isDeleted && rights?.restore && (
+                                <button
+                                  className="font-semibold text-indigo-700"
+                                  disabled={isSubmitting}
+                                  onClick={() => restoreSale(sale)}
+                                  type="button"
+                                >
+                                  Restore
+                                </button>
+                              )}
+                            </td>
                           </tr>
                           {expandedSaleId === sale.id && (
                             <tr className="border-t border-slate-100 bg-slate-50" key={`${sale.id}-details`}>
-                              <td className="p-4" colSpan={5}>
+                              <td className="p-4" colSpan={8}>
                                 <div className="flex flex-wrap items-center justify-between gap-3">
                                   <div>
                                     <h3 className="font-semibold text-slate-900">Sale line items</h3>
                                     <p className="text-sm text-slate-600">Product, quantity, and sale-date price.</p>
                                   </div>
-                                  {rights?.add && !detailFormOpen && (
+                                  {rights?.add && !sale.isDeleted && !detailFormOpen && (
                                     <button
                                       className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white"
                                       onClick={startAddDetail}
@@ -657,7 +771,7 @@ export default function SaleList() {
                                   </p>
                                 )}
 
-                                {detailFormOpen && (
+                                {detailFormOpen && !sale.isDeleted && (
                                   <form className="mt-4 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-3" noValidate onSubmit={submitDetail}>
                                     <label className="text-sm font-medium text-slate-700">
                                       Product
@@ -722,7 +836,7 @@ export default function SaleList() {
                                           <th className="px-3 py-2">Quantity</th>
                                           <th className="px-3 py-2">Unit price</th>
                                           <th className="px-3 py-2">Line total</th>
-                                          {rights?.add && <th className="px-3 py-2">Actions</th>}
+                                          {(rights?.delete || rights?.restore) && <th className="px-3 py-2">Actions</th>}
                                         </tr>
                                       </thead>
                                       <tbody>
@@ -732,23 +846,37 @@ export default function SaleList() {
                                             <td className="px-3 py-2">{detail.quantity}</td>
                                             <td className="px-3 py-2">{detail.unitPrice}</td>
                                             <td className="px-3 py-2">{detail.lineTotal}</td>
-                                            {rights?.add && (
+                                            {(rights?.delete || rights?.restore) && (
                                               <td className="px-3 py-2">
-                                                <button
-                                                  className="mr-3 font-semibold text-indigo-700"
-                                                  onClick={() => startEditDetail(detail)}
-                                                  type="button"
-                                                >
-                                                  Edit
-                                                </button>
-                                                <button
-                                                  className="font-semibold text-rose-700"
-                                                  disabled={detailMutating}
-                                                  onClick={() => deleteDetail(detail)}
-                                                  type="button"
-                                                >
-                                                  Delete
-                                                </button>
+                                                {!detail.isDeleted && rights?.add && (
+                                                  <button
+                                                    className="mr-3 font-semibold text-indigo-700"
+                                                    onClick={() => startEditDetail(detail)}
+                                                    type="button"
+                                                  >
+                                                    Edit
+                                                  </button>
+                                                )}
+                                                {!detail.isDeleted && rights?.delete && (
+                                                  <button
+                                                    className="font-semibold text-rose-700"
+                                                    disabled={detailMutating}
+                                                    onClick={() => deleteDetail(detail)}
+                                                    type="button"
+                                                  >
+                                                    Delete
+                                                  </button>
+                                                )}
+                                                {detail.isDeleted && rights?.restore && (
+                                                  <button
+                                                    className="font-semibold text-indigo-700"
+                                                    disabled={detailMutating}
+                                                    onClick={() => restoreDetail(detail)}
+                                                    type="button"
+                                                  >
+                                                    Restore
+                                                  </button>
+                                                )}
                                               </td>
                                             )}
                                           </tr>
@@ -765,7 +893,7 @@ export default function SaleList() {
                                         Total {saleTotal} · Paid {paidAmount} · Balance {balanceAmount}
                                       </p>
                                     </div>
-                                    {rights?.add && !paymentFormOpen && (
+                                    {rights?.add && !sale.isDeleted && !paymentFormOpen && (
                                       <button
                                         className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold"
                                         onClick={startAddPayment}
@@ -782,7 +910,7 @@ export default function SaleList() {
                                     </p>
                                   )}
 
-                                  {paymentFormOpen && (
+                                  {paymentFormOpen && !sale.isDeleted && (
                                     <form className="mt-4 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4" noValidate onSubmit={submitPayment}>
                                       <label className="text-sm font-medium text-slate-700">
                                         Payment date

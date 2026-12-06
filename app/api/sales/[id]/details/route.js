@@ -13,6 +13,7 @@ function mapDetail(row) {
     quantity: row.quantity,
     unitPrice: row.unitprice,
     lineTotal: String((Number(row.quantity) * Number(row.unitprice)).toFixed(2)),
+    isDeleted: row.is_deleted,
   };
 }
 
@@ -21,13 +22,17 @@ export async function GET(request, { params }) {
   if (authorization.response) return authorization.response;
   const { id } = await params;
   if (!id) return Response.json({ error: "Choose a valid sale." }, { status: 400 });
+  const status = new URL(request.url).searchParams.get("status") || "active";
+  if (!["active", "deleted"].includes(status)) {
+    return Response.json({ error: "Choose a valid line-item status." }, { status: 400 });
+  }
 
   try {
     const { data, error } = await authorization.supabase
       .from("sale_detail")
-      .select("id,prodcode,quantity,unitprice,product:product(description,unit)")
+      .select("id,prodcode,quantity,unitprice,is_deleted,product:product(description,unit)")
       .eq("saleno", id)
-      .eq("is_deleted", false)
+      .eq("is_deleted", status === "deleted")
       .order("stamp", { ascending: true });
     if (error) {
       console.error("Could not load sale details.", error);

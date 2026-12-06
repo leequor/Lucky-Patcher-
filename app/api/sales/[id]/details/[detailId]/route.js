@@ -63,7 +63,7 @@ export async function PATCH(request, { params }) {
 }
 
 export async function DELETE(request, { params }) {
-  const authorization = await authorizeSalesRight(request, "add");
+  const authorization = await authorizeSalesRight(request, "delete");
   if (authorization.response) return authorization.response;
   const { id, detailId } = await params;
   if (!id || !detailId) return Response.json({ error: "Choose a valid sale line item." }, { status: 400 });

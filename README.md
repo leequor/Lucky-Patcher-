@@ -54,6 +54,8 @@ The Sales details panel supports adding, editing, and soft-deleting sale line it
 
 The Sales payment panel records payments against a transaction for users with `sales.add`. Payments require a payment date, positive amount, and payment method; optional references are supported. Recording a payment prevents payment before the sale date and prevents payment totals from exceeding the sale line-item total. The `20261206130000_create_sale_payments.sql` migration creates the payment table, indexes, RLS policies, and audit trigger.
 
+Sales support active, deleted, and all status views. Users with `sales.delete` can soft-delete sales or sale line items, and users with `sales.restore` can restore them. The status and updated stamp are shown with lifecycle actions. The `20261207120000_add_sale_soft_delete_restore_rights.sql` migration grants update access to the delete and restore roles.
+
 ### S2-DBA-01: Customer and Product Active Views and Indexes
 
 The database migration `20261122160000_customer_product_active_indexes.sql` creates the `customer_active` and `product_active` views and supporting indexes for active customer and product searches.
