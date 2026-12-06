@@ -11,9 +11,12 @@
 - Sale detail line items support add, edit, and soft-delete actions.
 - Line-item unit prices are resolved by `get_product_price_as_of()` using the sale date.
 - The `20261206120000_create_sale_details.sql` migration adds the sale detail table, RLS, and audit trigger.
+- Sale payments show transaction total, paid amount, and remaining balance.
+- Recording a payment validates the date, positive amount, method, optional reference, sale date, and remaining balance.
+- The `20261206130000_create_sale_payments.sql` migration adds the sale payment table, RLS, and audit trigger.
 
 ### Verification
 
-- `npm.cmd test` — 65 tests.
+- `npm.cmd test` — 69 tests.
 - `npm.cmd run build` — passed.
 - No live Supabase migration or browser screenshot was captured for this review.

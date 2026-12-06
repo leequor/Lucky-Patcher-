@@ -50,6 +50,8 @@ Users with the `sales.view` right can open the Sales page from the dashboard. Th
 
 The Sales details panel supports adding, editing, and soft-deleting sale line items for users with `sales.add`. Line items use a product dropdown, positive whole-number quantity, and a unit price resolved from dated product price history for the sale date. The `20261206120000_create_sale_details.sql` migration creates the sale-detail table, indexes, RLS policies, active view, and audit trigger.
 
+The Sales payment panel records payments against a transaction for users with `sales.add`. Payments require a payment date, positive amount, and payment method; optional references are supported. Recording a payment prevents payment before the sale date and prevents payment totals from exceeding the sale line-item total. The `20261206130000_create_sale_payments.sql` migration creates the payment table, indexes, RLS policies, and audit trigger.
+
 ### S2-DBA-01: Customer and Product Active Views and Indexes
 
 The database migration `20261122160000_customer_product_active_indexes.sql` creates the `customer_active` and `product_active` views and supporting indexes for active customer and product searches.
