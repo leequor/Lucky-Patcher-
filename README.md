@@ -329,6 +329,32 @@ and add/edit dated price dialogs with scheduled-price handling.
 
 </details>
 
+### Department and job screens
+<details>
+<summary><strong>09 · Department and job screens</strong> — 6 screens</summary>
+
+**Scope:** Human Resources department and job screens. The Departments list has summary cards and a department directory with search, a status filter and the columns Department, Code, Department lead, Employees, Status and Actions. The Add department and Edit department forms cover department name, code, lead, status, description and parent department. The Jobs list has summary cards and a job catalog with search, department and status filters. The Add job and Edit job forms cover job title, code, department, grade, reports to, status, responsibilities and employment type. Each form has a "Before you save" guidance panel.
+
+#### Departments
+<img width="2003" height="1080" alt="S3 · Day 2 · Departments" src="https://github.com/user-attachments/assets/f3a29cec-8eeb-46bb-9065-8d10e622251c" />
+
+#### Add department
+<img width="2003" height="1080" alt="S3 · Day 2 · Add department" src="https://github.com/user-attachments/assets/8851a4f8-ed54-44a9-af89-f4efd57c5709" />
+
+#### Edit department
+<img width="2003" height="1080" alt="S3 · Day 2 · Edit department" src="https://github.com/user-attachments/assets/6586a542-ec04-48d1-8504-821651cf446b" />
+
+#### Jobs
+<img width="2003" height="1080" alt="S3 · Day 2 · Jobs" src="https://github.com/user-attachments/assets/a0398bee-3cb4-4ffb-a8b0-8bdabd136e64" />
+
+#### Add job
+<img width="2003" height="1080" alt="S3 · Day 2 · Add job" src="https://github.com/user-attachments/assets/4e33f307-810c-47eb-a419-86956deab19d" />
+
+#### Edit job
+<img width="2003" height="1080" alt="S3 · Day 2 · Edit job" src="https://github.com/user-attachments/assets/69b297b7-fbc3-4f92-a5a8-e74ea89b4582" />
+
+</details>
+
 
 ## Team workflow
 1. Pick an issue on the project board and move it to In Progress
