@@ -28,6 +28,50 @@ export default function HomeContent() {
 
   useEffect(() => {
     if (!session?.access_token) {
+      setCanViewReports(false);
+      return undefined;
+    }
+
+    let active = true;
+    Promise.all([
+      fetch("/api/products/access", {
+        cache: "no-store",
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      }),
+      fetch("/api/employees/access", {
+        cache: "no-store",
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      }),
+    ])
+      .then(async ([productResponse, employeeResponse]) => {
+        if (!active) return;
+        if (!productResponse.ok || !employeeResponse.ok) {
+          setCanViewReports(false);
+          return;
+        }
+        const [product, employee] = await Promise.all([
+          productResponse.json(),
+          employeeResponse.json(),
+        ]);
+        if (active) {
+          setCanViewReports(
+            product.canViewProducts === true ||
+            employee.canViewEmployees === true ||
+            employee.canViewEmployeeHistory === true,
+          );
+        }
+      })
+      .catch(() => {
+        if (active) setCanViewReports(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [session]);
+
+  useEffect(() => {
+    if (!session?.access_token) {
       setCanViewSales(false);
       return undefined;
     }
