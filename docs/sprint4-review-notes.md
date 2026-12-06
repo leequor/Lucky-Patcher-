@@ -18,6 +18,7 @@
 - Reports are permission-gated and support browser printing or saving as PDF.
 - S4-DEV-07 adds active/deleted/all sales status filters and updated stamps.
 - Sales and sale line items use `sales.delete` and `sales.restore` rights for lifecycle actions.
+- S4-DEV-08 adds a superadmin-only audit log viewer with filters and expandable details.
 
 ### Verification
 

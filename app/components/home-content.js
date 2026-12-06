@@ -25,6 +25,34 @@ export default function HomeContent() {
   const [canViewEmployees, setCanViewEmployees] = useState(false);
   const [canViewSales, setCanViewSales] = useState(false);
   const [canViewReports, setCanViewReports] = useState(false);
+  const [canViewAudit, setCanViewAudit] = useState(false);
+
+  useEffect(() => {
+    if (!session?.access_token) {
+      setCanViewAudit(false);
+      return undefined;
+    }
+    let active = true;
+    fetch("/api/audit/access", {
+      cache: "no-store",
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    })
+      .then(async (response) => {
+        if (!active) return;
+        if (!response.ok) {
+          setCanViewAudit(false);
+          return;
+        }
+        const access = await response.json();
+        if (active) setCanViewAudit(access.canViewAudit === true);
+      })
+      .catch(() => {
+        if (active) setCanViewAudit(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [session]);
 
   useEffect(() => {
     if (!session?.access_token) {
@@ -480,6 +508,14 @@ export default function HomeContent() {
                 href="/reports"
               >
                 Reports
+              </Link>
+            )}
+            {canViewAudit && (
+              <Link
+                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-50"
+                href="/audit"
+              >
+                Audit Log
               </Link>
             )}
             <span>{session.user.email}</span>
