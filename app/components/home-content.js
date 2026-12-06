@@ -101,6 +101,53 @@ export default function HomeContent() {
 
   useEffect(() => {
     if (!session?.access_token) {
+      setCanViewReports(false);
+      return undefined;
+    }
+    let active = true;
+    Promise.all([
+      fetch("/api/customers/access", {
+        cache: "no-store",
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      }),
+      fetch("/api/products/access", {
+        cache: "no-store",
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      }),
+      fetch("/api/sales/access", {
+        cache: "no-store",
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      }),
+    ])
+      .then(async ([customerResponse, productResponse, salesResponse]) => {
+        if (!active) return;
+        if (!customerResponse.ok || !productResponse.ok || !salesResponse.ok) {
+          setCanViewReports(false);
+          return;
+        }
+        const [customer, product, sales] = await Promise.all([
+          customerResponse.json(),
+          productResponse.json(),
+          salesResponse.json(),
+        ]);
+        if (active) {
+          setCanViewReports(
+            customer.canViewCustomers === true ||
+            product.canViewProducts === true ||
+            sales.canViewSales === true,
+          );
+        }
+      })
+      .catch(() => {
+        if (active) setCanViewReports(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [session]);
+
+  useEffect(() => {
+    if (!session?.access_token) {
       setCanViewEmployees(false);
       return undefined;
     }
