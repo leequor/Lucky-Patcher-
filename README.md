@@ -355,6 +355,32 @@ and add/edit dated price dialogs with scheduled-price handling.
 
 </details>
 
+### Employee and job history screens
+<details>
+<summary><strong>10 · Employee and job history screens</strong> — 6 screens</summary>
+
+**Scope:** Human Resources employee screens and the job history timeline. The Employees list has summary cards (total employees, active employees, departments) and an employee directory with search by name, employee ID or email, department and status filters, pagination and the columns Employee, Department, Job title, Status and Actions (View profile, Edit). The Add employee form creates an employee record and their first job assignment: first and last name, work email and phone number, department then job title, employment type, start date, manager and office location, with an "Initial job assignment" guidance panel. The Employee profile has an Overview tab with contact details and employment details, a latest job change banner and a "View full timeline" action. The Edit employee profile form updates contact details, employment type, status, manager and office location. Department and job are read-only there, because promotions and transfers are recorded as dated changes in job history. The Employee job history screen lists assignments newest first with Current and Past states, plus a current assignment panel and an "Add job change" action. The Job timeline components frame documents the reusable timeline event and its Current, Past, Scheduled and Empty states.
+
+#### Employees
+<img width="2003" height="1080" alt="S3 · Day 3 · Employees" src="https://github.com/user-attachments/assets/1aa128e1-dda7-417b-925e-e522151113e3" />
+
+#### Add employee
+<img width="2003" height="1080" alt="S3 · Day 3 · Add employee" src="https://github.com/user-attachments/assets/91f12925-57b9-4350-9f79-df45f4756ab5" />
+
+#### Employee profile
+<img width="2003" height="1080" alt="S3 · Day 3 · Employee profile" src="https://github.com/user-attachments/assets/37b9e059-f349-47ee-9435-77cdbf70b93e" />
+
+#### Edit employee profile
+<img width="2003" height="1080" alt="S3 · Day 3 · Edit employee profile" src="https://github.com/user-attachments/assets/deeaed47-b19a-4f7e-af6e-f3d982432697" />
+
+#### Employee job history
+<img width="2003" height="1080" alt="S3 · Day 4 · Employee job history" src="https://github.com/user-attachments/assets/628cb237-ab27-469d-a735-e18180bee86a" />
+
+#### Job timeline components
+<img width="2003" height="1080" alt="S3 · Day 4 · Job timeline components" src="https://github.com/user-attachments/assets/d1d0da23-a00c-4147-b7ed-8fede8d362ff" />
+
+</details>
+
 
 ## Team workflow
 1. Pick an issue on the project board and move it to In Progress
