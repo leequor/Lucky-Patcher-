@@ -8,7 +8,7 @@ export async function GET(request) {
   if (authorization.response) return authorization.response;
 
   try {
-    const [customerResult, employeeResult] = await Promise.all([
+    const [customerResult, employeeResult, productResult] = await Promise.all([
       authorization.supabase
         .from("customer_active")
         .select("custno,custname")
@@ -17,6 +17,10 @@ export async function GET(request) {
         .from("employee_active")
         .select("id,name,email")
         .order("name", { ascending: true }),
+      authorization.supabase
+        .from("product_active")
+        .select("prodcode,description,unit")
+        .order("description", { ascending: true }),
     ]);
 
     if (customerResult.error) {
@@ -33,6 +37,13 @@ export async function GET(request) {
         { status: 500 },
       );
     }
+    if (productResult.error) {
+      console.error("Could not load sales product options.", productResult.error);
+      return Response.json(
+        { error: "Product options could not be loaded." },
+        { status: 500 },
+      );
+    }
 
     return Response.json({
       customers: (customerResult.data || []).map((customer) => ({
@@ -42,6 +53,11 @@ export async function GET(request) {
       salespersons: (employeeResult.data || []).map((employee) => ({
         id: employee.id,
         name: employee.name || employee.email,
+      })),
+      products: (productResult.data || []).map((product) => ({
+        code: product.prodcode,
+        description: product.description,
+        unit: product.unit,
       })),
     });
   } catch (error) {

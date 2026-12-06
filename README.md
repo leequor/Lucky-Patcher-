@@ -48,6 +48,8 @@ The employee Job History panel records promotions, transfers, and initial assign
 
 Users with the `sales.view` right can open the Sales page from the dashboard. The page lists sales with transaction, customer, salesperson, and sale-date fields and supports transaction/customer-code search. Users with `sales.add` can create a new sale from customer and salesperson dropdowns; the database sequence generates the next `S000001`-style transaction number. The `20261204120000_create_sales_header.sql` migration creates the sale table, active view, indexes, Row Level Security policies, transaction-number function, and audit trigger.
 
+The Sales details panel supports adding, editing, and soft-deleting sale line items for users with `sales.add`. Line items use a product dropdown, positive whole-number quantity, and a unit price resolved from dated product price history for the sale date. The `20261206120000_create_sale_details.sql` migration creates the sale-detail table, indexes, RLS policies, active view, and audit trigger.
+
 ### S2-DBA-01: Customer and Product Active Views and Indexes
 
 The database migration `20261122160000_customer_product_active_indexes.sql` creates the `customer_active` and `product_active` views and supporting indexes for active customer and product searches.

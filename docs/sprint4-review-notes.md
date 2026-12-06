@@ -8,6 +8,9 @@
 - The sale date is validated in the form and API.
 - A database sequence and `next_sale_number()` function generate server-side `S000001`-style transaction numbers.
 - Sale creation and updates are audited in `audit_log`.
+- Sale detail line items support add, edit, and soft-delete actions.
+- Line-item unit prices are resolved by `get_product_price_as_of()` using the sale date.
+- The `20261206120000_create_sale_details.sql` migration adds the sale detail table, RLS, and audit trigger.
 
 ### Verification
 
