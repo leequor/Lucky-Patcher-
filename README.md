@@ -48,6 +48,10 @@ The employee Job History panel records promotions, transfers, and initial assign
 
 Users with the `sales.view` right can open the Sales page from the dashboard. The page lists sales with transaction, customer, salesperson, and sale-date fields and supports transaction/customer-code search. Users with `sales.add` can create a new sale from customer and salesperson dropdowns; the database sequence generates the next `S000001`-style transaction number. The `20261204120000_create_sales_header.sql` migration creates the sale table, active view, indexes, Row Level Security policies, transaction-number function, and audit trigger.
 
+Users with customer, product, or sales view rights can open ranking reports from the dashboard. Top Customers and Top Products aggregate line-item revenue; Top Sales ranks transactions by sale total. Each report accepts a Top N limit and optional start/end date range and supports browser printing or saving as PDF.
+
+Sales users can also open Balance View reports for transactions or customers. These reports calculate sale totals from active line items, subtract active payments, and show only outstanding balances.
+
 The Sales details panel supports adding, editing, and soft-deleting sale line items for users with `sales.add`. Line items use a product dropdown, positive whole-number quantity, and a unit price resolved from dated product price history for the sale date. The `20261206120000_create_sale_details.sql` migration creates the sale-detail table, indexes, RLS policies, active view, and audit trigger.
 
 The Sales payment panel records payments against a transaction for users with `sales.add`. Payments require a payment date, positive amount, and payment method; optional references are supported. Recording a payment prevents payment before the sale date and prevents payment totals from exceeding the sale line-item total. The `20261206130000_create_sale_payments.sql` migration creates the payment table, indexes, RLS policies, and audit trigger.

@@ -14,6 +14,9 @@
 - Sale payments show transaction total, paid amount, and remaining balance.
 - Recording a payment validates the date, positive amount, method, optional reference, sale date, and remaining balance.
 - The `20261206130000_create_sale_payments.sql` migration adds the sale payment table, RLS, and audit trigger.
+- S4-DEV-05 ranking reports include Top Customers, Top Products, and Top Sales.
+- Reports accept Top N limits and optional date ranges and support Print / Save PDF.
+- Balance views show outstanding totals and payments per transaction and customer.
 
 ### Verification
 

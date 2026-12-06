@@ -24,6 +24,7 @@ export default function HomeContent() {
   const [canViewJobs, setCanViewJobs] = useState(false);
   const [canViewEmployees, setCanViewEmployees] = useState(false);
   const [canViewSales, setCanViewSales] = useState(false);
+  const [canViewReports, setCanViewReports] = useState(false);
 
   useEffect(() => {
     if (!session?.access_token) {
@@ -49,6 +50,53 @@ export default function HomeContent() {
         if (active) setCanViewSales(false);
       });
 
+    return () => {
+      active = false;
+    };
+  }, [session]);
+
+  useEffect(() => {
+    if (!session?.access_token) {
+      setCanViewReports(false);
+      return undefined;
+    }
+    let active = true;
+    Promise.all([
+      fetch("/api/customers/access", {
+        cache: "no-store",
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      }),
+      fetch("/api/products/access", {
+        cache: "no-store",
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      }),
+      fetch("/api/sales/access", {
+        cache: "no-store",
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      }),
+    ])
+      .then(async ([customerResponse, productResponse, salesResponse]) => {
+        if (!active) return;
+        if (!customerResponse.ok || !productResponse.ok || !salesResponse.ok) {
+          setCanViewReports(false);
+          return;
+        }
+        const [customer, product, sales] = await Promise.all([
+          customerResponse.json(),
+          productResponse.json(),
+          salesResponse.json(),
+        ]);
+        if (active) {
+          setCanViewReports(
+            customer.canViewCustomers === true ||
+            product.canViewProducts === true ||
+            sales.canViewSales === true,
+          );
+        }
+      })
+      .catch(() => {
+        if (active) setCanViewReports(false);
+      });
     return () => {
       active = false;
     };
@@ -380,6 +428,14 @@ export default function HomeContent() {
                 href="/sales"
               >
                 Sales
+              </Link>
+            )}
+            {canViewReports && (
+              <Link
+                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-50"
+                href="/reports"
+              >
+                Reports
               </Link>
             )}
             <span>{session.user.email}</span>
