@@ -377,6 +377,14 @@ and add/edit dated price dialogs with scheduled-price handling.
 #### Edit employee profile
 <img width="2003" height="1080" alt="S3 · Day 3 · Edit employee profile" src="https://github.com/user-attachments/assets/deeaed47-b19a-4f7e-af6e-f3d982432697" />
 
+</details>
+
+### Job timeline screens
+<details>
+<summary><strong>11 · Job timeline screens</strong> — 2 screens</summary>
+
+**Scope:** The job timeline component and the Employee job history screen that uses it. The Employee job history screen shows an employee's assignments newest first, with Current and Past states, each showing the job title, date range, department, grade and change reason. A current assignment panel shows the active role, department, grade, employment type and effective date. An "Add job change" action records a promotion, transfer or reassignment with an effective date and change reason, and past entries stay visible. The Job timeline components frame documents the reusable timeline event: its anatomy (job title and state, effective date or date range, department, grade and change reason), its four states (Current, Past, Scheduled and Empty) and its editable properties (Role, Date and Detail as text, State as a variant).
+
 #### Employee job history
 <img width="2003" height="1080" alt="S3 · Day 4 · Employee job history" src="https://github.com/user-attachments/assets/628cb237-ab27-469d-a735-e18180bee86a" />
 
@@ -384,7 +392,6 @@ and add/edit dated price dialogs with scheduled-price handling.
 <img width="2003" height="1080" alt="S3 · Day 4 · Job timeline components" src="https://github.com/user-attachments/assets/d1d0da23-a00c-4147-b7ed-8fede8d362ff" />
 
 </details>
-
 
 ## Team workflow
 1. Pick an issue on the project board and move it to In Progress
