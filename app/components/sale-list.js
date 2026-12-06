@@ -5,6 +5,10 @@ import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useState } from "react";
 import { SALE_PAGE_SIZE } from "../lib/sale-query.mjs";
 import { validateSaleDetailInput } from "../lib/sale-detail-validation.mjs";
+import {
+  SALE_PAYMENT_METHODS,
+  validateSalePaymentInput,
+} from "../lib/sale-payment-validation.mjs";
 import { validateSaleInput } from "../lib/sale-validation.mjs";
 import { getSupabaseClient } from "./supabase-client";
 
@@ -17,6 +21,13 @@ const EMPTY_SALE = {
 const EMPTY_DETAIL = {
   productCode: "",
   quantity: "1",
+};
+
+const EMPTY_PAYMENT = {
+  paymentDate: new Date().toISOString().slice(0, 10),
+  amount: "",
+  method: "cash",
+  reference: "",
 };
 
 export default function SaleList() {
@@ -40,6 +51,16 @@ export default function SaleList() {
   const [detailError, setDetailError] = useState("");
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailMutating, setDetailMutating] = useState(false);
+  const [payments, setPayments] = useState([]);
+  const [saleTotal, setSaleTotal] = useState("0.00");
+  const [paidAmount, setPaidAmount] = useState("0.00");
+  const [balanceAmount, setBalanceAmount] = useState("0.00");
+  const [paymentFormOpen, setPaymentFormOpen] = useState(false);
+  const [paymentValues, setPaymentValues] = useState(EMPTY_PAYMENT);
+  const [paymentErrors, setPaymentErrors] = useState({});
+  const [paymentError, setPaymentError] = useState("");
+  const [paymentLoading, setPaymentLoading] = useState(false);
+  const [paymentMutating, setPaymentMutating] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [formValues, setFormValues] = useState(EMPTY_SALE);
   const [errors, setErrors] = useState({});
@@ -209,7 +230,12 @@ export default function SaleList() {
     setDetailValues(EMPTY_DETAIL);
     setDetailErrors({});
     setDetailError("");
+    setPaymentFormOpen(false);
+    setPaymentValues(EMPTY_PAYMENT);
+    setPaymentErrors({});
+    setPaymentError("");
     await loadDetails(sale.id);
+    await loadPayments(sale.id);
   }
 
   async function loadDetails(saleId) {
@@ -232,6 +258,88 @@ export default function SaleList() {
       setDetailError(error.message || "Sale details could not be loaded.");
     } finally {
       setDetailLoading(false);
+    }
+  }
+
+  async function loadPayments(saleId) {
+    setPaymentLoading(true);
+    setPaymentError("");
+    try {
+      const response = await fetch(`/api/sales/${encodeURIComponent(saleId)}/payments`, {
+        cache: "no-store",
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      const result = await response.json();
+      if (response.status === 401) {
+        router.replace("/login");
+        return;
+      }
+      if (!response.ok) throw new Error(result.error || "Payments could not be loaded.");
+      setPayments(result.payments);
+      setSaleTotal(result.total);
+      setPaidAmount(result.paid);
+      setBalanceAmount(result.balance);
+    } catch (error) {
+      setPayments([]);
+      setSaleTotal("0.00");
+      setPaidAmount("0.00");
+      setBalanceAmount("0.00");
+      setPaymentError(error.message || "Payments could not be loaded.");
+    } finally {
+      setPaymentLoading(false);
+    }
+  }
+
+  function startAddPayment() {
+    setPaymentValues({
+      ...EMPTY_PAYMENT,
+      paymentDate: sales.find((sale) => sale.id === expandedSaleId)?.saleDate || EMPTY_PAYMENT.paymentDate,
+      amount: "",
+    });
+    setPaymentErrors({});
+    setPaymentError("");
+    setPaymentFormOpen(true);
+  }
+
+  async function submitPayment(event) {
+    event.preventDefault();
+    setPaymentErrors({});
+    setPaymentError("");
+    const validation = validateSalePaymentInput(paymentValues);
+    if (validation.errors) {
+      setPaymentErrors(validation.errors);
+      return;
+    }
+
+    setPaymentMutating(true);
+    try {
+      const response = await fetch(`/api/sales/${encodeURIComponent(expandedSaleId)}/payments`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(validation.value),
+      });
+      const result = await response.json();
+      if (response.status === 401) {
+        router.replace("/login");
+        return;
+      }
+      if (response.status === 422 || response.status === 409) {
+        setPaymentErrors(result.errors || {});
+        setPaymentError(result.errors ? "" : result.error);
+        return;
+      }
+      if (!response.ok) throw new Error(result.error || "Payment could not be recorded.");
+      setPaymentFormOpen(false);
+      setPaymentValues(EMPTY_PAYMENT);
+      await loadPayments(expandedSaleId);
+      setNotice("Sale payment recorded.");
+    } catch (error) {
+      setPaymentError(error.message || "Payment could not be recorded.");
+    } finally {
+      setPaymentMutating(false);
     }
   }
 
@@ -649,6 +757,139 @@ export default function SaleList() {
                                     </table>
                                   </div>
                                 )}
+                                <div className="mt-5 border-t border-slate-200 pt-4">
+                                  <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <div>
+                                      <h3 className="font-semibold text-slate-900">Payments</h3>
+                                      <p className="mt-1 text-sm text-slate-600">
+                                        Total {saleTotal} · Paid {paidAmount} · Balance {balanceAmount}
+                                      </p>
+                                    </div>
+                                    {rights?.add && !paymentFormOpen && (
+                                      <button
+                                        className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold"
+                                        onClick={startAddPayment}
+                                        type="button"
+                                      >
+                                        Record payment
+                                      </button>
+                                    )}
+                                  </div>
+
+                                  {paymentError && (
+                                    <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert">
+                                      {paymentError}
+                                    </p>
+                                  )}
+
+                                  {paymentFormOpen && (
+                                    <form className="mt-4 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4" noValidate onSubmit={submitPayment}>
+                                      <label className="text-sm font-medium text-slate-700">
+                                        Payment date
+                                        <input
+                                          className={inputClass}
+                                          onChange={(event) => setPaymentValues((current) => ({ ...current, paymentDate: event.target.value }))}
+                                          type="date"
+                                          value={paymentValues.paymentDate}
+                                        />
+                                        {paymentErrors.paymentDate && (
+                                          <span className="mt-1 block text-sm text-rose-700">{paymentErrors.paymentDate}</span>
+                                        )}
+                                      </label>
+                                      <label className="text-sm font-medium text-slate-700">
+                                        Amount
+                                        <input
+                                          className={inputClass}
+                                          min="0.01"
+                                          onChange={(event) => setPaymentValues((current) => ({ ...current, amount: event.target.value }))}
+                                          step="0.01"
+                                          type="number"
+                                          value={paymentValues.amount}
+                                        />
+                                        {paymentErrors.amount && (
+                                          <span className="mt-1 block text-sm text-rose-700">{paymentErrors.amount}</span>
+                                        )}
+                                      </label>
+                                      <label className="text-sm font-medium text-slate-700">
+                                        Method
+                                        <select
+                                          className={inputClass}
+                                          onChange={(event) => setPaymentValues((current) => ({ ...current, method: event.target.value }))}
+                                          value={paymentValues.method}
+                                        >
+                                          {SALE_PAYMENT_METHODS.map((method) => (
+                                            <option key={method} value={method}>
+                                              {method === "bank_transfer" ? "Bank transfer" : method.charAt(0).toUpperCase() + method.slice(1)}
+                                            </option>
+                                          ))}
+                                        </select>
+                                        {paymentErrors.method && (
+                                          <span className="mt-1 block text-sm text-rose-700">{paymentErrors.method}</span>
+                                        )}
+                                      </label>
+                                      <label className="text-sm font-medium text-slate-700">
+                                        Reference
+                                        <input
+                                          className={inputClass}
+                                          onChange={(event) => setPaymentValues((current) => ({ ...current, reference: event.target.value }))}
+                                          value={paymentValues.reference}
+                                        />
+                                        {paymentErrors.reference && (
+                                          <span className="mt-1 block text-sm text-rose-700">{paymentErrors.reference}</span>
+                                        )}
+                                      </label>
+                                      <div className="flex items-end justify-end gap-2 sm:col-span-2 lg:col-span-4">
+                                        <button
+                                          className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold"
+                                          onClick={() => setPaymentFormOpen(false)}
+                                          type="button"
+                                        >
+                                          Cancel
+                                        </button>
+                                        <button
+                                          className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                                          disabled={paymentMutating}
+                                          type="submit"
+                                        >
+                                          {paymentMutating ? "Saving..." : "Record payment"}
+                                        </button>
+                                      </div>
+                                    </form>
+                                  )}
+
+                                  {paymentLoading ? (
+                                    <p className="mt-4 text-sm text-slate-600">Loading payments...</p>
+                                  ) : payments.length === 0 ? (
+                                    <p className="mt-4 text-sm text-slate-600">No payments recorded.</p>
+                                  ) : (
+                                    <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                                      <table className="w-full text-left text-sm">
+                                        <thead className="bg-slate-50 text-slate-600">
+                                          <tr>
+                                            <th className="px-3 py-2">Date</th>
+                                            <th className="px-3 py-2">Amount</th>
+                                            <th className="px-3 py-2">Method</th>
+                                            <th className="px-3 py-2">Reference</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          {payments.map((payment) => (
+                                            <tr className="border-t border-slate-100" key={payment.id}>
+                                              <td className="px-3 py-2">{payment.paymentDate}</td>
+                                              <td className="px-3 py-2">{payment.amount}</td>
+                                              <td className="px-3 py-2">
+                                                {payment.method === "bank_transfer"
+                                                  ? "Bank transfer"
+                                                  : payment.method.charAt(0).toUpperCase() + payment.method.slice(1)}
+                                              </td>
+                                              <td className="px-3 py-2">{payment.reference || "-"}</td>
+                                            </tr>
+                                          ))}
+                                        </tbody>
+                                      </table>
+                                    </div>
+                                  )}
+                                </div>
                               </td>
                             </tr>
                           )}
