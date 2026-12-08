@@ -27,6 +27,26 @@
 - `npm.cmd run build` — passed.
 - No live Supabase RLS query or browser screenshot was captured for this review.
 
+## S3-DBA-02: Job History Validation — No Duplicate Effective Dates
+
+### Implementation
+
+- Verified the unique partial index `employee_job_history_employee_date_key`.
+- Enforces one active job-history record per employee for each effective date.
+- Soft-deleted records are excluded from the uniqueness rule.
+- The employee job-history API handles PostgreSQL error `23505` and returns HTTP `409 Conflict` for duplicate dates.
+
+### Verification
+
+- Confirmed the unique index exists in Supabase.
+- Checked for existing duplicate active employee/date groups: 0 found.
+- Executed a transaction-based duplicate insertion test.
+- Confirmed the duplicate insertion was rejected successfully.
+- Rolled back the transaction so no test data remained.
+
+**Documentation:** `docs/DBA-JOB-HISTORY-VALIDATION.md`
+
+**Result:** PASS - duplicate active effective dates are prevented by the database.
 ## S3-DBA-01: Employee current job and department view
 
 - Created `public.user_rights` to support permission-based database policies.
