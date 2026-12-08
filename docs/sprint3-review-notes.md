@@ -46,3 +46,45 @@
 - Verified all 4 existing accounts were preserved.
 
 **Note:** All 4 existing accounts remain unlinked until their corresponding employee records are identified.
+## S3-DBA-02: Job History Validation — No Duplicate Effective Dates
+
+### Implementation
+
+- Verified the unique partial index `employee_job_history_employee_date_key`.
+- Enforces one active job-history record per employee for each effective date.
+- Soft-deleted records are excluded from the uniqueness rule.
+- The employee job-history API handles PostgreSQL error `23505` and returns HTTP `409 Conflict` for duplicate dates.
+
+### Verification
+
+- Confirmed the unique index exists in Supabase.
+- Checked for existing duplicate active employee/date groups: 0 found.
+- Executed a transaction-based duplicate insertion test.
+- Confirmed the duplicate insertion was rejected successfully.
+- Rolled back the transaction so no test data remained.
+
+**Documentation:** `docs/DBA-JOB-HISTORY-VALIDATION.md`
+
+**Result:** PASS - duplicate active effective dates are prevented by the database.
+## S3-DBA-01: Employee current job and department view
+
+- Created `public.user_rights` to support permission-based database policies.
+- Updated the employee profile migration to preserve the legacy employee view and provide the application-facing `employee_active` view.
+- Created `public.employee_current_job` to retrieve each active user's latest effective job assignment and department.
+- The view includes active accounts even when they have no job-history assignment.
+- Preserved all 32 original legacy employee records.
+
+### Verification
+
+- Supabase SQL execution — successful.
+- Original employee records — 32 preserved.
+- Legacy active records — 32 preserved.
+- Active user accounts — 4.
+- Current-job view records — 4.
+- Active job-history records — 0.
+- Active jobs — 14.
+- Active departments — 8.
+- Profile names and emails are currently unpopulated, so those fields return NULL.
+- Job and department values remain NULL until job-history assignments are recorded.
+
+See `docs/DBA-EMPLOYEE-CURRENT-JOB.md` for the detailed implementation and verification results.
