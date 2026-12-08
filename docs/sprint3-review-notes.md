@@ -1,3 +1,4 @@
+
 # Sprint 3 Review Notes
 
 ## S3-DEV-07: Employee profile with job timeline
@@ -27,45 +28,6 @@
 - `npm.cmd run build` — passed.
 - No live Supabase RLS query or browser screenshot was captured for this review.
 
-## S3-DBA-03 - Link app_user.empno to employee (#137)
-
-**Status:** Completed
-
-**Implementation:**
-- Added nullable `empno` to `public.users`.
-- Created foreign key `users_empno_fkey` referencing `public.employee(empno)`.
-- Granted authenticated users UPDATE permission for `empno`.
-- Updated `public.employee_active` to expose the employee number.
-- Documented the implementation in `docs/DBA-USER-EMPLOYEE-LINK.md`.
-
-**Verification:**
-- Confirmed the new column exists.
-- Confirmed the foreign key exists.
-- Confirmed `employee_active` includes `empno`.
-- Confirmed invalid employee numbers are rejected.
-- Verified all 4 existing accounts were preserved.
-
-**Note:** All 4 existing accounts remain unlinked until their corresponding employee records are identified.
-## S3-DBA-02: Job History Validation — No Duplicate Effective Dates
-
-### Implementation
-
-- Verified the unique partial index `employee_job_history_employee_date_key`.
-- Enforces one active job-history record per employee for each effective date.
-- Soft-deleted records are excluded from the uniqueness rule.
-- The employee job-history API handles PostgreSQL error `23505` and returns HTTP `409 Conflict` for duplicate dates.
-
-### Verification
-
-- Confirmed the unique index exists in Supabase.
-- Checked for existing duplicate active employee/date groups: 0 found.
-- Executed a transaction-based duplicate insertion test.
-- Confirmed the duplicate insertion was rejected successfully.
-- Rolled back the transaction so no test data remained.
-
-**Documentation:** `docs/DBA-JOB-HISTORY-VALIDATION.md`
-
-**Result:** PASS - duplicate active effective dates are prevented by the database.
 ## S3-DBA-01: Employee current job and department view
 
 - Created `public.user_rights` to support permission-based database policies.
@@ -88,3 +50,44 @@
 - Job and department values remain NULL until job-history assignments are recorded.
 
 See `docs/DBA-EMPLOYEE-CURRENT-JOB.md` for the detailed implementation and verification results.
+
+## S3-DBA-02: Job History Validation — No Duplicate Effective Dates
+
+### Implementation
+
+- Verified the unique partial index `employee_job_history_employee_date_key`.
+- Enforces one active job-history record per employee for each effective date.
+- Soft-deleted records are excluded from the uniqueness rule.
+- The employee job-history API handles PostgreSQL error `23505` and returns HTTP `409 Conflict` for duplicate dates.
+
+### Verification
+
+- Confirmed the unique index exists in Supabase.
+- Checked for existing duplicate active employee/date groups: 0 found.
+- Executed a transaction-based duplicate insertion test.
+- Confirmed the duplicate insertion was rejected successfully.
+- Rolled back the transaction so no test data remained.
+
+**Documentation:** `docs/DBA-JOB-HISTORY-VALIDATION.md`
+
+**Result:** PASS - duplicate active effective dates are prevented by the database.
+
+## S3-DBA-03 - Link app_user.empno to employee (#137)
+
+**Status:** Completed
+
+**Implementation:**
+- Added nullable `empno` to `public.users`.
+- Created foreign key `users_empno_fkey` referencing `public.employee(empno)`.
+- Granted authenticated users UPDATE permission for `empno`.
+- Updated `public.employee_active` to expose the employee number.
+- Documented the implementation in `docs/DBA-USER-EMPLOYEE-LINK.md`.
+
+**Verification:**
+- Confirmed the new column exists.
+- Confirmed the foreign key exists.
+- Confirmed `employee_active` includes `empno`.
+- Confirmed invalid employee numbers are rejected.
+- Verified all 4 existing accounts were preserved.
+
+**Note:** All 4 existing accounts remain unlinked until their corresponding employee records are identified.
