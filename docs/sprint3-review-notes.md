@@ -47,3 +47,25 @@
 **Documentation:** `docs/DBA-JOB-HISTORY-VALIDATION.md`
 
 **Result:** PASS - duplicate active effective dates are prevented by the database.
+## S3-DBA-01: Employee current job and department view
+
+- Created `public.user_rights` to support permission-based database policies.
+- Updated the employee profile migration to preserve the legacy employee view and provide the application-facing `employee_active` view.
+- Created `public.employee_current_job` to retrieve each active user's latest effective job assignment and department.
+- The view includes active accounts even when they have no job-history assignment.
+- Preserved all 32 original legacy employee records.
+
+### Verification
+
+- Supabase SQL execution — successful.
+- Original employee records — 32 preserved.
+- Legacy active records — 32 preserved.
+- Active user accounts — 4.
+- Current-job view records — 4.
+- Active job-history records — 0.
+- Active jobs — 14.
+- Active departments — 8.
+- Profile names and emails are currently unpopulated, so those fields return NULL.
+- Job and department values remain NULL until job-history assignments are recorded.
+
+See `docs/DBA-EMPLOYEE-CURRENT-JOB.md` for the detailed implementation and verification results.
