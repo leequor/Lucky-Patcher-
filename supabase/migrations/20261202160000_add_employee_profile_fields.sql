@@ -24,9 +24,27 @@ BEGIN
 END;
 $$;
 
+DO $$
+BEGIN
+    IF to_regclass('public.employee_active') IS NOT NULL
+       AND to_regclass('public.employee_legacy_active') IS NULL THEN
+        ALTER VIEW public.employee_active
+        RENAME TO employee_legacy_active;
+    END IF;
+END;
+$$;
+
 CREATE OR REPLACE VIEW public.employee_active
 WITH (security_invoker = true) AS
-SELECT id, name, email, role, created_at, service_date, separation_date, is_deleted
+SELECT
+    id,
+    name,
+    email,
+    role,
+    created_at,
+    service_date,
+    separation_date,
+    is_deleted
 FROM public.users
 WHERE is_deleted = false;
 
