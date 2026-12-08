@@ -27,6 +27,25 @@
 - `npm.cmd run build` — passed.
 - No live Supabase RLS query or browser screenshot was captured for this review.
 
+## S3-DBA-03 - Link app_user.empno to employee (#137)
+
+**Status:** Completed
+
+**Implementation:**
+- Added nullable `empno` to `public.users`.
+- Created foreign key `users_empno_fkey` referencing `public.employee(empno)`.
+- Granted authenticated users UPDATE permission for `empno`.
+- Updated `public.employee_active` to expose the employee number.
+- Documented the implementation in `docs/DBA-USER-EMPLOYEE-LINK.md`.
+
+**Verification:**
+- Confirmed the new column exists.
+- Confirmed the foreign key exists.
+- Confirmed `employee_active` includes `empno`.
+- Confirmed invalid employee numbers are rejected.
+- Verified all 4 existing accounts were preserved.
+
+**Note:** All 4 existing accounts remain unlinked until their corresponding employee records are identified.
 ## S3-DBA-02: Job History Validation — No Duplicate Effective Dates
 
 ### Implementation
