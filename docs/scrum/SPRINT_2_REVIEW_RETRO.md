@@ -1,5 +1,7 @@
 # Sprint 2 — Review and Retrospective Report
 
+> **Current PR routing — December 10, 2026:** see the [split PR and issue map](README.md). The latest handoff below supersedes earlier packaging instructions and references to the original bundled PRs as current review targets. Historical evidence and activity attribution are unchanged.
+
 > **Latest checkpoint: 2026-12-10 — owner-confirmed completion.** The demo, sprint review, retrospective and peer-evaluation collection are **complete per the project owner**, recorded in [COMPLETION_CONFIRMATION.md](COMPLETION_CONFIRMATION.md). This report is ready for teammate PR review. Earlier pending assessments and proposed procedures below are **HISTORICAL** and superseded by the final completion section.
 
 **Purpose:** S2-SM-05 (issue #96) — Sprint 2 review evidence, demo checklist and retrospective observations.
@@ -175,3 +177,15 @@ If all five Scrum tasks meet their actual acceptance criteria and their existing
 **Handoff:** all **5/5 Scrum activities #92–#96 are owner-confirmed complete** and their existing PRs #120–#124 are ready for teammate review. The saved GitHub snapshot remains **25/30 closed**, with **10** in-window and **15** late closures; it is not rewritten as new issue closures. No actual ceremony dates, participants, signatures, verbatim action minutes or evaluation details are invented. This records Scrum completion only; technical release approval is outside its scope.
 
 ![Owner-confirmed demo, review, retro and evaluation collection with a ready-for-teammate-review PR handoff](visuals/s2-review-retro.svg)
+
+## Current split PR handoff — December 10, 2026
+
+The project owner requested smaller Scrum PRs in place of the six active bundles. This supersedes the previous one-PR-per-task packaging instruction. Existing task activity confirmation, original evidence, dates, owners, metric snapshots and private-data boundaries remain as recorded above.
+
+Current review units associated with this record:
+
+- [#260](https://github.com/leequor/Lucky-Patcher-/pull/260) — record owner-confirmed activity completion; supporting artifact.
+- [#267](https://github.com/leequor/Lucky-Patcher-/pull/267) — S2-SM-05 sprint 2 review and retrospective diagram; supporting artifact.
+- [#281](https://github.com/leequor/Lucky-Patcher-/pull/281) — S2-SM-05 sprint 2 review and retrospective and acceptance; final acceptance, closes #96 after its dependencies merge.
+
+**Issue workflow:** [#281](https://github.com/leequor/Lucky-Patcher-/pull/281) is the final closing PR for #96. Merge all supporting PRs listed there before merging it. Teammate approval and merge are still required by the [Definition of Done](../working-agreement.md#2-definition-of-done-dod); until then the issues remain in review. The [full map](README.md) is the current routing authority.
