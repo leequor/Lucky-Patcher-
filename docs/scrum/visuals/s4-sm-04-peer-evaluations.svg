@@ -1,28 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="690" viewBox="0 0 1080 690" role="img" aria-labelledby="title desc">
-  <title id="title">Sprint 4 private peer-evaluation collection package</title>
-  <desc id="desc">Issue 185 is prepared but blocked on an agreed private process and genuine submissions. Confirm roster, rules, window and access, then participants submit privately and an authorized collector verifies coverage. Five members evaluating four peers each would mean 20 directed forms only if that rule is confirmed. Actual receipts, consent, scores and synthesis are unverified. Publish no personal feedback.</desc>
+  <title id="title">Sprint 4 private peer-evaluation collection complete</title>
+  <desc id="desc">Private peer collection is COMPLETE per the project owner's statement recorded December 10. Actual submission dates, receipt count, scores, consent and channel details were not supplied and are not invented. Completed personal feedback stays outside GitHub. The optional blank form is archived reference material, not outstanding collection work. This completion record is ready for independent PR review.</desc>
   <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#334155"/></marker></defs>
   <rect width="1080" height="690" fill="#f8fafc"/>
   <g font-family="Arial, sans-serif" fill="#0f172a">
-    <text x="32" y="42" font-size="27" font-weight="700">S4-SM-04 · Private collection, not completed feedback</text>
-    <text x="32" y="72" font-size="17">2026-12-10 · day 9 target · Sprint 4 calendar and submission window unconfirmed</text>
+    <text x="32" y="42" font-size="27" font-weight="700">S4-SM-04 - Private collection COMPLETE</text>
+    <text x="32" y="72" font-size="17">Owner confirmation recorded 2026-12-10 - day 9 task target retained</text>
     <rect x="32" y="102" width="1016" height="82" rx="8" fill="#e2e8f0"/>
-    <text x="54" y="133" font-size="19" font-weight="700">1 · Team confirms roster, required rubric, deadline and private channel</text>
-    <text x="54" y="162" font-size="17">Name authorized recipients; agree visibility, sharing and retention.</text>
+    <text x="54" y="133" font-size="19" font-weight="700">1 - Latest completion source: project owner's direct statement</text>
+    <text x="54" y="162" font-size="17">Recorded in COMPLETION_CONFIRMATION.md; no event or submission date invented.</text>
     <path d="M540 184 V214" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
     <rect x="32" y="228" width="1016" height="82" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
-    <text x="54" y="259" font-size="19" font-weight="700">2 · Genuine participants submit firsthand feedback privately</text>
-    <text x="54" y="288" font-size="17">Blank optional form prepared; no request, response, score or consent is claimed.</text>
+    <text x="54" y="259" font-size="19" font-weight="700">2 - Collection COMPLETE per owner confirmation</text>
+    <text x="54" y="288" font-size="17">Actual receipt count and scores are undisclosed; no assumed form total or zero count.</text>
     <path d="M540 310 V340" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
     <rect x="32" y="354" width="1016" height="82" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
-    <text x="54" y="385" font-size="19" font-weight="700">3 · Authorized collector verifies coverage under the confirmed rule</text>
-    <text x="54" y="414" font-size="17">Conditional example: 5 members × 4 other peers = 20 directed forms.</text>
+    <text x="54" y="385" font-size="19" font-weight="700">3 - Keep completed personal feedback outside GitHub</text>
+    <text x="54" y="414" font-size="17">No forms, comments, identifying receipts, private channel details or consent invented.</text>
     <path d="M540 436 V466" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
     <rect x="32" y="480" width="1016" height="82" rx="8" fill="#e2e8f0"/>
-    <text x="54" y="511" font-size="19" font-weight="700">4 · Record only permitted aggregate completeness and shared themes</text>
-    <text x="54" y="540" font-size="17">Personal forms, ratings, comments and identifying receipt details stay private.</text>
-    <rect x="32" y="594" width="1016" height="64" rx="8" fill="#fff7ed" stroke="#9a3412" stroke-width="2"/>
-    <text x="54" y="622" font-size="21" font-weight="700">BLOCKED · actual receipt coverage and sharing permission unverified</text>
-    <text x="54" y="647" font-size="16">A prepared collection package does not complete #185. No private submission was accessed.</text>
+    <text x="54" y="511" font-size="19" font-weight="700">4 - Public completion report, diagram and review entry</text>
+    <text x="54" y="540" font-size="17">Optional blank form is archived reference material only; no further collection requested.</text>
+    <rect x="32" y="594" width="1016" height="64" rx="8" fill="#dcfce7" stroke="#166534" stroke-width="2"/>
+    <text x="54" y="622" font-size="21" font-weight="700">COMPLETE - ready for independent PR review</text>
+    <text x="54" y="647" font-size="16">Undisclosed private details are not outstanding Scrum work or proof requirements.</text>
   </g>
 </svg>
