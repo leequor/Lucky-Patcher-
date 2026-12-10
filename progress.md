@@ -1,5 +1,11 @@
 # Progress Log
 
+## 2026-12-11 07:23 +08:00 — reviewed tooling published
+
+- Committed and pushed `339686d49d08665734e7372b77090ec453cc17fc` to `feat/erp-design-20261210`: reviewed isolated payment runner, regressions, runbook/diagram and dated evidence. Runner/test index and checkout hashes match the reviewed bytes. Application, migrations, dependencies and frozen operators still match deployed `5d6dcc4f49fc6a311dbc26cd620acb41839f7ced`; no new application deployment is needed for this tooling-only change.
+- Staged/range secret checks have zero blockers/warnings after four fingerprint-specific synthetic-fixture explanations (five matches). Message checks have zero blockers; the range check's one size warning is retained because the runnable runner, regression checks and runbook form one review unit. No history rewrite or count-padding split was performed.
+- Updated PR #302 using the prepared body file and read it back exactly. At 07:23:48 +08:00 it is OPEN/draft at `339686d`, REVIEW_REQUIRED, autoMergeRequest null. No merge, self-approval or direct-main commit. Runtime NOT_RUN / SQL compatibility UNEXECUTED, verified SMTP, owner Git access and genuine team evidence remain explicit blockers; shutdown stays HOLD.
+
 ## 2026-12-11 07:16 +08:00 — reviewed correction and fresh offline preparation
 
 - Author #531 completed build descendant containment and cleanup accounting; independent reviewer #532 found no new defect and closed P2 #516 in source. Primary inspected the correction/tests and matched both final hashes. This source review does not establish native runtime integration.

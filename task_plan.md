@@ -21,7 +21,7 @@ Phase 5 — website/database deployed and checked; final evidence handoff and ow
 - [x] Independently verify offline preparation: 202 source bindings, both binaries, 42 migration copies and byte-identical generated SQL; retain unexecuted runtime/schema status.
 - [x] Prepare and independently review the isolated real HTTP payment runner; prove its production-target guards with offline tests. Windows build-tree correction is source-reviewed; the fresh preparation retains NOT_RUN/UNEXECUTED status.
 - [ ] Run the real isolated journey only after engine, images and capacity are verified; preparation does not close acceptance.
-- [ ] Reconcile fresh Git connection and local capacity observations, publish substantive tested tooling for teammate review, and retain all owner/human gates.
+- [x] Reconcile fresh Git connection and local capacity observations, publish substantive tested tooling for teammate review, and retain all owner/human gates. Tooling commit `339686d` is published in open draft PR #302 with review required and auto-merge off.
 
 ## Phases
 

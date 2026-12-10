@@ -291,6 +291,14 @@ Runtime **NOT_RUN** and SQL compatibility **UNEXECUTED** remain explicit. A
 07:14:54 memory-only read found 286.77 MiB free; it does not establish local
 stack readiness or supersede the recorded unavailable Docker pipe.
 
+Reviewed tooling is published as commit
+`339686d49d08665734e7372b77090ec453cc17fc` in draft PR #302. The **07:23:48
++08:00** readback confirms OPEN/draft, REVIEW_REQUIRED, matching prepared
+description and auto-merge null. Application, migrations, dependencies and
+frozen operators remain equal to deployed source `5d6dcc4`; this publication
+does not change the production deployment or close the remaining acceptance
+items.
+
 The fresh **06:36:16 +08:00** read-only SMTP inspection again found custom SMTP
 disabled, with host, port, username and sender absent; password presence remains
 unobserved. At **06:38:02 +08:00**, the supported Vercel project readback returned
