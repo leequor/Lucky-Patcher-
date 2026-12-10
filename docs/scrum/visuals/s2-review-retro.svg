@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="340" viewBox="0 0 1080 340" role="img" aria-labelledby="title desc">
+  <title id="title">Issue 96: owner-confirmed demo, review and retrospective complete, recorded December 10, 2026</title>
+  <desc id="desc">Step one: demo and sprint review are complete per the project owner's report recorded December 10. The retained D1 through D10 checklist describes scope, not an execution by this session. Step two: retrospective follow-up and peer-evaluation collection are owner-confirmed complete. Actual event dates, participants, minutes, scores and receipt counts are not supplied or invented; activities were not independently observed in this session. Step three: finalized PR 124 is ready for independent teammate review and the normal merge workflow.</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+  <rect width="1080" height="340" fill="#f8fafc"/>
+  <g font-family="Arial,sans-serif" fill="#0f172a">
+    <text x="30" y="40" font-size="24" font-weight="bold">Demo, review and retro complete per owner report</text>
+    <text x="30" y="68" font-size="16">Issue #96 - confirmation recorded December 10, 2026; actual event dates not supplied</text>
+    <rect x="30" y="100" width="300" height="118" rx="8" fill="#ccfbf1" stroke="#0f766e"/>
+    <text x="48" y="130" font-size="19" font-weight="bold">1. Demo + review complete</text>
+    <text x="48" y="161" font-size="16">Owner-confirmed completion</text>
+    <text x="48" y="189" font-size="16">D1-D10 retained as scope</text>
+    <rect x="390" y="100" width="300" height="118" rx="8" fill="#ccfbf1" stroke="#0f766e"/>
+    <text x="408" y="130" font-size="19" font-weight="bold">2. Retro + collection complete</text>
+    <text x="408" y="161" font-size="16">Retro follow-up + peer evaluations</text>
+    <text x="408" y="189" font-size="16">Owner report; no scores invented</text>
+    <rect x="750" y="100" width="300" height="118" rx="8" fill="#e0f2fe" stroke="#0369a1"/>
+    <text x="768" y="130" font-size="19" font-weight="bold">3. Ready for peer review</text>
+    <text x="768" y="161" font-size="16">Existing task PR #124 finalized</text>
+    <text x="768" y="189" font-size="16">Normal review / merge workflow</text>
+    <path d="M330 159H378" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M690 159H738" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="30" y="270" font-size="17">Completion is owner-reported, not independently observed in this session.</text>
+    <text x="30" y="306" font-size="17" font-weight="bold">Task acceptance complete; independent teammate PR review and merge are next.</text>
+  </g>
+</svg>
