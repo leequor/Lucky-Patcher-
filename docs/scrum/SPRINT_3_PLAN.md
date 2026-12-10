@@ -1,8 +1,22 @@
 # Sprint 3 planning notes and board
 
+> **Current PR routing — December 10, 2026:** see the [split PR and issue map](README.md). The latest handoff below supersedes earlier packaging instructions and references to the original bundled PRs as current review targets. Historical evidence and activity attribution are unchanged.
+
 **Task:** [#152 — S3-SM-01](https://github.com/leequor/Lucky-Patcher-/issues/152), plan day 1. **Owner:** `leequor`.
 **Recorded:** December 10, 2026; GitHub evidence cutoff `2026-12-10T07:13:12.437Z`, main `e0a3e1f`.
-**Status:** Recovery plan ready for review; actual planning agreement remains pending.
+**Status:** Complete per project-owner confirmation recorded December 10. The team completed planning, scope/carryover/due-day agreement and the board activity. [Completion confirmation](COMPLETION_CONFIRMATION.md) supersedes the earlier pending status; the record below preserves the earlier repository checkpoint.
+
+![Completed Scrum activity and review handoff](visuals/scrum-completion.svg)
+
+| Acceptance | Final Scrum record |
+|---|---|
+| Planning notes and board | Delivered plan, owner/backlog/dependency tables and owner-confirmed completed team planning |
+| Verification | Dated issue/iteration readback, document links, diagram and whitespace checks |
+| Sprint review documentation | [S3-SM-01 review entry](review-notes/S3-SM-01.md) |
+
+Exact event dates and original minutes were not supplied; December 10 is the confirmation date. They are not invented or required to repeat the completed work. Independent PR review/merge remains a separate workflow step; this assistant performs no merge.
+
+## Historical repository checkpoint — before owner confirmation
 
 ![Sprint 3 acceptance path](visuals/s3-sm-01-planning.svg)
 
@@ -49,3 +63,15 @@ At the next actual check-in, record owner responses. An acknowledged blocker unr
 ## Verification and review record
 
 This branch contains the plan, accessible diagram and [task review notes](review-notes/S3-SM-01.md). Counts and assignment/calendar readbacks come from the [saved evidence](https://github.com/leequor/Lucky-Patcher-/blob/docs/s3-sm-04-velocity-risks/docs/scrum/data/2026-12-10-snapshot.json). Documentation checks cover scope, links and SVG structure. No app, SQL, deployment, ceremony or teammate sign-off was executed. The [December 5 report](https://github.com/leequor/Lucky-Patcher-/blob/5b48ce8323845ff4f3867d91ba580e80b82751d0/docs/scrum/SPRINT_3_PLAN.md) remains historical evidence.
+
+## Current split PR handoff — December 10, 2026
+
+The project owner requested smaller Scrum PRs in place of the six active bundles. This supersedes the previous one-PR-per-task packaging instruction. Existing task activity confirmation, original evidence, dates, owners, metric snapshots and private-data boundaries remain as recorded above.
+
+Current review units associated with this record:
+
+- [#260](https://github.com/leequor/Lucky-Patcher-/pull/260) — record owner-confirmed activity completion; supporting artifact.
+- [#268](https://github.com/leequor/Lucky-Patcher-/pull/268) — S3-SM-01 sprint 3 planning and board diagram; supporting artifact.
+- [#282](https://github.com/leequor/Lucky-Patcher-/pull/282) — S3-SM-01 sprint 3 planning and board and acceptance; final acceptance, closes #152 after its dependencies merge.
+
+**Issue workflow:** [#282](https://github.com/leequor/Lucky-Patcher-/pull/282) is the final closing PR for #152. Merge all supporting PRs listed there before merging it. Teammate approval and merge are still required by the [Definition of Done](../working-agreement.md#2-definition-of-done-dod); until then the issues remain in review. The [full map](README.md) is the current routing authority.

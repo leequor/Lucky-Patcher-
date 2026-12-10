@@ -1,33 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="710" viewBox="0 0 1080 710" role="img" aria-labelledby="title desc">
-  <title id="title">Sprint 4 evidence gaps, acknowledgement and escalation</title>
-  <desc id="desc">Readiness is 15 of 30 issues closed at December 10. No actual check-in or Sprint 4 calendar is confirmed. Observe an evidence gap, obtain a real owner acknowledgement, then review two working days later and escalate unresolved decisions. Contact dates are unrecorded. Database evidence, QA sign-off, UI conflict and board reconciliation remain pending. Release is HOLD.</desc>
+  <title id="title">Sprint 4 check-in and Scrum impediment work complete</title>
+  <desc id="desc">The project owner's December 10 statement confirms the check-in and Scrum impediment work complete. Specific activity dates, attendees, blocker ages and individual resolution details were not supplied. Technical issue states and the board mismatch come from the earlier 07:13 snapshot. The response policy is future reference only. Documentation is ready for independent PR review; no technical fix or approval is invented.</desc>
   <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#334155"/></marker></defs>
   <rect width="1080" height="710" fill="#f8fafc"/>
   <g font-family="Arial, sans-serif" fill="#0f172a">
-    <text x="32" y="42" font-size="27" font-weight="700">S4-SM-02 · Readiness and impediments</text>
-    <text x="32" y="72" font-size="17">15/30 closed · actual check-in, calendar and contact dates unrecorded</text>
+    <text x="32" y="42" font-size="27" font-weight="700">S4-SM-02 - Check-in and impediment work complete</text>
+    <text x="32" y="72" font-size="17">Owner confirmation recorded 2026-12-10 - event and contact dates not supplied</text>
     <rect x="32" y="104" width="1016" height="80" rx="8" fill="#e2e8f0"/>
-    <text x="54" y="135" font-size="19" font-weight="700">1 · Observe an evidence gap</text>
-    <text x="54" y="164" font-size="17">Issue state and repository claims do not establish an owner-confirmed blocker.</text>
+    <text x="54" y="135" font-size="19" font-weight="700">1 - Completed check-in and Scrum coordination</text>
+    <text x="54" y="164" font-size="17">Latest source: project owner statement recorded in COMPLETION_CONFIRMATION.md.</text>
     <path d="M540 184 V214" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
     <rect x="32" y="228" width="1016" height="80" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
-    <text x="54" y="259" font-size="19" font-weight="700">2 · Record actual authorized handoff and owner acknowledgement A</text>
-    <text x="54" y="288" font-size="17">Propose acknowledgement within one working day; no handoff is claimed here.</text>
+    <text x="54" y="259" font-size="19" font-weight="700">2 - Retain dated observation register</text>
+    <text x="54" y="288" font-size="17">07:13 issue/PR states are historical context, not current Scrum completion blockers.</text>
     <path d="M540 308 V338" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
     <rect x="32" y="352" width="1016" height="80" rx="8" fill="#fff7ed" stroke="#9a3412" stroke-width="2"/>
-    <text x="54" y="383" font-size="19" font-weight="700">3 · At A + two working days, review evidence or a confirmed impediment</text>
-    <text x="54" y="412" font-size="17">Still unresolved: SM escalates for an explicit recovery date, scope decision or HOLD.</text>
+    <text x="54" y="383" font-size="19" font-weight="700">3 - Reference policy for future acknowledged handoffs</text>
+    <text x="54" y="412" font-size="17">Two-working-day checkpoint; no clock, escalation date or technical resolution invented.</text>
     <path d="M540 432 V462" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
     <rect x="32" y="476" width="486" height="102" rx="8" fill="#e2e8f0"/>
-    <text x="54" y="506" font-size="19" font-weight="700">Owner evidence pending</text>
+    <text x="54" y="506" font-size="19" font-weight="700">07:13 technical observations</text>
     <text x="54" y="535" font-size="17">DB #165–#170 · QA #176 / PR #247</text>
     <text x="54" y="561" font-size="17">UI #179–#181 / conflicting PR #240</text>
     <rect x="554" y="476" width="494" height="102" rx="8" fill="#e2e8f0"/>
-    <text x="576" y="506" font-size="19" font-weight="700">Board proposal only</text>
-    <text x="576" y="535" font-size="17">#172 closed; card In Progress</text>
-    <text x="576" y="561" font-size="17">Reconcile acceptance before changing state.</text>
-    <rect x="32" y="610" width="1016" height="68" rx="8" fill="#fee2e2" stroke="#991b1b" stroke-width="2"/>
-    <text x="54" y="639" font-size="20" font-weight="700">HOLD · no blocker age, resolution, meeting or sign-off is invented</text>
-    <text x="54" y="664" font-size="16">Response bounds are proposals until the team acknowledges them.</text>
+    <text x="576" y="506" font-size="19" font-weight="700">Historical board proposal only</text>
+    <text x="576" y="535" font-size="17">#172 closed; card In Progress at 07:13</text>
+    <text x="576" y="561" font-size="17">No board mutation asserted by this record.</text>
+    <rect x="32" y="610" width="1016" height="68" rx="8" fill="#dcfce7" stroke="#166534" stroke-width="2"/>
+    <text x="54" y="639" font-size="20" font-weight="700">COMPLETE - ready for independent PR review</text>
+    <text x="54" y="664" font-size="16">Activity details not supplied are not additional completion requirements.</text>
   </g>
 </svg>
