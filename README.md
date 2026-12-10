@@ -1,4 +1,3 @@
-
 ## Overview
 
 This repository contains the Hope Inc. ERP base application, built with Next.js App Router, JavaScript, Tailwind CSS, and Supabase.
@@ -413,6 +412,41 @@ and add/edit dated price dialogs with scheduled-price handling.
 
 #### Sale details · Partial payment
 <img width="2003" height="1080" alt="S4 · UIX-01 · Sale details · Partial payment" src="https://github.com/user-attachments/assets/581b0b2b-f9ec-4064-a613-1d3df01d4963" />
+
+</details>
+
+### Report screens and audit log
+<details>
+<summary><strong>14 · Report screens and audit log</strong> — 9 screens</summary>
+
+**Scope:** Seven desktop report views, a print layout and the audit log viewer. Every report page has a side list of the seven reports, a "Report scope" panel, a record count and a "Print / Save as PDF" button. Product Master List shows catalog code, description, unit and current unit price. Active Employees and All Employees show name, email, role, service date and status, and All Employees includes inactive records. Employee Job History shows recorded assignments by effective date with job, department, action and salary. Top Customers, Top Products and Top Sales rank by revenue or transaction total and have start date, end date and Top N filters (default 10) with a "Reset filters" action. The Print / Save as PDF layout shows the report title, date range, filters, results table and record count without the app sidebar or buttons. The Audit Log is superadmin only and read-only: it has search, entity type and action filters, a newest-first table (timestamp, entity, entity ID, action, actor, details) and an expandable row that shows the before and after values of a change.
+
+#### Product Master List
+<img width="2003" height="1080" alt="S4 · UIX-03 · Product Master List" src="https://github.com/user-attachments/assets/9d6d3be1-83b7-4912-b0a3-1e306e1fd026" />
+
+#### Active Employees
+<img width="2003" height="1080" alt="S4 · UIX-03 · Active Employees" src="https://github.com/user-attachments/assets/3bad42aa-c484-4dca-a10a-015700cb2845" />
+
+#### All Employees
+<img width="2003" height="1080" alt="S4 · UIX-03 · All Employees" src="https://github.com/user-attachments/assets/a63b66cb-3ddb-450b-ae6e-8ad3f7d6f94b" />
+
+#### Employee Job History
+<img width="2003" height="1080" alt="S4 · UIX-03 · Employee Job History" src="https://github.com/user-attachments/assets/e4a8e49f-8224-40e7-bf54-b36c48382b2b" />
+
+#### Top Customers
+<img width="2003" height="1080" alt="S4 · UIX-03 · Top Customers" src="https://github.com/user-attachments/assets/36aa56cf-f5e3-4cb5-8e33-25e4ec5a34b4" />
+
+#### Top Products
+<img width="2003" height="1080" alt="S4 · UIX-03 · Top Products" src="https://github.com/user-attachments/assets/fbad529b-ed96-406d-834c-93a88fbc4b8c" />
+
+#### Top Sales
+<img width="2003" height="1080" alt="S4 · UIX-03 · Top Sales" src="https://github.com/user-attachments/assets/e6bbc0b7-773f-4545-9209-4e27ae4482ba" />
+
+#### Print / Save as PDF
+<img width="1020" height="1080" alt="Save as PDF" src="https://github.com/user-attachments/assets/f8c54601-67b7-404b-8ac5-2fcd49b1f4c4" />
+
+#### Audit Log
+<img width="2003" height="1080" alt="S4 · UIX-03 · Audit Log" src="https://github.com/user-attachments/assets/b4142014-2cb3-46c8-a02f-3ba90f44f7e4" />
 
 </details>
 
