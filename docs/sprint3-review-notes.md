@@ -92,6 +92,30 @@ See `docs/DBA-EMPLOYEE-CURRENT-JOB.md` for the detailed implementation and verif
 
 **Note:** All 4 existing accounts remain unlinked until their corresponding employee records are identified.
 
+## S3-DBA-06: Indexes and Backup/Restore Script (#140)
+
+### Implementation
+
+- Added a partial index on `public.department(deptname)` for active departments.
+- Added a partial index on `public.job(jobdesc)` for active jobs.
+- Created `scripts/backup-database.ps1` to export the database schema and data into timestamped backup folders.
+- Created `scripts/restore-database.ps1` to restore schema and data from a selected backup directory.
+- Added `backups/` to `.gitignore` to prevent database backup files from being committed.
+- Added migration `20261210150000_add_department_job_active_indexes.sql`.
+
+### Verification
+
+- Confirmed both indexes exist in Supabase using `pg_indexes`.
+- Confirmed both indexes use `WHERE is_deleted = false`.
+- PowerShell syntax validation: backup script PASS.
+- PowerShell syntax validation: restore script PASS.
+
+**Limitations:**
+- Actual backup and restore execution has not yet been tested.
+- PostgreSQL client tools (`psql`, `pg_dump`, and `pg_restore`) are not currently available in the local environment.
+- Remote backup execution is pending credential security review.
+
+**Result:** Index implementation and script syntax validation completed. Actual backup/restore verification remains pending.
 ## S3-DBA-04: Employee, Department, and Job Child-Record Delete Checks (#138)
 
 **Status:** Completed
