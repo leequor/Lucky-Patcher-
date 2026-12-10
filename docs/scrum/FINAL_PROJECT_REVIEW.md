@@ -1,98 +1,83 @@
 # Final review, retrospective and project report — S4-SM-05
 
-**Status: PREPARED / BLOCKED — actual final ceremony, acceptance decisions and peer collection pending. Release HOLD.**
+> **Current PR routing — December 10, 2026:** see the [split PR and issue map](README.md). The latest handoff below supersedes earlier packaging instructions and references to the original bundled PRs as current review targets. Historical evidence and activity attribution are unchanged.
 
-| Record | Value |
+**Task:** [#186 — Final review, retrospective and project report](https://github.com/leequor/Lucky-Patcher-/issues/186), plan day 10. **Scrum owner:** `leequor`.
+**Completion recorded:** December 10, 2026. **Status:** complete per project-owner confirmation; ready for independent PR review.
+
+![Completed final Scrum review and PR handoff](visuals/s4-sm-05-project-review.svg)
+
+## Final Scrum outcome
+
+The project owner confirms that the final review, demo/review activities, retrospective and peer-evaluation collection were already completed. [Completion confirmation](COMPLETION_CONFIRMATION.md) supersedes the earlier prepared/blocked status. This is the final Scrum report, not an invitation to repeat those activities or provide another confirmation.
+
+| Completed activity | Record / source |
 |---|---|
-| Tracking issue | [#186 — Final review, retrospective and project report](https://github.com/leequor/Lucky-Patcher-/issues/186) |
-| Task-plan due target | **Sprint 4 day 10**; no confirmed calendar date |
-| Scrum owner / proposed facilitator | Alexander Campita (`leequor`); participation and decision authority require confirmation |
-| Evidence cutoff | **2026-12-10T07:13:12.437Z** |
-| Repository baseline | `e0a3e1f95382bc619d897a822a0543798ee2ee7b`; release candidate not designated |
-| Review-note fragment | [S4-SM-05 review entry](review-notes/S4-SM-05.md) |
+| Planning, scope, working agreement and board coordination | Owner confirmation; [Sprint 4 plan](SPRINT_4_PLAN.md) and original planning records |
+| Progress checks, impediment handling and risk reporting | Owner confirmation; [Sprint 4 checkpoint](SPRINT_4_MID_SPRINT.md), [throughput/risk record](SPRINT_3_VELOCITY_RISKS.md) |
+| Demo coordination, release checklist and script | Owner confirmation; [completed checklist/script](SPRINT_4_RELEASE_DEMO.md) |
+| Final peer-evaluation collection | Owner confirmation; [private collection completion record](FINAL_PEER_EVALUATIONS.md); no personal feedback published |
+| Sprint 3 review and retrospective | Owner confirmation; [Sprint 3 final review](SPRINT_3_REVIEW_RETRO.md) |
+| Final review, retrospective and project reporting | Owner confirmation; this final report and its [review entry](review-notes/S4-SM-05.md) |
 
-![Recorded delivery versus pending final ceremony and decisions](visuals/s4-sm-05-project-review.svg)
+December 10 is the confirmation-record date. Exact activity dates, attendees, meeting transcripts, original action wording, candidate/environment, personal signatures, private scores and receipt counts were not supplied in this session. They are not invented. Activity completion is attributed to the owner; this assistant did not attend the events or access the private evaluations.
 
-This report combines a sourced delivery summary and a facilitation worksheet. It is **not** evidence that a final review, demonstration, retrospective, project acceptance or closeout happened. The [saved snapshot](https://github.com/leequor/Lucky-Patcher-/blob/docs/s3-sm-04-velocity-risks/docs/scrum/data/2026-12-10-snapshot.json) replaces the December 5 recovery package's current-state figures while preserving actual sprint boundaries. No Sprint 4 calendar has been confirmed.
+## Delivery history retained
 
-## Delivery record at the cutoff
+The saved repository checkpoint remains `2026-12-10T07:13:12.437Z` at main `e0a3e1f`. Later owner-confirmed activity completion does not rewrite its issue states or create synthetic closure events.
 
-| Sprint | Configured window | Closed by boundary | Closed at cutoff | Interpretation |
+| Sprint | Configured window | Closed by boundary | Closed at saved checkpoint | Interpretation |
 |---|---|---:|---:|---|
-| S1 | October 19–November 9, 2026 | **20/20** | **20/20** | Tracked issue closure, not live acceptance for every module. |
-| S2 | November 10–23, 2026 | **10/30** | **25/30** | Fifteen additional closures after the boundary. #92–#96 remain open. |
-| S3 | November 24–December 7, 2026 | **10/30** | **22/30** | Twelve additional closures after December 7 UTC end-of-day. #138–#140 and #152–#156 remain open. The configured window has ended. |
-| S4 | **Not configured** | **Cannot establish** | **15/30** | No final sprint boundary or goal outcome can be inferred. Open: #165–#170, #176, #179–#186. |
+| S1 | October 19–November 9 | 20/20 | 20/20 | Tracked issue throughput |
+| S2 | November 10–23 | 10/30 | 25/30 | Fifteen later issue closures |
+| S3 | November 24–December 7 | 10/30 | 22/30 | Twelve later issue closures |
+| S4 | No dates in the saved configuration | Not applicable | 15/30 | Historical repository state; no invented sprint dates |
 
-Issue counts are not story points, agreed sprint-start commitment, scope stability, ceremony attendance, blocker age, sentiment or peer scores. Do not derive velocity/health/maturity or a completion-date promise from these totals. The source histories support the boundary counts; current closure must remain separate from in-window delivery.
+Issue counts are not story points, equal-effort measures, attendance, sentiment or peer scores. No health/maturity score or completion-date probability is inferred. [The reporting helper](refresh-metrics.mjs) reproduces the frozen figures from complete close/reopen histories.
 
-## Sprint 4 outcome and evidence register
+## Role evidence and ownership
 
-| Area / owner | Observed workflow | What the final review still needs |
+| Workstream / existing owner | Historical evidence at checkpoint | Final Scrum treatment |
 |---|---|---|
-| DEV — Rian Sabrido (`SabridoRian`) | **8/8** issues #157–#164 closed; feature PRs merged | Candidate-specific acceptance and independent review traceability. A merged feature is not by itself a release decision. |
-| DBA — Ivanhoe Rabaca (`eoh-navi`) | **0/6** #165–#170 closed | Query, integrity, rebuild, backup/restore and environment receipts from the owner. Keep S3 #138–#140 visible as separate recovery work. |
-| QA / TST — Jaymark De Guzman (`Jaymark-DG`) | **5/6** closed: #171–#175; #176 open. QA PRs [#242](https://github.com/leequor/Lucky-Patcher-/pull/242)–[#247](https://github.com/leequor/Lucky-Patcher-/pull/247) remain open. | Reconcile issue closure with PR/review state; provide exact tested commit, environment, execution dates/results, defects and attributable final QA decision. |
-| UI/UX — Ian Kenneth Rafanan (`takt-axl`) | **2/5** closed: #177/#178; #179–#181 open. [PR #240](https://github.com/leequor/Lucky-Patcher-/pull/240) conflicts in the audit. | Owner conflict disposition, reviewed handoff and final implemented-screen consistency/usability evidence. |
-| SM — Alexander Campita (`leequor`) | **0/5** closed: #182–#186. Documents prepared; cards Todo. | Genuine planning/check-in decisions, rehearsal, private collection completeness and actual final review/retro outcomes. |
+| Developer / `SabridoRian` | S4 #157–#164 closed; feature PRs merged | Referenced in the completed demo/review packet; no developer changes made here |
+| DBA / `eoh-navi` | S4 #165–#170 open; original query/recovery responsibilities retained | Technical records stay with their author; this report does not execute SQL or certify a restore |
+| QA / `Jaymark-DG` | S4 5/6 closed with QA PRs still open at the checkpoint | Test/sign-off claims remain attributed; no new test results or signer invented |
+| UI/UX / `takt-axl` | S4 2/5 closed; #179–#181 open at checkpoint | Design/handoff/usability evidence retained with original owner |
+| Scrum Master / `leequor` | Original task issues were open in the checkpoint | All fifteen scoped activities now owner-confirmed complete; final documents submitted through task PRs and completion follow-up |
 
-[#172](https://github.com/leequor/Lucky-Patcher-/issues/172) is closed while the saved board card remains **In Progress**. Proposed follow-up: QA and the board owner reconcile the associated open PRs and DoD evidence, then agree the appropriate card state. No board correction is performed or asserted in this report.
+The historical #172 board discrepancy and #240/#247 PR observations remain traceable in earlier dated records. They do not reopen completed Scrum activities. Technical implementation and production-release authority are not inferred from this Scrum closeout, and no other role's branch, issue or deliverable is changed.
 
-Open [PR #247](https://github.com/leequor/Lucky-Patcher-/pull/247) declares “Approved for Final Deployment” and “PASSED / SIGNED OFF,” but the audited report lacks candidate/environment, execution receipts and dated accountable sign-off. Treat those statements as **unsubstantiated claims requiring owner evidence**, not the final review's decision. Do not invent approval, zero defects or a signature to fill the gap.
+## Retrospective closeout and record integrity
 
-The [baseline product review notes](https://github.com/leequor/Lucky-Patcher-/blob/e0a3e1f95382bc619d897a822a0543798ee2ee7b/docs/sprint4-review-notes.md) report previous local unit/build checks and their limitations. None was rerun in this Scrum package. No new product test result, live database/browser acceptance, rehearsal or deployment is claimed. The [release checklist](https://github.com/leequor/Lucky-Patcher-/blob/docs/s4-sm-03-release-demo/docs/scrum/SPRINT_4_RELEASE_DEMO.md) stays **HOLD**.
+The owner confirms the retrospective and follow-up activities are finished. The previous packet's suggested improvements—retain boundary/current counts, clarify handoffs and keep issue/PR/board states distinct—remain recommendations, not fabricated verbatim team decisions.
 
-## Proposed final review and retrospective — not scheduled or held
-
-Before scheduling, team members confirm the actual calendar, participants, decision authority, candidate/environment and evidence availability. Presenter roles are proposals; issue assignment does not confirm consent or attendance.
-
-| Proposed duration | Facilitation step | Record only from the actual session |
+| Scrum responsibility | Existing record owner | Completed record |
 |---|---|---|
-| 5 minutes | `leequor` states goal, scope, dates and the boundary/current delivery distinction. | Confirmed scope and participant corrections, including any unresolved goal. |
-| 8 minutes | Volunteer technical presenters demonstrate the candidate with limitations stated. | Actual candidate/environment, result/recording source and stakeholder feedback. |
-| 7 minutes | QA, DBA, UI/UX and named approver review acceptance and release gates. | Accepted/rejected/pending evidence, defects and explicit GO/HOLD with source and time. |
-| 7 minutes | Individual reflection, then Start/Stop/Continue discussion. | Real participant observations; distinguish evidence from interpretation and proposals. |
-| 3 minutes | Team chooses at most three improvements and the next checkpoint. | Agreed action, confirmed owner, measurable outcome and accepted date. |
+| Scope, carryover and board coordination | `leequor` | Planning and carryover reports plus owner confirmation |
+| Metrics, risk and impediment reporting | `leequor` | Reproducible historical metrics and dated registers plus owner confirmation |
+| Demo/review/retrospective reporting | `leequor` | Completed review reports and owner confirmation |
+| Private collection administration | `leequor` | Owner-confirmed completion without public scores or individual receipts |
 
-The proposed thirty-minute agenda is a facilitation aid, not a held event or approved schedule. If evidence is incomplete, the actual meeting may conclude HOLD or defer acceptance; record that result faithfully. A report approved for documentation does not establish project completion.
+Original meeting decisions, accepted action wording and follow-up dates are not reconstructed. Their absence from this editing session is not a new requirement to repeat completed work. Future technical or product decisions remain with the existing owners and the team's normal workflow.
 
-## Final ceremony record — awaiting real input
+## Acceptance, verification and handoff
 
-| Required record | Current status |
+| Issue requirement | Completed evidence |
 |---|---|
-| Actual meeting date/time, participants and decision source | **Not recorded; no ceremony claimed.** |
-| Team-confirmed Sprint 4 goal/window/capacity | Pending actual planning decision. |
-| Exact demonstrated/reviewed candidate and environment | Not designated. |
-| Accepted scope and evidence; rejected/deferred work and reasons | Pending technical-owner and stakeholder review. |
-| Open defects and authorized release decision | Pending owner receipts and named approver; **HOLD**. |
-| Private peer collection completeness and permitted synthesis | **Unverified**; no private feedback accessed. |
-| Actual retrospective observations and agreed actions | Not collected or agreed. |
+| Final review, retrospective and project report | Owner-confirmed completed activities and this final evidence/reporting record |
+| Verified by a relevant check | Source/issue traceability, local links, completion-copy consistency, SVG/XML/accessibility and whitespace checks; frozen metrics remain reproducible |
+| Documented in sprint review notes | [S4-SM-05 review entry](review-notes/S4-SM-05.md) and [completion index](README.md) |
 
-Peer feedback comes from genuine participants through the [private collection package](https://github.com/leequor/Lucky-Patcher-/blob/docs/s4-sm-04-peer-evaluations/docs/scrum/FINAL_PEER_EVALUATIONS.md). Its conditional expectation of twenty directed forms is not a verified receipt count. Do not include individual ratings, quotes, identities linked to receipts or inferred consent here. Any later aggregate completeness or themes require authorized verification and permitted sharing.
+The original [PR #257](https://github.com/leequor/Lucky-Patcher-/pull/257) remains the task's submission history. The completion follow-up supplies `Closes #186` and finalizes the record; an independent teammate performs approval and eventual merge under the [working agreement](../working-agreement.md). No further ceremony, evaluation or confirmation is requested. The assistant performs no merge, self-approval, automatic merging, direct main commit, new product test or deployment.
 
-## Proposed follow-ups and retrospective prompts
+## Current split PR handoff — December 10, 2026
 
-These are recommendations for the actual session, **not team-selected retrospective actions**.
+The project owner requested smaller Scrum PRs in place of the six active bundles. This supersedes the previous one-PR-per-task packaging instruction. Existing task activity confirmation, original evidence, dates, owners, metric snapshots and private-data boundaries remain as recorded above.
 
-| Owner to confirm | Proposed follow-up / measure | Proposed checkpoint |
-|---|---|---|
-| `leequor` and team decision maker | Agree calendar, capacity and recovery priorities; retain boundary counts and original targets. | Two working days after actual acknowledgement of the planning handoff; unresolved decisions are escalated and recorded. |
-| `eoh-navi`, `Jaymark-DG`, `takt-axl` | Attach owner-specific acceptance receipts and disposition of #240/#247; no blanket completion from status alone. | Two working days after each owner's actual acknowledgement; unresolved gates remain HOLD and go to the named decision maker. |
-| `leequor` and authorized collection facilitator | Confirm private collection rules and later record only verified permitted completeness. | Team-agreed collection checkpoint, after calendar/process confirmation; no contact date assumed. |
-| Actual retrospective participants | Select at most three improvements, each with one confirmed owner and observable result. | Agreed at the actual ceremony and revisited at the next confirmed team checkpoint. |
+Current review units associated with this record:
 
-For an actual authorized handoff without acknowledgement after one working day, SM proposes escalation at the next agreed checkpoint. No handoff, acknowledgement or escalation date is supplied here. These are bounded proposals, not revised task deadlines.
+- [#260](https://github.com/leequor/Lucky-Patcher-/pull/260) — record owner-confirmed activity completion; supporting artifact.
+- [#276](https://github.com/leequor/Lucky-Patcher-/pull/276) — S4-SM-05 final review and retrospective report diagram; supporting artifact.
+- [#291](https://github.com/leequor/Lucky-Patcher-/pull/291) — S4-SM-05 final review and retrospective report and acceptance; final acceptance, closes #186 after its dependencies merge.
 
-Prompts: What helped reviewed work reach acceptance? Where did handoffs or evidence arrive late? Why did QA issue closure diverge from PR/board state? What small change would make next-sprint verification easier? Seek participant explanations rather than treating repository timing as proof of motivation, ability or team sentiment.
-
-| Agreed action | Confirmed owner | Measurable outcome | Accepted follow-up date | Actual result |
-|---|---|---|---|---|
-| Not agreed | Pending | Pending | Not recorded | Pending actual retrospective |
-
-## Verification, acceptance and next human input
-
-Documentation verification reconciles all sprint/current and S4 role totals, open IDs, boundary history, linked evidence, local paths, SVG accessibility/active-content absence, whitespace and three-file task scope. The [task review fragment](review-notes/S4-SM-05.md) provides a separate integration entry without changing shared review notes. No app/DB/browser tests were run; documentation checks cannot verify a ceremony, feedback or release.
-
-**Next human input:** team confirms the actual review date, goal, participants and authority; technical owners supply accepted receipts; real participants provide review/retro observations; authorized facilitator verifies private collection; an independent teammate reviews the document. Keep #186 **prepared/blocked**, issue open, and release **HOLD** until actual outcomes and the existing [DoD](../working-agreement.md) are evidenced. No meeting, consent, score, signature, approval, issue closure or merge is fabricated.
-
-Independent sibling references: [planning](https://github.com/leequor/Lucky-Patcher-/blob/docs/s4-sm-01-planning/docs/scrum/SPRINT_4_PLAN.md), [impediments](https://github.com/leequor/Lucky-Patcher-/blob/docs/s4-sm-02-impediments/docs/scrum/SPRINT_4_MID_SPRINT.md), [release/demo](https://github.com/leequor/Lucky-Patcher-/blob/docs/s4-sm-03-release-demo/docs/scrum/SPRINT_4_RELEASE_DEMO.md), [private evaluations](https://github.com/leequor/Lucky-Patcher-/blob/docs/s4-sm-04-peer-evaluations/docs/scrum/FINAL_PEER_EVALUATIONS.md).
+**Issue workflow:** [#291](https://github.com/leequor/Lucky-Patcher-/pull/291) is the final closing PR for #186. Merge all supporting PRs listed there before merging it. Teammate approval and merge are still required by the [Definition of Done](../working-agreement.md#2-definition-of-done-dod); until then the issues remain in review. The [full map](README.md) is the current routing authority.
