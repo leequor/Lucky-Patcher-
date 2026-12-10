@@ -1,5 +1,7 @@
 # Sprint 1 Velocity and Sprint 2 Burndown
 
+> **Current PR routing — December 10, 2026:** see the [split PR and issue map](README.md). The latest handoff below supersedes earlier packaging instructions and references to the original bundled PRs as current review targets. Historical evidence and activity attribution are unchanged.
+
 > **Latest checkpoint: 2026-12-10 — owner-confirmed completion.** All five Scrum activities are **complete per the project owner**, recorded in [COMPLETION_CONFIRMATION.md](COMPLETION_CONFIRMATION.md); this metrics report is ready for teammate PR review. The saved chart remains **25/30 issue closures** (10 in-window, 15 late). Earlier pending-input assessments below are **HISTORICAL**; the final completion section is authoritative.
 
 **Purpose:** S2-SM-04 (issue #95) — velocity and burndown from verified data.
@@ -167,3 +169,15 @@ The sprint calendar has ended; no numerical delivery date or remaining calendar 
 **Metric integrity:** the `2026-12-10T07:13:12.437Z` snapshot remains **25/30 closed, 5 open** in GitHub, with **10** closures by November 23 and **15** later closures. Its dated charts, CSVs and event history are unchanged by the owner's activity confirmation; no synthetic closure timestamp or 30/30 actual is inserted. Primary's retained Sprint 3 context is **10/30 at December 7, 22/30 at capture**; Sprint 4 remains **15/30 at capture with calendar unset**.
 
 **Final handoff forecast:** no Scrum activity remains to be completed per the owner report. The five existing PRs #120–#124 are ready for independent teammate review and the normal merge workflow. After those PRs and linked issue closures complete that workflow, zero tracked Sprint 2 issues would remain; no completion date or technical release approval is inferred. This report is ready for review without an additional team-input prerequisite. The existing [working-agreement DoD](../working-agreement.md#2-definition-of-done-dod) remains the manual gate; no CI implementation or application rerun is claimed.
+
+## Current split PR handoff — December 10, 2026
+
+The project owner requested smaller Scrum PRs in place of the six active bundles. This supersedes the previous one-PR-per-task packaging instruction. Existing task activity confirmation, original evidence, dates, owners, metric snapshots and private-data boundaries remain as recorded above.
+
+Current review units associated with this record:
+
+- [#260](https://github.com/leequor/Lucky-Patcher-/pull/260) — record owner-confirmed activity completion; supporting artifact.
+- [#261](https://github.com/leequor/Lucky-Patcher-/pull/261) — retain the December 5 Sprint 2 burndown baseline; supporting artifact.
+- [#280](https://github.com/leequor/Lucky-Patcher-/pull/280) — S2-SM-04 sprint 2 actuals and recovery forecast and acceptance; final acceptance, closes #95 after its dependencies merge.
+
+**Issue workflow:** [#280](https://github.com/leequor/Lucky-Patcher-/pull/280) is the final closing PR for #95. Merge all supporting PRs listed there before merging it. Teammate approval and merge are still required by the [Definition of Done](../working-agreement.md#2-definition-of-done-dod); until then the issues remain in review. The [full map](README.md) is the current routing authority.
