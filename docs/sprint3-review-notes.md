@@ -92,6 +92,45 @@ See `docs/DBA-EMPLOYEE-CURRENT-JOB.md` for the detailed implementation and verif
 
 **Note:** All 4 existing accounts remain unlinked until their corresponding employee records are identified.
 
+## S3-DBA-04: Employee, Department, and Job Child-Record Delete Checks (#138)
+
+**Status:** Completed
+
+### Implementation and Verification
+
+- Verified foreign-key constraints for employee, department, and job relationships.
+- Confirmed hard-delete protection triggers exist on all three tables.
+- Confirmed soft-delete child-check triggers exist on all three tables.
+- Inspected `trg_check_children()` and `trg_block_hard_delete()` function definitions.
+- Executed six database tests covering hard and soft deletion.
+
+### Test Results
+
+| Test | Record | Result |
+|---|---|---|
+| Employee hard delete | 00001 | PASS |
+| Department hard delete | ACT | PASS |
+| Job hard delete | SA1 | PASS |
+| Employee soft delete | 00001 | PASS |
+| Department soft delete | ACT | PASS |
+| Job soft delete | SA1 | PASS |
+
+### Data Preservation
+
+- Employee 00001 remained active.
+- Department ACT remained active.
+- Job SA1 remained active.
+- All test operations left the selected records unchanged.
+
+### Findings
+
+- Active child records prevent soft deletion.
+- Hard deletion is blocked by database triggers.
+- `employee_job_history` is not currently included in the child-check trigger. Its active record count was zero during verification.
+
+**Documentation:** `docs/DELETE-INTEGRITY-TESTS.md`
+
+**Result:** PASS - all six tested deletion scenarios were successfully blocked, and the selected records remained unchanged.
 ## S3-DBA-05: HR Demo Data (#139)
 
 **Status:** Completed

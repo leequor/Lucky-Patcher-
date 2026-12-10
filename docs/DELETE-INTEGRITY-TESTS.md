@@ -1,8 +1,8 @@
 
 # S2-DBA-04: Child-Record Delete Integrity Tests
 
-**Issue:** #78  
-**Role:** Database Administrator  
+**Issue:** #78
+**Role:** Database Administrator
 **Plan ID:** S2-DBA-04
 
 ## Objective
@@ -69,3 +69,69 @@ The test operations did not permanently modify either record.
 All four tests passed. The database successfully prevents hard deletion and prevents soft deletion of customers and products that still have active related records.
 
 **Recommendation:** Keep these database protections in place. Application developers should also handle these database errors and display understandable messages to users.
+
+---
+
+# S3-DBA-04: Employee, Department, and Job Delete Integrity Tests
+
+**Issue:** #138
+**Role:** Database Administrator
+**Plan ID:** S3-DBA-04
+
+## Objective
+
+Verify that employees, departments, and jobs with active child records cannot be hard-deleted or soft-deleted.
+
+## Test Records
+
+| Record | Active child records |
+|---|---:|
+| Employee 00001 | 2 active jobhistory records |
+| Department ACT | 3 active jobhistory records |
+| Job SA1 | 13 active jobhistory records |
+
+## Test Results
+
+| Test | Result | Status |
+|---|---|---|
+| Employee hard delete | Blocked by hard-delete trigger | PASS |
+| Department hard delete | Blocked by hard-delete trigger | PASS |
+| Job hard delete | Blocked by hard-delete trigger | PASS |
+| Employee soft delete | Blocked by active child records | PASS |
+| Department soft delete | Blocked by active child records | PASS |
+| Job soft delete | Blocked by active child records | PASS |
+
+## Database Verification
+
+- Confirmed foreign-key constraints use NO ACTION for the legacy employee, department, and job relationships.
+- Confirmed hard-delete triggers exist on employee, department, and job.
+- Confirmed all three tables have BEFORE UPDATE child-check triggers.
+- Inspected `trg_check_children()` and confirmed it checks active jobhistory records for all three parent types, plus active sales records for employees.
+- Inspected `trg_block_hard_delete()` and confirmed it rejects hard deletion.
+
+## Data Preservation Verification
+
+After testing, all three records remained active:
+
+| Record | is_deleted |
+|---|---|
+| Employee 00001 | false |
+| Department ACT | false |
+| Job SA1 | false |
+
+The test operations did not permanently modify the records.
+
+## Findings and Limitation
+
+1. Hard deletion is blocked by `trg_block_hard_delete()`.
+2. Soft deletion is blocked by `trg_check_children()` when active related records exist.
+3. Soft-deleted child records are excluded from the child-count checks.
+4. The trigger checks the legacy `jobhistory` table and, for employees, the `sales` table.
+5. The separate `employee_job_history` table is not included in these trigger checks. Its active record count was zero during verification.
+6. The foreign-key relationships provide additional protection against hard deletion.
+
+## Conclusion
+
+All six tested deletion scenarios passed. Employee, department, and job records with active related records were protected against hard and soft deletion.
+
+**Recommendation:** Preserve the existing database protections. Review whether `employee_job_history` should also be included in child-record checks if it becomes part of the applicable employee, department, or job deletion lifecycle.
