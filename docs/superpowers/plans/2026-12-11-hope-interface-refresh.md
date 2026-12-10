@@ -51,5 +51,9 @@
 - [x] Parse changed JSX; run the full Node suite and a production build sequentially (251 passed, zero failed, five explicit skips; Next.js 15.5.29, 17/17 static pages).
 - [x] Run local fixture browser checks and complete seven-report Print/PDF verification on build `nXw9IeVLn1IGcOUTlPCBZ`: 78/78 checks, 14 PDFs. A subsequent one-line salesperson fallback correction requires the final targeted rebuild check.
 - [x] Independently review source and rendered evidence against the reference and design brief; five audited product gaps repaired and checked. Incremental preservation ordering was corrected for production collation after a witnessed guard failure.
-- [ ] Commit/push issue-linked changes, update PR #302, deploy to the authorized Vercel project and verify public/runtime assets.
-- [ ] Record exact evidence and remaining genuine account/human blockers; save the session log. Keep shutdown gated by the original complete objective.
+- [x] Commit/push issue-linked source and deploy to the authorized Vercel project: `5d6dcc4f49fc6a311dbc26cd620acb41839f7ced`, READY `dpl_9Qbnsg4HSmTrbJCFRDSCiyXkRRSx`; six public/runtime checks and 16 assets verified. Both additive database releases are committed at 42 sources / 54 ledger entries.
+- [x] Verify real demo-role navigation/privacy and all seven hosted reports: 98 browser checks; separately, 15 unchanged PDFs / 49 pages pass strict offline verification. Preserve the original 98-pass/one-offline-failure receipt and source-derived header correction; User history salary redaction passes.
+- [x] Finish the reviewed marked workflow: all 47 production HTTP operations confirmed, ten marked rows soft-deleted, 52 actual Admin audit entries and zero active-count/money delta. Full paid HTTP proof remains separate.
+- [x] Verify final preservation: one read-only query confirms 137 originals, 42 sources/54 ledger entries, 34 non-Auth fingerprints, all 14 Auth stable hashes, unchanged owner, three demos, four disabled QA identities, ten tombstones, 52 Admin audits and unchanged financial totals.
+- [x] Update draft PR #302 with actual final receipts; retain draft/review-required status and no auto-merge.
+- [x] Record exact evidence and remaining genuine account/human blockers; save and verify the session log. Shutdown remains gated by the original complete objective.

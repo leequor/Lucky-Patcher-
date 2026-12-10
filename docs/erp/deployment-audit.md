@@ -4,7 +4,7 @@ Current delivery is recorded in [release-evidence.md](release-evidence.md). Prod
 
 ## Current production configuration — 2026-12-11
 
-Vercel project `prj_MeMzKoTCzVZLAT3Os2kYc1pdWl6B`, team `team_Qiz73f5QuUDfY7iOXA9LEZgo`, production deployment `dpl_7djveNWeyBjCA6vDRQRedzGYbc4f`, source `f918c06e3554eec6e585d01cd5832116774444e6`. The saved production environment and ignored `.vercel/project.json` retain the exact target across CLI restarts. Supabase `yzdkyfdbgjyzfupmsjbx` has 52 ledger entries and all 928 authoritative rows. The release evidence separates hosted checks, synthetic fixtures and remaining human gates.
+Vercel project `prj_MeMzKoTCzVZLAT3Os2kYc1pdWl6B`, team `team_Qiz73f5QuUDfY7iOXA9LEZgo`, production deployment `dpl_9Qbnsg4HSmTrbJCFRDSCiyXkRRSx`, source `5d6dcc4f49fc6a311dbc26cd620acb41839f7ced`. The saved production environment and ignored `.vercel/project.json` retain the exact target across CLI restarts. Supabase `yzdkyfdbgjyzfupmsjbx` has 42 exact migration sources / 54 ledger entries and all 928 imported authoritative rows. A fresh provider/alias check at **2026-12-10T20:49:20.203Z** confirmed READY, the exact source and production alias; six public/runtime checks and 16 assets passed, including connected database health. [Verification receipt](http://127.0.0.1:43179/open/ce80878e-9208-4356-884f-b026138a0348/deployment-verified.json). The release evidence separates hosted checks, synthetic fixtures and remaining account/human gates.
 
 From this checkout, the supported direct deployment command is:
 

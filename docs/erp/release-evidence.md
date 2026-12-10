@@ -1,10 +1,10 @@
 # Hope ERP current release evidence
 
-**Interface/reference-parity and password-setup database releases: committed and independently confirmed at 42 sources / 54 ledger entries; application deployment pending. Full acceptance: HOLD** for remaining mail/business workflow and human evidence. Coordinator session `ses_da066870effe3855FdKB31wul1`. The unchanged [historical acceptance map](acceptance-map.md) retains its exact citations and baseline findings. Its **91 IDs comprise 83 product assertions and eight grading rules**; all 91 receive dispositions below. The 120 workbook task cells remain separate process evidence.
+**Refreshed application deployed and independently verified; database releases committed and confirmed at 42 sources / 54 ledger entries. Hosted demo/PDF, marked unpaid workflow and final preservation checks passed. Full acceptance: HOLD** for mail, isolated paid HTTP proof and human evidence. Coordinator session `ses_da066870effe3855FdKB31wul1`. The unchanged [historical acceptance map](acceptance-map.md) retains its exact citations and baseline findings. Its **91 IDs comprise 83 product assertions and eight grading rules**; all 91 receive dispositions below. The 120 workbook task cells remain separate process evidence.
 
 ![Evidence boundaries from references through local checks to hosted delivery and human records](release-evidence.svg)
 
-Currently deployed application source remains **`f918c06e3554eec6e585d01cd5832116774444e6`**. The candidate Auth source is committed as `64d46d7`, with immutable migration packaging in `9093a10`; deployment remains next. Draft [PR #302](https://github.com/leequor/Lucky-Patcher-/pull/302) references [issue #301](https://github.com/leequor/Lucky-Patcher-/issues/301), remains open/draft, requires teammate review and has no auto-merge request. The older register below retains its **02:11:43 +08:00** baseline cutoff; later evidence is explicitly separated here.
+Production **https://patchwork-production.vercel.app** now serves source **`5d6dcc4f49fc6a311dbc26cd620acb41839f7ced`**, deployment **`dpl_9Qbnsg4HSmTrbJCFRDSCiyXkRRSx`**. Auth source is committed as `64d46d7`, with immutable migration packaging in `9093a10`. Draft [PR #302](https://github.com/leequor/Lucky-Patcher-/pull/302) references [issue #301](https://github.com/leequor/Lucky-Patcher-/issues/301), remains open/draft, requires teammate review and has no auto-merge request. The historical register, per-ID dispositions, task-cell inventory and delivery snapshot below retain their **02:11:43 +08:00** baseline cutoff and old deployed source; dated follow-up evidence above them supersedes only the corresponding tested scope.
 
 ## Interface and reference-parity verification
 
@@ -25,12 +25,12 @@ The reported initial-setup `Bearer null` finding describes an older revision. Th
 
 ## Password-setup release verification
 
-The staged-delivery candidate passed a fresh **274-test Node run (zero failures,
-six explicit infrastructure skips)** and all **42 migrations / seven rollback
+The staged-delivery candidate's fresh Node run recorded **274 passed, zero failed,
+six explicit infrastructure skips (280 total)** and all **42 migrations / seven rollback
 domain fixtures**, including the full rights matrix and reference import/replay.
 The separate schema baseline passed 13 checks. The database results below now
 include the separately executed 53→54 hosted upgrade. Application deployment
-remains pending at this cutoff.
+is verified below; real demo-role/PDF/workflow checks retain separate receipts.
 
 - The corrected migration is SHA-256 `aeb1901b57969c1c032652f08c265e27e241896bdfd31c34cf705726549a4a7a`.
   Its exact-false regression rejects a JSON null setup-progress result. The
@@ -85,7 +85,163 @@ the locked upgrade transaction, as were original sources and unrelated
 catalogue/security objects. No business row or Auth credential was a migration
 target. SMTP and deployed application behavior retain their separate gates.
 
-## Evidence register and limits
+## Refreshed production deployment
+
+Direct CLI deployment returned READY and assigned the production alias. A
+separate provider/alias check verified project `prj_MeMzKoTCzVZLAT3Os2kYc1pdWl6B`,
+production target, exact commit `5d6dcc4f49fc6a311dbc26cd620acb41839f7ced` and
+deployment `dpl_9Qbnsg4HSmTrbJCFRDSCiyXkRRSx`. The root, login, registration,
+reset page and connected database health returned 200; anonymous session
+returned 401. All four security headers and **16 public static assets** passed.
+The [deployment receipt](http://127.0.0.1:43179/open/244a964f-a38a-4437-a335-521bea204a31/deployment-verified.json),
+verified **2026-12-10T20:31:38.368Z**, has SHA-256
+`4b58af9c2a20d080741683b0b468c383de2d9d7d1686068771567945b58f32fe`.
+
+The deployment input check excluded inspector files, Supabase CLI metadata and
+private environment files. The persistent project link and production settings
+remain the actual startup configuration. Automatic Git deployment still needs
+the account's GitHub Login Connection; this successful direct deployment does
+not resolve that separate account setting.
+
+A fresh independent provider/alias read at **2026-12-10T20:49:20.203Z** again
+verified the same deployment and source, all six public/runtime checks and 16
+assets. [Pre-workflow deployment receipt](http://127.0.0.1:43179/open/ce80878e-9208-4356-884f-b026138a0348/deployment-verified.json).
+
+## Hosted demo and Print/PDF acceptance
+
+The prescribed live demo run completed **98 browser checks**: three real form
+logins with 41/41/13 rights, navigation/privacy and safe User denial probes,
+plus 15 hosted report DOM/export checks. Its original 99-result receipt retains
+one failed offline PDF-verifier check. Expected headings were captured after
+the app's print cleanup removed them. The original receipt, private manifest and
+failed verifier result remain unchanged; there was one prescribed hosted run.
+
+Separate strict offline verification passed **all 15 unchanged PDFs / 49 pages /
+712 record occurrences**, including all six history row tuples. It derives
+nonempty expected headings from the exact deployed `reportColumns` contract,
+including Rank, then independently checks repeated headings, context, key
+counts, landscape and print margins in the original PDF bytes. History has
+7/7/6 columns for Superadmin/Admin/User, and the User's two records remain
+salary-free across API, DOM and PDF. The coordinator freshly reran 11 synthetic
+verifier regressions and all 15 actual PDF checks, matched source/receipt/PDF
+hashes and reviewed the masked UI and print geometry. The helper did not collect
+console telemetry; no zero-console-error claim is made.
+
+[Live browser summary](http://127.0.0.1:43179/open/a7523a11-3f73-4d7e-b5bf-0ff9d8b29f34/summary.html),
+[strict PDF receipt](http://127.0.0.1:43179/open/e8de3ea3-c1b3-4513-9224-246ebc75dbe9/pdf-verification.corrected.json)
+SHA-256 `28db8b70f3a9d9a7ed08062cbd95bb4d604a88fe3e0b20f015af0af5e580a84c`,
+and [preserved failure / offline closure](http://127.0.0.1:43179/open/ba3c6d01-c5ec-4b51-a5bc-ac4a3b524897/offline-pdf-closure.json)
+retain these boundaries. The coordinator verified every size/hash and CRC in the
+[92-entry safe bundle](http://127.0.0.1:43179/open/5677734d-0d3f-4056-90e7-8e1569bbffef/run-all-5d6dcc4f49fc-2026-12-10T20-33-30-531Z-safe-evidence.zip),
+3,387,628 bytes, SHA-256
+`180e284b782805ab7b729f7135526539c3f6e27c3cff46bb8f09143505d01133`.
+Raw PDFs and private manifests are excluded. The original browser receipt remains
+98 passes / one offline verification failure; this is not a 99/99 browser run.
+
+The PDF handoff is accepted. The separate marked workflow below supplies
+production HTTP mutation evidence; it does not change the scope of this browser
+and PDF run.
+
+## Marked production workflow
+
+One execution of the exact reviewed `DAB26E2F0` plan completed **47 operations**
+between **2026-12-10T20:58:30.417Z** and **21:02:35.851Z**: 37 catalogue, dated
+price, standalone HR/history and unpaid sale/detail lifecycle operations, then
+ten dependency-ordered cleanup operations. Every saved intention is confirmed.
+The coordinator independently checked the final manifest and absent run lock;
+the helper made 226 requests including real demo Admin/Superadmin password
+logins, reads and mutations. It performed no payment, account or mail write.
+
+Before cleanup, the marked sale/report totals matched **100.00 total / 0.00 paid /
+100.00 balance**. Product current-price, employee, history and both balance
+reports reconciled. Marked customer/product ranking inclusion matched; the
+marked sale fell outside Top 100, so its ranking inclusion is explicitly
+unproven. Audit reads found **52 entries attributed to the actual demo Admin**.
+
+Final active counts equal the saved baseline: **82 customers, 57 products,
+125 sales, 17 open sales, 32 employees, 14 jobs and eight departments**. Revenue
+**688935.47**, collected **665326.58** and balance **23608.89** also match exactly.
+Ten marked rows remain soft-deleted with truthful audit history; sale numbering
+consumes sequence values. No physical deletion, sequence rewind or audit erasure
+was attempted. These are current live aggregates, separate from the 124 imported
+reference sales.
+
+The [workflow receipt](http://127.0.0.1:43179/open/e8130850-0dd8-49bb-b612-e3234a771365/workflow-receipt.json)
+has SHA-256 `e0622efa947d5d31ccbd90d5165623a3450896373340802d412d4c069d2a887c`;
+the coordinator checked its projection against completed manifest SHA-256
+`143d7698d803e6bda62770f815ec8dcaaacdaf4dde12a5fa7517dd79eb9f5cf7` and
+reviewed plan SHA-256
+`2310eab99def7b7f933593022210924e9d94a77e61d9a5dfab6b65efc02b2c04`.
+The [runbook](http://127.0.0.1:43179/open/c7bffed1-f9be-4c81-a2c2-f3732375e127/README.md)
+includes the [workflow and cleanup diagram](http://127.0.0.1:43179/open/e06ba66e-0346-4047-acc7-44a191a48617/workflow.svg).
+The separate final query below verifies exact tombstones and unrelated
+original/Auth/catalogue state.
+
+## Final data preservation
+
+Exactly one final **REPEATABLE READ / READ ONLY** query, server time
+**2026-12-10T21:03:58.632765Z**, passed after workflow completion. The coordinator
+independently checked the receipt/summary/source/baseline hashes, reran the
+offline result validator and matched the saved raw observation to the receipt.
+No baseline capture or workflow was repeated.
+
+- **137/137 original Patchwork rows across nine tables** remain unchanged.
+  All **42 migration sources / 54 ledger entries** and supported catalogue,
+  permissions, RLS and routine contracts match the pinned release.
+- All **34 non-Auth table fingerprints** match the mail-upgrade receipt after
+  excluding only the ten exact marked rows and their actual-Admin/entity/time
+  audit pairs. No whole table or unrelated activity is silently excluded.
+- All **14 Auth stable hashes** match the single pre-workflow baseline. Twelve
+  full Auth hashes match; only the Admin and Superadmin demo login timestamps
+  changed. The owner and all eleven non-demo Auth rows retain their full hashes.
+  The owner's profile is unchanged and active; all three demo profiles/roles
+  remain active and unchanged. Four old QA identities remain blocked, banned,
+  module-disabled and without active rights.
+- All **ten exact tombstones and their edited fields**, **52 actual Admin audits**
+  and **zero workflow payments** are confirmed in PostgreSQL. There remains one
+  reference-import application and one import audit. Both reference and overall
+  revenue/paid/balance remain **688935.47 / 665326.58 / 23608.89**.
+
+Auth comparison uses the one pre-workflow baseline because the earlier mail
+receipt predates legitimate demo sign-ins. Stable comparison permits only
+`last_sign_in_at` and `updated_at` on the three exact marked demos; all other Auth
+fields and the personal owner's full row remain compared.
+
+[Final preservation receipt](http://127.0.0.1:43179/open/cd073978-8b7c-4e45-a60f-4a94fb1e2cb6/receipt.json)
+SHA-256 `8ebb87b99ab48976bbd3b016972ac1e7f56af2c9ea48e8ab10c458404173c2ef`;
+[checked summary](http://127.0.0.1:43179/open/d5a58c91-c58c-4221-a3f9-d5c2170c8dae/final-data-summary.json)
+SHA-256 `02a198981e1428301ad23b9ef1f5f8a15f31e6f968ae9039fce26ef3892b7aaa`.
+Raw original rows and credentials are excluded from these artifacts. This proves
+preservation at the recorded time, with the documented workflow additions; it
+does not establish a full Auth/Storage disaster-recovery rehearsal.
+
+## Isolated paid HTTP acceptance prerequisite
+
+The isolated paid HTTP journey has a concrete local Supabase→Next execution
+path, but Docker's Linux engine is stopped and native GoTrue/PostgREST were
+not found in the checked locations. Supported Docker startup was inspected;
+only about 429 MiB of free physical memory was observed. No engine, image
+download, isolated account or payment write was started. Production payments
+remain prohibited by the marked workflow helper. Local SQL/payment races and
+synthetic UI/handler checks do not substitute for this pending HTTP receipt.
+
+## Remaining acceptance and owner actions
+
+| Area | Current boundary / concrete next action |
+|---|---|
+| Setup, confirmation and recovery mail | Custom SMTP is disabled in the recorded provider inspection. Configure the verified sender privately in [Supabase SMTP settings](https://supabase.com/dashboard/project/yzdkyfdbgjyzfupmsjbx/auth/smtp), then observe delivery and the normal register → confirm → approve → one-time setup → grant → login/recovery lifecycle. The reported John Wick setup email is not claimed delivered. |
+| Paid HTTP journey | Complete the isolated real Auth → Next → PostgREST → PostgreSQL partial/full payment, replay, paid-lock and report journey when the local engine/images/capacity are available. Keep production payment writes prohibited. |
+| Automatic Git deployment | The direct production deployment works. The account owner must add the Vercel GitHub Login Connection before the saved Git integration can be completed; see [deployment configuration](deployment-audit.md). |
+| Real team and release evidence | Independent teammate approval/merge, actual roster, ceremonies, private peer ratings, accountable demo/usability acceptance and 60+ rubric-qualified PR receipts require genuine human records. The owner’s refreshed personal browser access remains unobserved. |
+| Prototype scope | Google/unspecified Settings remain explicitly dispositioned prototype items; the revised task plan does not require an OAuth/settings implementation. Owner scope acknowledgment remains unrecorded. |
+| Shutdown | HOLD while the original complete objective has the unresolved acceptance items above. |
+
+No product-completion percentage, human score or full end-to-end acceptance is
+inferred from the passing bounded checks. The historical per-ID dispositions
+below remain the full 91-ID inventory; the dated results above supersede their
+corresponding tested scope.
+
+## Historical evidence register and limits
 
 | Key | Observed/reported evidence | Boundary |
 |---|---|---|
@@ -145,7 +301,7 @@ Later safe [catalogue receipt](http://127.0.0.1:43179/open/b5a2e79b-6e41-4d54-ad
 
 [Post-activation data retention receipt](http://127.0.0.1:43179/open/1f3478d6-2abc-4ff3-a3b6-1d2114c9d409/receipt.json), SHA`f9ce7e44d00d92b2e2d4478398fa61745202bca851dfbcdd996925b456be31d1`, was independently queried after activation; private snapshot rows and credentials are excluded from the receipt.
 
-## Product dispositions — 83 IDs
+## Historical product dispositions — 83 IDs
 
 `SRC` means source inspected, not executed acceptance. Evidence keys above record the execution layer. “Remaining” supplements the common hosted, full-workflow and final-candidate gates; a local result never means production sign-off. Paths are relative to the repository; `L` = `app/lib`, `C` = `app/components`, `API` = `app/api`, `M` = `supabase/migrations`.
 
@@ -265,7 +421,7 @@ Later safe [catalogue receipt](http://127.0.0.1:43179/open/b5a2e79b-6e41-4d54-ad
 | W07 | Minimum caps and per-sprint shortfall penalties preserved. No inferred credited totals, sprint credit or actual grade. |
 | W08 | First five workbook students/scores remain examples. “Merged=done” bookkeeping, current product runtime and held ceremonies remain distinct evidence. |
 
-## All 120 task cells — current evidence, unchanged historical status
+## All 120 task cells — baseline evidence, unchanged historical status
 
 Every cell is in `HOPE_Sprint_Task_Plan_revised.xlsx`, sheet **Task Plan**. Below, each closed numeric range means every original task ID and F-cell in that range; none is omitted. All original `H5:H124` values remain **Not started**; `E` owners, `I` links and notes remain blank in that supplied copy. The original schedule is four two-week sprints/eight weeks, with **8 DEV / 6 DBA / 6 TST / 5 UIX / 5 SM** tasks per sprint. This table does not edit the workbook or assign invented calendar dates/owners.
 
@@ -295,7 +451,7 @@ Every cell is in `HOPE_Sprint_Task_Plan_revised.xlsx`, sheet **Task Plan**. Belo
 
 Historical [final project review](../scrum/FINAL_PROJECT_REVIEW.md) records its own 2026-12-10T07:13:12.437Z cutoff: S1 20/20 closed, S2 25/30, S3 22/30, S4 15/30; boundary counts differ and S4 calendar was unconfigured. Those are **historical issue-workflow observations**, not this candidate's acceptance or current GitHub counts. [Private peer collection](../scrum/FINAL_PEER_EVALUATIONS.md) remains unverified, not zero submissions or fabricated scores. Old “Approved for Final Deployment” text cannot override missing dated evidence/accountable decision.
 
-## Delivery gates and selected owner
+## Historical delivery snapshot and selected owner
 
 User authorized replacement of Vercel **`patchwork-production`** (`prj_MeMzKoTCzVZLAT3Os2kYc1pdWl6B`, team`team_Qiz73f5QuUDfY7iOXA9LEZgo`, alias`patchwork-production.vercel.app`) with ERP/Supabase**`yzdkyfdbgjyzfupmsjbx`**, preserving Patchwork backups/data/design. DEP/H-API/H-UI establish the deployed runtime within their scopes. FINAL-DATA proves all137original rows across9Patchwork tables retained; FINAL-CATALOG proves original supported identities/definitions/privileges. Additive QA signup profiles remain for audit provenance.
 

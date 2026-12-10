@@ -28,5 +28,15 @@ explicit retry, and approved accounts with failed mail keep an amber warning
 after refresh. Build `eHIC8QEuBRrplKZFr7-om` passed 12 focused browser scenarios
 at 1440/390 in both themes. All 42 migrations and seven domain fixtures passed;
 the reviewed database releases are hosted at 54 ledger entries. Normal email
-delivery still requires a verified SMTP sender. Deployment and real demo-role
-acceptance are recorded separately when complete.
+delivery still requires a verified SMTP sender.
+
+Production deployment `dpl_9Qbnsg4HSmTrbJCFRDSCiyXkRRSx` serves commit
+`5d6dcc4f49fc6a311dbc26cd620acb41839f7ced`. The hosted demo run passed 98
+browser checks across Superadmin, Admin and User. Its original offline PDF
+verification failure is preserved separately: corrected expected-header
+metadata and fresh offline checks verify all 15 unchanged report PDFs, 49 pages,
+including complete history tuples and User salary redaction. The coordinator
+also reviewed masked screen and print geometry. [Current release evidence](release-evidence.md)
+links the actual receipts, including the completed 47-operation marked unpaid
+workflow and final preservation of all original rows and owner/Auth state. It
+states the remaining mail, isolated paid HTTP and human acceptance boundaries.
