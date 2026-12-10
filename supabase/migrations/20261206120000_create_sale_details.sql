@@ -1,3 +1,4 @@
+
 CREATE TABLE IF NOT EXISTS public.sale_detail (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     saleno TEXT NOT NULL REFERENCES public.sale(saleno) ON DELETE CASCADE,
@@ -17,12 +18,13 @@ ON public.sale_detail (saleno)
 WHERE is_deleted = false;
 
 ALTER TABLE public.sale_detail ENABLE ROW LEVEL SECURITY;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.sale_detail TO authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON public.sale_detail TO authenticated;
 
 CREATE POLICY "Sale detail viewers can read details"
 ON public.sale_detail
-FOR SELECT
-TO authenticated
+FOR SELECT TO authenticated
 USING (
     EXISTS (
         SELECT 1 FROM public.users
@@ -38,8 +40,7 @@ USING (
 
 CREATE POLICY "Sale detail adders can insert details"
 ON public.sale_detail
-FOR INSERT
-TO authenticated
+FOR INSERT TO authenticated
 WITH CHECK (
     EXISTS (
         SELECT 1 FROM public.users
@@ -55,8 +56,7 @@ WITH CHECK (
 
 CREATE POLICY "Sale detail editors can update details"
 ON public.sale_detail
-FOR UPDATE
-TO authenticated
+FOR UPDATE TO authenticated
 USING (
     EXISTS (
         SELECT 1 FROM public.users
@@ -84,8 +84,7 @@ WITH CHECK (
 
 CREATE POLICY "Sale detail deleters can delete details"
 ON public.sale_detail
-FOR DELETE
-TO authenticated
+FOR DELETE TO authenticated
 USING (
     EXISTS (
         SELECT 1 FROM public.users
@@ -118,32 +117,44 @@ DECLARE
     v_after JSONB;
 BEGIN
     IF auth.uid() IS NULL THEN
-        RAISE EXCEPTION 'An authenticated user is required.';
+        RAISE EXCEPTION 'An authenticated user is required.'
+            USING ERRCODE = '42501';
     END IF;
+
     IF TG_OP <> 'INSERT' THEN
         v_before := to_jsonb(OLD);
     END IF;
+
     IF TG_OP <> 'DELETE' THEN
         v_after := to_jsonb(NEW);
     END IF;
+
     INSERT INTO public.audit_log (
-        entity_type, entity_id, action, actor_id, details
+        table_name, record_key, action,
+        action_by, old_values, new_values
     ) VALUES (
         'sale_detail',
         COALESCE(v_after ->> 'id', v_before ->> 'id'),
         lower(TG_OP),
-        auth.uid(),
-        jsonb_build_object('before', v_before, 'after', v_after)
+        auth.uid()::TEXT,
+        v_before,
+        v_after
     );
+
     IF TG_OP = 'DELETE' THEN
         RETURN OLD;
     END IF;
+
     RETURN NEW;
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.audit_sale_detail_change() FROM PUBLIC, anon, authenticated;
-DROP TRIGGER IF EXISTS sale_detail_audit_changes ON public.sale_detail;
+REVOKE ALL ON FUNCTION public.audit_sale_detail_change()
+FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS sale_detail_audit_changes
+ON public.sale_detail;
+
 CREATE TRIGGER sale_detail_audit_changes
 AFTER INSERT OR UPDATE OR DELETE ON public.sale_detail
 FOR EACH ROW

@@ -1,9 +1,12 @@
+
 CREATE TABLE IF NOT EXISTS public.sale_payment (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     saleno TEXT NOT NULL REFERENCES public.sale(saleno) ON DELETE CASCADE,
     payment_date DATE NOT NULL,
     amount NUMERIC(12, 2) NOT NULL CHECK (amount > 0),
-    method TEXT NOT NULL CHECK (method IN ('cash', 'card', 'bank_transfer', 'check', 'other')),
+    method TEXT NOT NULL CHECK (
+        method IN ('cash', 'card', 'bank_transfer', 'check', 'other')
+    ),
     reference TEXT,
     is_deleted BOOLEAN NOT NULL DEFAULT false,
     stamp TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -14,12 +17,13 @@ ON public.sale_payment (saleno)
 WHERE is_deleted = false;
 
 ALTER TABLE public.sale_payment ENABLE ROW LEVEL SECURITY;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.sale_payment TO authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON public.sale_payment TO authenticated;
 
 CREATE POLICY "Sale payment viewers can read payments"
 ON public.sale_payment
-FOR SELECT
-TO authenticated
+FOR SELECT TO authenticated
 USING (
     EXISTS (
         SELECT 1 FROM public.users
@@ -35,8 +39,7 @@ USING (
 
 CREATE POLICY "Sale payment adders can insert payments"
 ON public.sale_payment
-FOR INSERT
-TO authenticated
+FOR INSERT TO authenticated
 WITH CHECK (
     EXISTS (
         SELECT 1 FROM public.users
@@ -52,8 +55,7 @@ WITH CHECK (
 
 CREATE POLICY "Sale payment editors can update payments"
 ON public.sale_payment
-FOR UPDATE
-TO authenticated
+FOR UPDATE TO authenticated
 USING (
     EXISTS (
         SELECT 1 FROM public.users
@@ -81,8 +83,7 @@ WITH CHECK (
 
 CREATE POLICY "Sale payment deleters can delete payments"
 ON public.sale_payment
-FOR DELETE
-TO authenticated
+FOR DELETE TO authenticated
 USING (
     EXISTS (
         SELECT 1 FROM public.users
@@ -107,32 +108,44 @@ DECLARE
     v_after JSONB;
 BEGIN
     IF auth.uid() IS NULL THEN
-        RAISE EXCEPTION 'An authenticated user is required.';
+        RAISE EXCEPTION 'An authenticated user is required.'
+            USING ERRCODE = '42501';
     END IF;
+
     IF TG_OP <> 'INSERT' THEN
         v_before := to_jsonb(OLD);
     END IF;
+
     IF TG_OP <> 'DELETE' THEN
         v_after := to_jsonb(NEW);
     END IF;
+
     INSERT INTO public.audit_log (
-        entity_type, entity_id, action, actor_id, details
+        table_name, record_key, action,
+        action_by, old_values, new_values
     ) VALUES (
         'sale_payment',
         COALESCE(v_after ->> 'id', v_before ->> 'id'),
         lower(TG_OP),
-        auth.uid(),
-        jsonb_build_object('before', v_before, 'after', v_after)
+        auth.uid()::TEXT,
+        v_before,
+        v_after
     );
+
     IF TG_OP = 'DELETE' THEN
         RETURN OLD;
     END IF;
+
     RETURN NEW;
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.audit_sale_payment_change() FROM PUBLIC, anon, authenticated;
-DROP TRIGGER IF EXISTS sale_payment_audit_changes ON public.sale_payment;
+REVOKE ALL ON FUNCTION public.audit_sale_payment_change()
+FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS sale_payment_audit_changes
+ON public.sale_payment;
+
 CREATE TRIGGER sale_payment_audit_changes
 AFTER INSERT OR UPDATE OR DELETE ON public.sale_payment
 FOR EACH ROW

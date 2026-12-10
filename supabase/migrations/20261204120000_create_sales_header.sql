@@ -1,3 +1,4 @@
+
 CREATE SEQUENCE IF NOT EXISTS public.sale_number_seq;
 
 CREATE TABLE IF NOT EXISTS public.sale (
@@ -19,7 +20,9 @@ CREATE INDEX IF NOT EXISTS idx_sale_stamp
 ON public.sale (stamp DESC);
 
 ALTER TABLE public.sale ENABLE ROW LEVEL SECURITY;
-GRANT SELECT, INSERT, UPDATE, DELETE ON public.sale TO authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON public.sale TO authenticated;
 
 CREATE OR REPLACE VIEW public.sale_active
 WITH (security_invoker = true) AS
@@ -31,8 +34,7 @@ GRANT SELECT ON public.sale_active TO authenticated;
 
 CREATE POLICY "Sales viewers can read sales"
 ON public.sale
-FOR SELECT
-TO authenticated
+FOR SELECT TO authenticated
 USING (
     EXISTS (
         SELECT 1 FROM public.users
@@ -48,8 +50,7 @@ USING (
 
 CREATE POLICY "Sales adders can create sales"
 ON public.sale
-FOR INSERT
-TO authenticated
+FOR INSERT TO authenticated
 WITH CHECK (
     EXISTS (
         SELECT 1 FROM public.users
@@ -65,8 +66,7 @@ WITH CHECK (
 
 CREATE POLICY "Sales editors can update sales"
 ON public.sale
-FOR UPDATE
-TO authenticated
+FOR UPDATE TO authenticated
 USING (
     EXISTS (
         SELECT 1 FROM public.users
@@ -121,8 +121,11 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.next_sale_number() FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.next_sale_number() TO authenticated;
+REVOKE ALL ON FUNCTION public.next_sale_number()
+FROM PUBLIC, anon;
+
+GRANT EXECUTE ON FUNCTION public.next_sale_number()
+TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.audit_sale_change()
 RETURNS TRIGGER
@@ -142,33 +145,36 @@ BEGIN
     IF TG_OP <> 'INSERT' THEN
         v_before := to_jsonb(OLD);
     END IF;
+
     IF TG_OP <> 'DELETE' THEN
         v_after := to_jsonb(NEW);
     END IF;
 
     INSERT INTO public.audit_log (
-        entity_type,
-        entity_id,
-        action,
-        actor_id,
-        details
+        table_name, record_key, action,
+        action_by, old_values, new_values
     ) VALUES (
         'sale',
         COALESCE(v_after ->> 'saleno', v_before ->> 'saleno'),
         lower(TG_OP),
-        auth.uid(),
-        jsonb_build_object('before', v_before, 'after', v_after)
+        auth.uid()::TEXT,
+        v_before,
+        v_after
     );
 
     IF TG_OP = 'DELETE' THEN
         RETURN OLD;
     END IF;
+
     RETURN NEW;
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.audit_sale_change() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.audit_sale_change()
+FROM PUBLIC, anon, authenticated;
+
 DROP TRIGGER IF EXISTS sale_audit_changes ON public.sale;
+
 CREATE TRIGGER sale_audit_changes
 AFTER INSERT OR UPDATE OR DELETE ON public.sale
 FOR EACH ROW
