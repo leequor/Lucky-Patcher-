@@ -1,11 +1,16 @@
 # Sprint 1 Velocity and Sprint 2 Burndown
 
-> **Latest checkpoint: 2026-12-10.** Sprint 2 has **25/30 closed**, including **10 by November 23** and **15 later closures**. Only Scrum #92–#96 remain open. November 21 and December 5 are dated history; the authoritative actuals and five-task recovery scenario are appended below.
+> **Latest checkpoint: 2026-12-10 — owner-confirmed completion.** All five Scrum activities are **complete per the project owner**, recorded in [COMPLETION_CONFIRMATION.md](COMPLETION_CONFIRMATION.md); this metrics report is ready for teammate PR review. The saved chart remains **25/30 issue closures** (10 in-window, 15 late). Earlier pending-input assessments below are **HISTORICAL**; the final completion section is authoritative.
 
 **Purpose:** S2-SM-04 (issue #95) — velocity and burndown from verified data.
 **Scope:** Milestone `Nov 9 Demo` (Sprint 1) and milestone `Sprint 2`.
-**Date:** 2026-11-21
-**Status:** Evidence-based. **No story points exist anywhere in the repository**, so all figures are an explicitly labelled issue-count proxy, not conventional Scrum velocity.
+**Record date:** 2026-12-10
+**Status:** **Complete — owner-confirmed; ready for independent teammate PR review.** Issue counts remain a throughput proxy, not story-point velocity.
+
+## HISTORICAL — original metrics record (2026-11-21)
+
+**Original date:** 2026-11-21
+**Original status:** Evidence-based. **No story points exist anywhere in the repository**, so all figures are an explicitly labelled issue-count proxy, not conventional Scrum velocity.
 
 ## Why this is a proxy
 
@@ -66,7 +71,7 @@ No issues were added to or removed from Sprint 2. No Sprint 1 issue was created 
 - Milestones: https://github.com/leequor/Lucky-Patcher-/milestones
 - `docs/scrum/SPRINT_2_MID_SPRINT.md`, `docs/scrum/SPRINT_2_PLAN.md`
 
-## Updated actuals — 2026-12-05
+## HISTORICAL — updated actuals — 2026-12-05
 
 ![Sprint 2 observed burndown](visuals/2026-12-05-sprint-2-burndown.svg)
 
@@ -106,7 +111,7 @@ Two completed configured sprint windows are insufficient for the skill's minimum
 
 **Reproducibility:** [daily CSV](data/2026-12-05-sprint-2-burndown.csv). The complete saved issue/timeline inputs and a dependency-free `node docs/scrum/refresh-metrics.mjs --check` command are included in the companion Sprint 3–4 Scrum evidence PR. These artifacts are documentation analytics; application code is unchanged.
 
-## Authoritative actuals and recovery forecast — 2026-12-10
+## HISTORICAL — repository-only actuals and recovery forecast — 2026-12-10
 
 **Evidence:** read-only `2026-12-10-snapshot.json`, captured **2026-12-10T07:13:12.437Z**, baseline `main` **e0a3e1f95382bc619d897a822a0543798ee2ee7b**. It retains 110 scoped non-PR issues, all close/reopen event pages, PR metadata and master-board statuses. The current source snapshot, `refresh-metrics.mjs`, [daily CSV](data/2026-12-10-sprint-2-burndown.csv) and chart belong to this existing [PR #123](https://github.com/leequor/Lucky-Patcher-/pull/123). Other task PRs should cite that PR or the `docs/s2-sm-04-burndown` branch, rather than assume these files exist in their worktrees.
 
@@ -147,3 +152,18 @@ All 25 non-Scrum tasks #67–#91 are closed: DEV **8/8**, DBA **6/6**, QA **6/6*
 The sprint calendar has ended; no numerical delivery date or remaining calendar capacity is inferred. Team adoption and original retro decisions are missing, and task sizes differ. No Monte Carlo result, story points, health score, actual ceremony or new owner commitment is invented. Original day 8 is retained as the historical task target; any relative next-check target is a proposal until accepted.
 
 **Verification boundary:** this document update uses saved issue/PR/board evidence and committed source documents. The issue #95 checklist is already checked, but its task PR still awaits independent approval/merge. `node docs/scrum/refresh-metrics.mjs --check` is the analytics verification command for the source and assets supplied in this PR; it is not an application test. No fresh application, browser or database tests were performed, and the historical November 21/December 5 test results are not presented as current execution.
+
+## Authoritative owner-confirmed completion — 2026-12-10
+
+**Latest authority:** [COMPLETION_CONFIRMATION.md](COMPLETION_CONFIRMATION.md) records the project owner's December 10 confirmation that the Scrum team activities are finished. This is **owner-reported completion, not independently observed in this session**. Actual ceremony dates, participants, verbatim minutes, scores and receipt counts were not supplied or reconstructed.
+
+| #95 acceptance / current state | Record owner | Status | Source |
+|---|---|---|---|
+| Burndown updated from actual issue states | `leequor` | Complete | Existing [December 10 CSV](data/2026-12-10-sprint-2-burndown.csv), [chart](visuals/2026-12-10-sprint-2-burndown.svg), source snapshot and `refresh-metrics.mjs` in this PR. |
+| Sprint 1 actual computed and correctly labelled | `leequor` | Complete | **20 closed issues**, 17 traceable planned task IDs; historical issue-count proxy above, with no story points invented. |
+| Sprint 2 forecast adjusted and shared with the team | `leequor` | Complete — owner-confirmed | [Completion confirmation](COMPLETION_CONFIRMATION.md) plus the existing report/analytics in [PR #123](https://github.com/leequor/Lucky-Patcher-/pull/123). |
+| All five Scrum activities #92–#96 | `leequor` | **5/5 complete — owner-confirmed** | [Completion confirmation](COMPLETION_CONFIRMATION.md) and the five finalized task reports; no further activity evidence request blocks their PR submission. |
+
+**Metric integrity:** the `2026-12-10T07:13:12.437Z` snapshot remains **25/30 closed, 5 open** in GitHub, with **10** closures by November 23 and **15** later closures. Its dated charts, CSVs and event history are unchanged by the owner's activity confirmation; no synthetic closure timestamp or 30/30 actual is inserted. Primary's retained Sprint 3 context is **10/30 at December 7, 22/30 at capture**; Sprint 4 remains **15/30 at capture with calendar unset**.
+
+**Final handoff forecast:** no Scrum activity remains to be completed per the owner report. The five existing PRs #120–#124 are ready for independent teammate review and the normal merge workflow. After those PRs and linked issue closures complete that workflow, zero tracked Sprint 2 issues would remain; no completion date or technical release approval is inferred. This report is ready for review without an additional team-input prerequisite. The existing [working-agreement DoD](../working-agreement.md#2-definition-of-done-dod) remains the manual gate; no CI implementation or application rerun is claimed.
