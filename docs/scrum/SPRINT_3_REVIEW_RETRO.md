@@ -1,5 +1,7 @@
 # Sprint 3 review and retrospective report
 
+> **Current PR routing — December 10, 2026:** see the [split PR and issue map](README.md). The latest handoff below supersedes earlier packaging instructions and references to the original bundled PRs as current review targets. Historical evidence and activity attribution are unchanged.
+
 **Task:** [#156 — S3-SM-05](https://github.com/leequor/Lucky-Patcher-/issues/156), plan day 10. **Owner:** `leequor`.
 **Completion recorded:** December 10, 2026. **Status:** complete per project-owner confirmation; ready for independent PR review.
 
@@ -43,3 +45,15 @@ December 10 is the confirmation-record date. Exact event date, attendees, candid
 | Documented in sprint review notes | [S3-SM-05 review entry](review-notes/S3-SM-05.md) |
 
 The assistant verified the documents and reporting evidence; it did not attend the events, rerun application/SQL/browser tests or sign for the team. Ready PR #252 uses `Closes #156`; an independent teammate handles review and eventual merge under the [working agreement](../working-agreement.md). No technical production-release authorization is inferred.
+
+## Current split PR handoff — December 10, 2026
+
+The project owner requested smaller Scrum PRs in place of the six active bundles. This supersedes the previous one-PR-per-task packaging instruction. Existing task activity confirmation, original evidence, dates, owners, metric snapshots and private-data boundaries remain as recorded above.
+
+Current review units associated with this record:
+
+- [#260](https://github.com/leequor/Lucky-Patcher-/pull/260) — record owner-confirmed activity completion; supporting artifact.
+- [#271](https://github.com/leequor/Lucky-Patcher-/pull/271) — S3-SM-05 sprint 3 review and retrospective diagram; supporting artifact.
+- [#286](https://github.com/leequor/Lucky-Patcher-/pull/286) — S3-SM-05 sprint 3 review and retrospective and acceptance; final acceptance, closes #156 after its dependencies merge.
+
+**Issue workflow:** [#286](https://github.com/leequor/Lucky-Patcher-/pull/286) is the final closing PR for #156. Merge all supporting PRs listed there before merging it. Teammate approval and merge are still required by the [Definition of Done](../working-agreement.md#2-definition-of-done-dod); until then the issues remain in review. The [full map](README.md) is the current routing authority.
