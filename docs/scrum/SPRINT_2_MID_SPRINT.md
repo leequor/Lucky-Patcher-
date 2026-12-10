@@ -1,6 +1,6 @@
 # Sprint 2 — Mid-Sprint Check
 
-> **Latest checkpoint: 2026-12-05.** The November 21 checkpoint is retained below. This later recovery check is not a backdated mid-sprint meeting.
+> **Latest checkpoint: 2026-12-10.** Sprint 2 has **25 closed / 5 open** issues; only Scrum issues #92–#96 remain. QA/UI carryover is closed. November 21 and December 5 are retained as history; the authoritative recovery register is appended below. No mid-sprint meeting is inferred.
 
 **Purpose:** S2-SM-03 (issue #94) — progress review and impediment record.
 **Scope:** Sprint 2 issues #67–#96.
@@ -85,3 +85,34 @@ Sprint 2's recorded iteration ended November 23. Current completion is **21/30 i
 **Escalation record:** this report and its linked issue update expose remaining risks for the team. No stand-up, chat delivery, owner response, or escalation meeting is claimed. `leequor` checks for an owner response at the next actual team check and records the receipt. If a blocker remains unresolved for two working days after acknowledgement, escalate to the team lead/instructor with the evidence link.
 
 **Verification:** reviewed current issue/PR states and committed documentation at `d613ea1`; `npm.cmd test` passed 65/65 units on December 5. Live database, browser acceptance, and ceremony attendance remain unverified. The updated register follows in `IMPEDIMENT_LOG.md`.
+
+## Authoritative recovery check — 2026-12-10
+
+**Source:** read-only snapshot `2026-12-10-snapshot.json`, **2026-12-10T07:13:12.437Z**, baseline `main` **e0a3e1f95382bc619d897a822a0543798ee2ee7b**; source and current metrics are shared in [PR #123](https://github.com/leequor/Lucky-Patcher-/pull/123). Sprint 2 remains **November 10–23**. Its boundary result was **10/30 closed**; the current **25/30** includes **15 late closures**. This is a later repository check, not a backdated ceremony.
+
+| Member / recorded role | Closed / assigned | Open Sprint 2 work | Disposition and proposed next action |
+|---|---:|---|---|
+| `SabridoRian` — Developer | 8 / 8 | None (#67–#74 closed) | Retain merged implementation receipts; support the actual demo if the team agrees. |
+| `eoh-navi` — DBA | 6 / 6 | None (#75–#80 closed) | Retain DBA receipts. Live configuration and clean-rebuild acceptance are separate evidence limits, not new Sprint 2 assignments. |
+| `Jaymark-DG` — Tester | 6 / 6 | None (#81–#86 closed) | #84/#86 closed December 9; PRs [#227](https://github.com/leequor/Lucky-Patcher-/pull/227) / [#228](https://github.com/leequor/Lucky-Patcher-/pull/228) merged. Present the attributed records at review; no retest by the Scrum Master is claimed. |
+| `takt-axl` — UI/UX | 5 / 5 | None (#87–#91 closed) | #89/#91 closed December 6 via PRs [#211](https://github.com/leequor/Lucky-Patcher-/pull/211) / [#216](https://github.com/leequor/Lucky-Patcher-/pull/216). Retain findings and their `Verify in build` limits. |
+| `leequor` — Scrum Master | 0 / 5 | #92–#96 only | Refresh the five existing PRs #120–#124. Independent teammate approval, actual team acknowledgements and demo/retro evidence remain pending. |
+| **Total** | **25 / 30** | **5 Scrum tasks** | **No open DEV, DBA, QA or UI task remains in the tracked Sprint 2 scope.** |
+
+**Resolved since December 5:** I-06's remaining design task carryover (#89/#91) and I-09's QA task carryover (#84/#86). Preserve the old register and dates; do not continue assigning those four issues as open recovery work. Closure dates are UTC issue events; merged QA receipts are later on December 9, so issue closure is not used as a substitute merge timestamp.
+
+![December 10 impediment path: close resolved carryover, retain evidence gaps, obtain genuine Scrum acceptance](visuals/s2-impediments.svg)
+
+### Current impediments and next evidence
+
+| Item | Owner / current disposition | Proposed next trigger / acceptance |
+|---|---|---|
+| #92 scope/carryover/due-day acknowledgement; I-05 working-agreement sign-off | `leequor` facilitates; each member supplies their own acknowledgement. **Pending.** | Record real accept/amend decisions at the next actual team check. The baseline sign-off table is empty. |
+| I-04 original Sprint 1 retro decisions / #93 follow-up | `leequor` + team. **Pending.** R-01…R-06 remain recommendations. | Establish the original action list or record the team's real decision about its absence; then record adopted owners, status and relative targets. |
+| I-10 independent review queue | An independent teammate reviewer, not author `leequor`. **Open.** PRs #120–#124 are unmerged and `REVIEW_REQUIRED`. | Review each existing task PR against its issue criteria; approval/merge is pending and is not performed by this update. |
+| #96 actual demo/review/retro receipt | `leequor` facilitates; proposed speakers must agree. **Pending.** | Use the checklist in [PR #124](https://github.com/leequor/Lucky-Patcher-/pull/124), recording actual environment/date, outcomes and agreed actions. |
+| I-01/I-07/I-08 environment and quality-gate limits | Existing technical/release owners; `leequor` records limitations. **Outside the five-task implementation scope.** | Present existing evidence and request clarification only through a later authorized team process; no cloud change or technical work is assigned here. |
+
+The snapshot's master board says #67–#91 `Done` and #92–#96 `In Progress`; this pass records the discrepancy between open PR review and board status without changing either surface. The issue #94 checklist is already checked; this report does not fabricate a new chat delivery, stand-up, owner response or escalation receipt. Proposed escalation: if the team adopts an action and it remains blocked for two working days after acknowledgement, `leequor` raises its evidence at the next actual team check. No response date or commitment is invented.
+
+**Acceptance:** [PR #122](https://github.com/leequor/Lucky-Patcher-/pull/122) remains open pending independent approval/merge. All five accepted Scrum tasks and merged task PRs would leave **zero tracked Sprint 2 issues**; that conditional outcome is not release sign-off. Verification was read-only issue/PR/snapshot and committed-document review. No application tests, live database/browser checks, meetings or project/issue mutations were performed. Current item dispositions are in [the impediment register](IMPEDIMENT_LOG.md#authoritative-impediment-register--2026-12-10).

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="340" viewBox="0 0 1080 340" role="img" aria-labelledby="title desc">
+  <title id="title">Issue 94: current Sprint 2 impediments, December 10, 2026</title>
+  <desc id="desc">Step one: QA carryover 84 and 86 closed December 9, and UI carryover 89 and 91 closed December 6. Step two: preserve unresolved evidence gaps for team scope acknowledgement, working-agreement sign-off, original retro decisions and a live demo. Step three: five Scrum PRs remain unmerged pending independent review and genuine task acceptance. Twenty-five issues are closed; only five Scrum tasks remain open.</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+  <rect width="1080" height="340" fill="#f8fafc"/>
+  <g font-family="Arial,sans-serif" fill="#0f172a">
+    <text x="30" y="40" font-size="24" font-weight="bold">Impediments: retire resolved work, retain evidence gaps</text>
+    <text x="30" y="68" font-size="16">Issue #94 — December 10, 2026 — later recovery check, no meeting inferred</text>
+    <rect x="30" y="100" width="300" height="118" rx="8" fill="#ccfbf1" stroke="#0f766e"/>
+    <text x="48" y="130" font-size="19" font-weight="bold">1. Carryover tasks closed</text>
+    <text x="48" y="161" font-size="16">QA #84/#86: December 9</text>
+    <text x="48" y="189" font-size="16">UI #89/#91: December 6</text>
+    <rect x="390" y="100" width="300" height="118" rx="8" fill="#fef3c7" stroke="#a16207"/>
+    <text x="408" y="130" font-size="19" font-weight="bold">2. Acceptance gaps remain</text>
+    <text x="408" y="161" font-size="16">Scope + sign-off + retro decisions</text>
+    <text x="408" y="189" font-size="16">Live demo / ceremony receipts</text>
+    <rect x="750" y="100" width="300" height="118" rx="8" fill="#e0f2fe" stroke="#0369a1"/>
+    <text x="768" y="130" font-size="19" font-weight="bold">3. Peer review pending</text>
+    <text x="768" y="161" font-size="16">#92–#96 / PRs #120–#124</text>
+    <text x="768" y="189" font-size="16">Unmerged; no new commitments</text>
+    <path d="M330 159H378" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M690 159H738" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="30" y="270" font-size="17">25/30 closed now; 10/30 at November 23 boundary. Recovery scope: five Scrum tasks only.</text>
+    <text x="30" y="306" font-size="17" font-weight="bold">Closing tracked tasks does not establish live-environment or release acceptance.</text>
+  </g>
+</svg>

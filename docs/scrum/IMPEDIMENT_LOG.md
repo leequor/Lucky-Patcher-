@@ -1,6 +1,6 @@
 # Impediment and Risk Log
 
-> **Latest checkpoint: 2026-12-05.** The November 21 register is retained as history. Current dispositions are in the follow-up table below.
+> **Latest checkpoint: 2026-12-10.** Sprint 2 is **25/30 closed**, with only Scrum #92–#96 open. QA/UI task carryover is resolved. November 21 and December 5 are dated history; the authoritative current dispositions are appended below.
 
 **Purpose:** Shared register for Sprint 2 blockers, risks and escalations (supports S2-SM-03, issue #94).
 **Scope:** Sprint 2.
@@ -46,3 +46,26 @@
 | I-10 | **High: Scrum review queue.** #120–#124 remain open, authored by `leequor`. | Independent teammate reviewer | Review documents after their December 5 updates; approval/merge is required by the DoD. |
 
 Repository evidence is distinct from a team acknowledgement. The linked issue update records this escalation; response dates and meeting outcomes remain empty until they occur.
+
+## Authoritative impediment register — 2026-12-10
+
+**Evidence cutoff:** `2026-12-10T07:13:12.437Z`; baseline `main` **e0a3e1f95382bc619d897a822a0543798ee2ee7b**. The read-only snapshot and metrics are shared through [PR #123](https://github.com/leequor/Lucky-Patcher-/pull/123). Sprint 2 closed **10/30** by November 23 and **25/30** now, including **15 late closures**: DEV **8/8**, DBA **6/6**, QA **6/6**, UI **5/5**, SM **0/5**. Only #92–#96 remain open.
+
+| ID | December 10 disposition / resolution evidence | Owner | Next action / acceptance still pending |
+|---|---|---|---|
+| I-01 | **Tracked DBA tasks resolved; rebuild evidence unverified.** #75–#80 closed. Earlier migration findings stay historical; no clean rebuild is asserted. | Existing DBA `eoh-navi`; `leequor` records the limit. | Refer to existing DBA receipts at review; environment/rebuild work is outside this five-task Scrum pass. |
+| I-02 | **Resolved November 22.** PRs #104/#105 merged and #71/#72 closed; no current delivery blockage for these items. | Existing Developer / reviewers. | Preserve the dated resolution; no renewed action. |
+| I-03 | **Administrative ambiguity remains.** #99 is closed; open PR #97 is still titled `-- ignore --`. It receives no additional completion credit. | `leequor`. | Leave its disposition unchanged under the current PR-only scope; no closure/comment is performed. |
+| I-04 | **Open acceptance gap.** No original agreed Sprint 1 retro action list or team adoption of R-01…R-06 is evidenced. | `leequor` + team. | Record actual decisions and evidence for #93 at the next real team check; proposals remain proposals until adopted. |
+| I-05 | **Open acceptance gap.** Baseline `docs/working-agreement.md` sign-off table is empty; #92 scope/carryover/due-day agreement is also unrecorded. | `leequor` facilitates; each member acknowledges themselves. | Capture genuine acknowledgements; no invented sign-off or backdated due day. |
+| I-06 | **Resolved for tracked UI carryover December 6.** #89 closed at `03:57:56Z` via [#211](https://github.com/leequor/Lucky-Patcher-/pull/211), merged `03:57:55Z`; #91 closed `06:55:22Z` via [#216](https://github.com/leequor/Lucky-Patcher-/pull/216), merged `06:55:21Z`. All five UI tasks are closed. | Existing UI/UX owner `takt-axl`. | Retain the usability document's `Verify in build` qualifications for release review; no open UI task is carried forward or reopened here. |
+| I-07 | **Process evidence gap remains.** No `.github/workflows` files at the baseline; no agreed manual gate is recorded. Old test results remain attributed history. | Proposed: technical owners advise; `leequor` facilitates. | Team may adopt a manual gate or separately scope CI at an actual retrospective. No technical implementation or date is promised. |
+| I-08 | **Environment unverified by this pass.** No current shared Supabase/Vercel inspection, application tests or deployment verification was performed. | Existing technical/release owners. | Separate live-environment acceptance from tracked task closure; no cloud operation is authorized by this report. |
+| I-09 | **Resolved for tracked QA carryover December 9.** #84 closed `07:05:44Z`, #86 closed `07:22:04Z`; [#227](https://github.com/leequor/Lucky-Patcher-/pull/227) merged `13:14:58Z`, [#228](https://github.com/leequor/Lucky-Patcher-/pull/228) merged `13:15:19Z`. All six QA tasks are closed. | Existing Tester `Jaymark-DG`. | Preserve both timestamps and attributed results. Permission-case result boxes are blank; the verification report separately marks an overall pass. No new retest or open QA task is claimed. |
+| I-10 | **Open: five Scrum PRs await acceptance.** #120–#124 are open, unmerged and `REVIEW_REQUIRED`, authored by `leequor`; issues #92–#96 remain open. | Independent teammate reviewer; `leequor` owns documents. | Each task needs its real issue acceptance and independent approval/merge. #96 additionally lacks actual demo and agreed retro receipts. No review request or merge is sent here. |
+
+![Resolved QA/UI carryover and remaining evidence and Scrum review gates](visuals/s2-impediments.svg)
+
+**Next proposed checkpoint:** `leequor` presents this register through [PR #122](https://github.com/leequor/Lucky-Patcher-/pull/122); team members provide actual decisions, acknowledgements and demo receipts when available. Owner assignment does not establish a new commitment or received escalation. Existing issue #94 checked boxes are preserved, and no new issue comment or board update is claimed. Current master-board states are `Done` for #67–#91 and `In Progress` for #92–#96.
+
+**Recovery boundary:** only the five Scrum tasks remain. Conditional acceptance and merge of all five existing task PRs would yield **30/30 tracked issues closed, zero remaining**, not release sign-off. No application tests, cloud changes, ceremony or GitHub issue/project mutations were performed for this update.
