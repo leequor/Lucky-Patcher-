@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="650" viewBox="0 0 1120 650" role="img" aria-labelledby="title desc">
+  <title id="title">Versioned ERP database baseline and bounded verification</title>
+  <desc id="desc">The harness supplies Supabase platform roles, authentication context and the real pg_trgm extension. Two early migrations supply missing business and access prerequisites. All twenty-one unchanged historical migrations then execute through 20261210150000. Twelve sequential checks pass. Hosted Supabase, domain migrations and concurrency remain outside this verification.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L9 5L0 10Z" fill="#526375"/></marker>
+    <style>
+      text { font-family: Segoe UI, Arial, sans-serif; fill: #203047; }
+      .title { font-size: 27px; font-weight: 700; }
+      .label { font-size: 19px; font-weight: 700; }
+      .body { font-size: 16px; }
+      .small { font-size: 14px; }
+      .box { fill: #fff; stroke: #b5c1ce; stroke-width: 1.5; }
+      .flow { fill: none; stroke: #526375; stroke-width: 2; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1120" height="650" fill="#f3f6f9"/>
+  <text class="title" x="36" y="47">An empty database can now reach the historical cutoff</text>
+  <text class="body" x="36" y="77">PGlite 0.6.3 / PostgreSQL 19.0 · one instance at a time · 10 December 2026</text>
+  <rect class="box" x="36" y="112" width="310" height="202" rx="10"/>
+  <text class="label" x="56" y="144">Harness: platform only</text>
+  <text class="body" x="56" y="177">auth.users, uid(), role(), jwt()</text>
+  <text class="body" x="56" y="205">anon / authenticated / service_role</text>
+  <text class="body" x="56" y="233">Supabase-style default grants</text>
+  <text class="body" x="56" y="261">Real pg_trgm contribution</text>
+  <text class="small" x="56" y="294">No business-table fabrication here.</text>
+  <path class="flow" d="M352 210H392"/>
+  <rect class="box" x="404" y="112" width="310" height="202" rx="10"/>
+  <text class="label" x="424" y="144">Versioned prerequisites</text>
+  <text class="body" x="424" y="177">20261101000000: business tables</text>
+  <text class="body" x="424" y="205">Real employee/department views</text>
+  <text class="body" x="424" y="233">jobdesc follows stored jobtitle</text>
+  <text class="body" x="424" y="261">20261101001000: access tables</text>
+  <text class="small" x="424" y="294">IF NOT EXISTS; no sample import.</text>
+  <path class="flow" d="M720 210H760"/>
+  <rect class="box" x="772" y="112" width="310" height="202" rx="10"/>
+  <text class="label" x="792" y="144">Unchanged history</text>
+  <text class="body" x="792" y="177">21 original SQL files, in order</text>
+  <text class="body" x="792" y="205">Users → catalogue → HR → sales</text>
+  <text class="body" x="792" y="233">Audit → current job → indexes</text>
+  <text class="body" x="792" y="261">Cutoff: 20261210150000</text>
+  <text class="small" x="792" y="294">No sibling domain migrations tested.</text>
+  <path class="flow" d="M926 325V351H558V373"/>
+  <rect x="36" y="386" width="1046" height="94" rx="10" fill="#e6f3eb" stroke="#4d805c" stroke-width="1.5"/>
+  <text class="label" x="56" y="417">Passed: 23 migrations and 12 sequential checks</text>
+  <text class="body" x="56" y="447">Real tables, indexes, constraints, dated price, identity, rollback, RLS denial and baseline replay preserve data.</text>
+  <rect x="36" y="512" width="1046" height="94" rx="10" fill="#fff3dd" stroke="#ac7429" stroke-width="1.5"/>
+  <text class="label" x="56" y="543">Proof has a boundary</text>
+  <text class="body" x="56" y="573">No hosted deployment, Auth/mail/PostgREST, concurrent writers, production upgrade or complete rights proof.</text>
+  <text class="small" x="36" y="632">See database-baseline.md for the exact migration trace, commands, expected results and existing-database limits.</text>
+</svg>

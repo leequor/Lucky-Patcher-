@@ -2,6 +2,10 @@
 
 **The actual ERP Vercel project, production domain and hosted Supabase project are not established by the inspected evidence. No deployment or database update is claimed.** Audit date: 2026-12-10. Source baseline: `46e387a201af21bca307ccbde9b8b3c83ecabfec`, branch `feat/erp-acceptance-20261210`.
 
+This is the dated baseline audit, not a current integration status record. Later prerequisite implementation and its bounded local SQL verification are recorded separately in [database-baseline.md](database-baseline.md). The user has already authorized database/Vercel updates once the intended target identity is verified; no additional permission gate is implied below. This delegated work still performs no hosted mutation.
+
+Later integration update, supplied by the primary after its restart: the user selected **Replace Patchwork**. The primary reports verified Vercel project `patchwork-production` and Supabase reference `yzdkyfdbgjyzfupmsjbx`; it owns production data/schema compatibility and hosted updates. That explicit selection supersedes the earlier recommendation to keep the hosted targets separate. The findings below remain the original audit evidence; this subagent did not independently re-query or mutate those hosted targets.
+
 ![Acceptance evidence and separation of the unknown ERP target from preserved Patchwork backups](requirement-map.svg)
 
 This audit read only the requested known configuration locations, GitHub metadata, supplied references and named backup manifest/files. It did not search other projects, credential stores or broad home/AppData directories. It did not install tools, start a server/browser/PGlite, run a build, connect to a database, deploy, push, create a PR, merge, alter a hosted setting or open generated files automatically. Environment inspection emitted names/presence only; no credential values were printed or saved.
@@ -80,7 +84,7 @@ The primary owner must obtain these from the **intended ERP team's** existing da
 2. Establish the actual ERP Vercel and Supabase targets through the team's existing access, keeping Patchwork separate. Record identifiers, repo binding and environment names without secrets.
 3. Review complete migrations/data mapping, then prove clean rebuild and restore on a disposable Supabase-compatible target. Record schema, constraints, policies and all child-guard tests. Host memory limits may require an appropriate separate test environment; this audit starts none.
 4. Take and verify the intended ERP pre-change backup. Inspect pending migrations/dry-run at the named target; resolve destructive/incompatible changes before authorized application.
-5. When separately authorized, apply reviewed DB changes and deploy the exact candidate to the intended preview/production project. Retain actual provider status, timestamp, SHA/domain/ref and migration ledger; do not label a build log as a deployment receipt.
+5. Once the intended ERP target identity and reviewed candidate/migrations are verified, carry out the already-authorized DB changes and deployment to that preview/production project. Retain actual provider status, timestamp, SHA/domain/ref and migration ledger; do not label a build log as a deployment receipt. No additional user permission is required by this audit.
 6. Execute authenticated and denied role journeys, live-table/reports/balance reconciliation, seven Print/PDF checks and full register→approve→assign rights→login→sell→pay→reports flow. Add candidate/environment-specific results and actual accountable review.
 7. Verify persistent saved config and behavior after the relevant restart/redeploy. Preserve the dated Scrum records, private peer-evaluation boundary and both Patchwork backups. Only then reconcile release status with evidence.
 
