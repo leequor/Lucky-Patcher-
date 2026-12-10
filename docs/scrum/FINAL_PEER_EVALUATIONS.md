@@ -1,5 +1,7 @@
 # Final peer-evaluation collection record — S4-SM-04
 
+> **Current PR routing — December 10, 2026:** see the [split PR and issue map](README.md). The latest handoff below supersedes earlier packaging instructions and references to the original bundled PRs as current review targets. Historical evidence and activity attribution are unchanged.
+
 **Task:** [#185 — Collect final peer evaluations](https://github.com/leequor/Lucky-Patcher-/issues/185), plan day 9. **Scrum owner:** `leequor`.
 **Completion recorded:** December 10, 2026. **Status:** complete per project-owner confirmation; ready for independent PR review.
 
@@ -54,3 +56,15 @@ Sharing permissions and actual submission date: follow the team's rules
 | Documented in sprint review notes | This final record and [S4-SM-04 review entry](review-notes/S4-SM-04.md) |
 
 The final project report may cite owner-confirmed collection completion; it does not reproduce personal ratings or an invented receipt count. The original task PR [#256](https://github.com/leequor/Lucky-Patcher-/pull/256) preserves the task history. This finalized record is included in the completion follow-up with `Closes #185`; an independent teammate handles approval and merge under the [working agreement](../working-agreement.md). The assistant performs no merge or deployment.
+
+## Current split PR handoff — December 10, 2026
+
+The project owner requested smaller Scrum PRs in place of the six active bundles. This supersedes the previous one-PR-per-task packaging instruction. Existing task activity confirmation, original evidence, dates, owners, metric snapshots and private-data boundaries remain as recorded above.
+
+Current review units associated with this record:
+
+- [#260](https://github.com/leequor/Lucky-Patcher-/pull/260) — record owner-confirmed activity completion; supporting artifact.
+- [#275](https://github.com/leequor/Lucky-Patcher-/pull/275) — S4-SM-04 private peer evaluation collection record diagram; supporting artifact.
+- [#290](https://github.com/leequor/Lucky-Patcher-/pull/290) — S4-SM-04 private peer evaluation collection record and acceptance; final acceptance, closes #185 after its dependencies merge.
+
+**Issue workflow:** [#290](https://github.com/leequor/Lucky-Patcher-/pull/290) is the final closing PR for #185. Merge all supporting PRs listed there before merging it. Teammate approval and merge are still required by the [Definition of Done](../working-agreement.md#2-definition-of-done-dod); until then the issues remain in review. The [full map](README.md) is the current routing authority.
