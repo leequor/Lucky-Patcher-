@@ -2,16 +2,21 @@
 export const CUSTOMER_PAY_TERMS = [
   "Net 30",
   "Net 45",
+  "Net 15",
   "COD",
   "Prepaid",
 ];
+
+export function normalizeCustomerPayTerms(value) {
+  return ({ "30D": "Net 30", "45D": "Net 45" })[value] || value;
+}
 
 export function validateCustomerInput(input) {
   const code = typeof input?.code === "string" ? input.code.trim() : "";
   const name = typeof input?.name === "string" ? input.name.trim() : "";
   const address = typeof input?.address === "string" ? input.address.trim() : "";
   const payTerms =
-    typeof input?.pay_terms === "string" ? input.pay_terms.trim() : "";
+    typeof input?.pay_terms === "string" ? normalizeCustomerPayTerms(input.pay_terms.trim()) : "";
 
   const errors = {};
 

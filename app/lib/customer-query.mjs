@@ -28,6 +28,7 @@ export function parseCustomerListParams(searchParams) {
   if (pagination.error) {
     return pagination;
   }
+  if (pagination.page > 2147483647) return { error: "Page is outside the supported range." };
 
   return {
     filters: {

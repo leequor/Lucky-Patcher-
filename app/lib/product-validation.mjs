@@ -12,11 +12,16 @@ export const PRODUCT_UNITS = [
   "roll",
 ];
 
+export function normalizeProductUnit(value) {
+  const unit = value.trim().toLowerCase();
+  return ({ pc: "piece", ea: "each", mtr: "meter", metre: "meter", pkg: "pack", ltr: "liter", litre: "liter" })[unit] || unit;
+}
+
 export function validateProductInput(input) {
   const code = typeof input?.code === "string" ? input.code.trim() : "";
   const description =
     typeof input?.description === "string" ? input.description.trim() : "";
-  const unit = typeof input?.unit === "string" ? input.unit.trim().toLowerCase() : "";
+  const unit = typeof input?.unit === "string" ? normalizeProductUnit(input.unit) : "";
 
   const errors = {};
   if (!code) {

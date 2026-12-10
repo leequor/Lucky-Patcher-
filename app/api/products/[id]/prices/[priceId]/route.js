@@ -3,6 +3,7 @@ import {
   isValidEffectiveDate,
   validatePriceInput,
 } from "../../../../../lib/price-validation.mjs";
+import { priceDatabaseError, toPriceHistoryRow } from "../../../../../lib/price-response.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,14 +15,6 @@ function hasValidIds(productId, priceId) {
     productId.length <= 20 &&
     isValidEffectiveDate(priceId)
   );
-}
-
-function toPriceHistoryRow(row) {
-  return {
-    id: row.effdate,
-    amount: row.unitprice,
-    effective_date: row.effdate,
-  };
 }
 
 export async function PATCH(request, { params }) {
@@ -51,27 +44,12 @@ export async function PATCH(request, { params }) {
   }
 
   try {
-    const { data, error } = await authorization.supabase
-      .from("pricehist")
-      .update({
-        unitprice: validation.value.amount,
-        effdate: validation.value.effective_date,
-      })
-      .eq("prodcode", id)
-      .eq("effdate", priceId)
-      .eq("is_deleted", false)
-      .select("prodcode, unitprice, effdate")
-      .maybeSingle();
-
-    if (error?.code === "23505") {
-      return Response.json(
-        {
-          error: "A price already exists for this product and effective date.",
-          errors: { effective_date: "Choose a different effective date." },
-        },
-        { status: 409 },
-      );
-    }
+    const { data, error } = await authorization.supabase.rpc("erp_catalogue_price_write", {
+      p_action: "edit", p_prodcode: id, p_price_id: priceId,
+      p_amount: validation.value.amount, p_effective_date: validation.value.effective_date,
+    });
+    const failure = priceDatabaseError(error);
+    if (failure) return failure;
     if (error) {
       console.error("Could not update a product price.", error);
       return Response.json({ error: "Price could not be updated." }, { status: 500 });
@@ -102,14 +80,11 @@ export async function DELETE(request, { params }) {
   }
 
   try {
-    const { data, error } = await authorization.supabase
-      .from("pricehist")
-      .update({ is_deleted: true })
-      .eq("prodcode", id)
-      .eq("effdate", priceId)
-      .eq("is_deleted", false)
-      .select("prodcode, unitprice, effdate")
-      .maybeSingle();
+    const { data, error } = await authorization.supabase.rpc("erp_catalogue_price_write", {
+      p_action: "delete", p_prodcode: id, p_price_id: priceId,
+    });
+    const failure = priceDatabaseError(error);
+    if (failure) return failure;
 
     if (error) {
       console.error("Could not delete a product price.", error);
@@ -126,5 +101,24 @@ export async function DELETE(request, { params }) {
       { error: "Price could not be deleted. Check your connection and try again." },
       { status: 502 },
     );
+  }
+}
+
+export async function POST(request, { params }) {
+  const authorization = await authorizeProductPriceRight(request, "edit");
+  if (authorization.response) return authorization.response;
+  const { id, priceId } = await params;
+  if (!hasValidIds(id, priceId)) return Response.json({ error: "Choose a valid price to restore." }, { status: 400 });
+  try {
+    const { data, error } = await authorization.supabase.rpc("erp_catalogue_price_write", {
+      p_action: "restore", p_prodcode: id, p_price_id: priceId,
+    });
+    const failure = priceDatabaseError(error);
+    if (failure) return failure;
+    if (error) return Response.json({ error: "Price could not be restored." }, { status: 500 });
+    if (!data) return Response.json({ error: "Deleted price was not found for this product." }, { status: 404 });
+    return Response.json({ price: toPriceHistoryRow(data) });
+  } catch {
+    return Response.json({ error: "Price could not be restored. Check your connection and try again." }, { status: 502 });
   }
 }

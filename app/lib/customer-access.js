@@ -8,8 +8,16 @@ const CUSTOMER_RIGHTS = {
   restore: "customers.restore",
 };
 
-export function getCustomerRights(request) {
-  return getUserRights(request, CUSTOMER_RIGHTS, "Customer");
+export async function getCustomerRights(request) {
+  const access = await getUserRights(request, CUSTOMER_RIGHTS, "Customer");
+  if (access.response) return access;
+  try {
+    const { data, error } = await access.supabase.rpc("erp_catalogue_can_manage_deleted", { p_code: "customers.view" });
+    if (error) throw error;
+    return { ...access, canSeeDeleted: data === true };
+  } catch {
+    return { response: Response.json({ error: "Customer access could not be checked. Please try again." }, { status: 503 }) };
+  }
 }
 
 export function authorizeCustomerRight(request, right) {

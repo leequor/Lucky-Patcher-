@@ -1,5 +1,7 @@
 import { authorizeProductRight } from "../../../lib/product-access";
 import { validateProductInput } from "../../../lib/product-validation.mjs";
+import { PRODUCT_COLUMNS, productDatabaseError } from "../../../lib/product-response.mjs";
+import { runProductLifecycleAction } from "../../../lib/product-lifecycle.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,7 +13,7 @@ export async function PATCH(request, { params }) {
   }
 
   const { id } = await params;
-  if (!id || id.length > 100) {
+  if (typeof id !== "string" || !id || id.length > 20) {
     return Response.json({ error: "Choose a valid product to update." }, { status: 400 });
   }
 
@@ -30,24 +32,23 @@ export async function PATCH(request, { params }) {
     );
   }
 
+  if (validation.value.code !== id) {
+    return Response.json({ error: "Product codes cannot be changed.", errors: { code: "Keep the original product code." } }, { status: 422 });
+  }
+
   try {
     const { data, error } = await authorization.supabase
       .from("product")
       .update({
-        prodcode: validation.value.code,
         description: validation.value.description,
         unit: validation.value.unit,
       })
       .eq("prodcode", id)
-      .select("id:prodcode, code:prodcode, description, unit, is_deleted, stamp")
+      .select(PRODUCT_COLUMNS)
       .maybeSingle();
 
-    if (error?.code === "23505") {
-      return Response.json(
-        { error: "A product with this code already exists.", errors: { code: "This code is already in use." } },
-        { status: 409 },
-      );
-    }
+    const failure = productDatabaseError(error);
+    if (failure) return failure;
     if (error) {
       console.error("Could not update product.", error);
       return Response.json({ error: "Product could not be updated." }, { status: 500 });
@@ -56,14 +57,7 @@ export async function PATCH(request, { params }) {
       return Response.json({ error: "Product was not found or is not available." }, { status: 404 });
     }
 
-    return Response.json({
-      product: {
-        ...data,
-        current_price: null,
-        status: data.is_deleted ? "Deleted" : "Active",
-        deleted_at: data.is_deleted ? true : null,
-      },
-    });
+    return Response.json({ product: data });
   } catch (error) {
     console.error("Could not reach Supabase while updating a product.", error);
     return Response.json(
@@ -80,35 +74,9 @@ export async function DELETE(request, { params }) {
   }
 
   const { id } = await params;
-  if (!id || id.length > 100) {
+  if (typeof id !== "string" || !id || id.length > 20) {
     return Response.json({ error: "Choose a valid product to delete." }, { status: 400 });
   }
 
-  try {
-    const { data, error } = await authorization.supabase
-      .from("product")
-      .update({ is_deleted: true })
-      .eq("prodcode", id)
-      .eq("is_deleted", false)
-      .select("id:prodcode, code:prodcode, description, unit, is_deleted, stamp")
-      .maybeSingle();
-
-    if (error) {
-      console.error("Could not delete product.", error);
-      return Response.json({ error: "Product could not be deleted." }, { status: 500 });
-    }
-    if (!data) {
-      return Response.json({ error: "Product was not found or is already deleted." }, { status: 404 });
-    }
-
-    return Response.json({
-      product: { ...data, status: "Deleted", deleted_at: true },
-    });
-  } catch (error) {
-    console.error("Could not reach Supabase while deleting a product.", error);
-    return Response.json(
-      { error: "Product could not be deleted. Check your connection and try again." },
-      { status: 502 },
-    );
-  }
+  return runProductLifecycleAction(authorization.supabase, "delete", id);
 }
