@@ -1,0 +1,135 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const id = "22222222-2222-4222-8222-222222222222";
+const actor = { id: "11111111-1111-4111-8111-111111111111", role: "admin", account_status: "active" };
+const target = { id, name: "Staff", email: "staff@example.test", role: "user", account_status: "pending", access_version: 3, is_deleted: false, separation_date: null };
+const modules = { customers: false, products: false, hr: false, sales: false, reports: false };
+const calls = [];
+let options;
+function setup(overrides = {}) {
+  calls.length = 0;
+  options = { actor, target, users: [target], ...overrides };
+}
+const supabase = {
+  from(table) {
+    calls.push(["from", table]);
+    const query = {};
+    for (const method of ["select", "order", "range", "eq", "neq", "or"]) query[method] = (...args) => { calls.push([method, ...args]); return query; };
+    const result = () => table === "users" ? { data: { access_version: 0 } }
+      : table === "user_rights" ? { data: [{ right_code: "products.price.edit" }] }
+      : table === "user_modules" ? { data: [{ module_code: "products", enabled: true }] }
+      : { data: options.users, count: options.users.length, error: options.queryError };
+    query.then = (resolve, reject) => Promise.resolve(result()).then(resolve, reject);
+    query.maybeSingle = async () => ({ data: options.target, error: options.queryError });
+    query.single = async () => result();
+    return query;
+  },
+  async rpc(name, args) { calls.push(["rpc", name, args]); return { data: options.emptyRpc ? null : { ...target, ...args.p_changes, access_version: 4 }, error: options.rpcError }; },
+};
+globalThis.__erpApiAccess = async () => options.denied
+  ? { response: Response.json({ error: "Denied" }, { status: options.denied }) }
+  : { supabase, profile: options.actor, session: { profile: options.actor }, rights: { manage: options.manage !== false } };
+globalThis.__erpSignup = () => ({ auth: { async signUp(input) {
+  calls.push(["signup", { email: input.email, options: input.options }]);
+  return options.signup || { data: { user: { id, identities: [{ id }] } }, error: null };
+} } });
+async function route(relative) {
+  const file = new URL(relative, import.meta.url);
+  let source = await readFile(file, "utf8");
+  source = source.replace(/import \{ getUserRights \} from "[^"]+";/, "const getUserRights = (...args) => globalThis.__erpApiAccess(...args);")
+    .replace('import { createClient } from "@supabase/supabase-js";', "const createClient = (...args) => globalThis.__erpSignup(...args);")
+    .replace(/from "(\.\.[^"]+\.mjs)"/g, (_match, path) => `from ${JSON.stringify(new URL(path, file).href)}`);
+  return import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
+}
+const list = await route("../app/api/users/route.js");
+const item = await route("../app/api/users/[id]/route.js");
+const context = { params: Promise.resolve({ id }) };
+const request = (method = "GET", body, query = "") => new Request(`https://erp.test/api/users${query}`, { method, ...(body !== undefined ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
+
+test("list authorizes before querying and hides superadmins for admin viewers", async () => {
+  setup({ denied: 401 });
+  assert.equal((await list.GET(request())).status, 401);
+  assert.equal(calls.length, 0);
+  setup({ manage: false });
+  assert.equal((await list.GET(request())).status, 403);
+  assert.equal(calls.length, 0);
+  setup();
+  const response = await list.GET(request("GET", undefined, "?status=pending&search=a%2Crole.eq.superadmin"));
+  assert.equal(response.status, 200);
+  assert.deepEqual(calls.find(([method]) => method === "neq"), ["neq", "role", "superadmin"]);
+  assert.ok(calls.find(([method]) => method === "or")[1].includes('name.ilike."%a,role.eq.superadmin%"'));
+  const result = await response.json();
+  assert.equal(result.actor.role, "admin");
+  assert.equal(result.users[0].id, id);
+  setup();
+  assert.equal((await list.GET(request("GET", undefined, "?page=1e2"))).status, 400);
+  assert.equal(calls.length, 0);
+});
+
+test("account details and patches reject inaccessible targets and malformed identifiers", async () => {
+  setup({ target: { ...target, role: "superadmin" } });
+  assert.equal((await item.GET(request(), context)).status, 404);
+  setup();
+  assert.equal((await item.GET(request(), { params: Promise.resolve({ id: "bad" }) })).status, 400);
+  assert.equal(calls.length, 0);
+  setup();
+  const result = await (await item.GET(request(), context)).json();
+  assert.deepEqual(result.rights, ["products.priceEdit"]);
+  assert.deepEqual(result.modules, { ...modules, products: true });
+});
+
+test("patch uses one atomic RPC; escalation, unknown fields and missing modules never reach it", async () => {
+  for (const body of [{ role: "admin", expectedVersion: 3 }, { salary: 5000, expectedVersion: 3 }, { rights: [], expectedVersion: 3 }]) {
+    setup(); const response = await item.PATCH(request("PATCH", body), context);
+    assert.ok([403, 422].includes(response.status));
+    assert.equal(calls.filter(([method]) => method === "rpc").length, 0);
+  }
+  setup();
+  const body = { rights: ["customers.add"], modules: { ...modules, customers: true }, expectedVersion: 3 };
+  assert.equal((await item.PATCH(request("PATCH", body), context)).status, 200);
+  assert.deepEqual(calls.filter(([method]) => method === "rpc"), [["rpc", "erp_update_user", { p_user_id: id, p_changes: body }]]);
+  setup({ target: { ...target, account_status: "active" }, rpcError: { code: "40001", message: "This account changed. Reload before saving." } });
+  assert.equal((await item.PATCH(request("PATCH", { account_status: "active", expectedVersion: 3 }), context)).status, 409);
+  setup({ actor: { ...actor, id, role: "superadmin" }, target: { ...target, account_status: "active", role: "superadmin" } });
+  assert.equal((await item.PATCH(request("PATCH", { role: "user", expectedVersion: 3 }), context)).status, 403);
+});
+
+test("creation never promotes through signup metadata and does not modify duplicate accounts", async () => {
+  const body = { name: "New Staff", email: "new@example.test", role: "user", rights: [], modules };
+  setup();
+  assert.equal((await list.POST(request("POST", { ...body, role: "admin" }))).status, 403);
+  assert.equal(calls.length, 0);
+  for (const extra of [{ password: "test-password-long" }, { account_status: "active" }]) {
+    setup();
+    assert.equal((await list.POST(request("POST", { ...body, ...extra }))).status, 422);
+    assert.equal(calls.length, 0);
+  }
+  setup();
+  assert.equal((await list.POST(request("POST", body))).status, 201);
+  assert.deepEqual(calls.find(([method]) => method === "signup"), ["signup", { email: body.email, options: { data: { name: body.name } } }]);
+  assert.equal(calls.find(([method]) => method === "rpc")[2].p_changes.expectedVersion, 0);
+  setup({ signup: { data: { user: { id, identities: [] } } } });
+  assert.equal((await list.POST(request("POST", body))).status, 409);
+  assert.equal(calls.filter(([method]) => method === "rpc").length, 0);
+  setup({ rpcError: { code: "40001", message: "stale" } });
+  const response = await list.POST(request("POST", body));
+  assert.equal(response.status, 502);
+  assert.deepEqual((await response.json()).registeredUserId, id);
+});
+
+test("pending accounts require superadmin approval and incomplete RPC results fail closed", async () => {
+  setup();
+  assert.equal((await item.PATCH(request("PATCH", { account_status: "active", expectedVersion: 3 }), context)).status, 403);
+  assert.equal(calls.some(([method]) => method === "rpc"), false);
+  assert.equal((await item.POST(request("POST", { action: "approve", expectedVersion: 3 }), context)).status, 403);
+  setup({ actor: { ...actor, role: "superadmin" } });
+  assert.equal((await item.POST(request("POST", { action: "disapprove", expectedVersion: 3 }), context)).status, 200);
+  assert.deepEqual(calls.filter(([method]) => method === "rpc"), [["rpc", "erp_update_user", { p_user_id: id, p_changes: { account_status: "disapproved", expectedVersion: 3 } }]]);
+  setup({ actor: { ...actor, role: "superadmin" } });
+  assert.equal((await item.POST(request("POST", { action: "approve", expectedVersion: 2 }), context)).status, 409);
+  assert.equal(calls.some(([method]) => method === "rpc"), false);
+  setup({ emptyRpc: true });
+  assert.equal((await item.PATCH(request("PATCH", { name: "Changed", expectedVersion: 3 }), context)).status, 502);
+});
