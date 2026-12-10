@@ -165,7 +165,7 @@ export default function CustomerForm({
 
         <div>
           <label className="text-sm font-medium text-slate-700" htmlFor="customer-address">
-            Address
+            Address <span aria-hidden="true">*</span>
           </label>
           <input
             aria-describedby={errors.address ? "customer-address-error" : undefined}
@@ -175,6 +175,7 @@ export default function CustomerForm({
             maxLength={200}
             name="address"
             onChange={updateField}
+            required
             value={values.address}
           />
           {errors.address && (
@@ -186,7 +187,7 @@ export default function CustomerForm({
 
         <div>
           <label className="text-sm font-medium text-slate-700" htmlFor="customer-pay-terms">
-            Pay terms
+            Payment terms <span aria-hidden="true">*</span>
           </label>
           <select
             aria-describedby={errors.pay_terms ? "customer-pay-terms-error" : undefined}
@@ -195,6 +196,7 @@ export default function CustomerForm({
             id="customer-pay-terms"
             name="pay_terms"
             onChange={updateField}
+            required
             value={values.pay_terms}
           >
             <option value="">Select pay terms</option>

@@ -124,7 +124,7 @@ export default function EmployeeJobHistory({
     setNotice("");
 
     if (isMutating || optionsLoading) return;
-    const validation = validateEmployeeJobHistoryInput(formValues, employee);
+    const validation = validateEmployeeJobHistoryInput(formValues, employee, { allowLegacy: editing?.action === "legacy" });
     if (validation.errors) {
       setErrors(validation.errors);
       return;
@@ -310,6 +310,7 @@ export default function EmployeeJobHistory({
               onChange={(event) => setFormValues((current) => ({ ...current, action: event.target.value }))}
               value={formValues.action}
             >
+              {editing?.action === "legacy" && <option value="legacy">Unspecified (imported)</option>}
               <option value="promotion">Promotion</option>
               <option value="transfer">Transfer</option>
               <option value="initial">Initial assignment</option>
@@ -390,7 +391,7 @@ export default function EmployeeJobHistory({
                 <td className="px-4 py-3 capitalize">{row.assignmentState || "Unavailable"}</td>
                 <td className="px-4 py-3">{row.jobTitle || row.jobCode}</td>
                 <td className="px-4 py-3">{row.departmentName || row.departmentCode || "-"}</td>
-                <td className="px-4 py-3 capitalize">{row.action}</td>
+                <td className="px-4 py-3 capitalize">{row.action === "legacy" ? "Unspecified (imported)" : row.action}</td>
                 <td className="px-4 py-3 text-right tabular-nums">
                   {Number(row.salary).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </td>

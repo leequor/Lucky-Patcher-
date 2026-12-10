@@ -40,6 +40,7 @@ export default function SaleList() {
   const [page, setPage] = useState(1);
   const [sales, setSales] = useState([]);
   const [total, setTotal] = useState(0);
+  const [counts, setCounts] = useState(null);
   const [customers, setCustomers] = useState([]);
   const [salespersons, setSalespersons] = useState([]);
   const [products, setProducts] = useState([]);
@@ -144,6 +145,7 @@ export default function SaleList() {
     if (!accessToken || rights?.view !== true) return undefined;
     let active = true;
     setState({ kind: "loading", message: "" });
+    setCounts(null);
 
     Promise.all([
       fetch(`/api/sales?search=${encodeURIComponent(search)}&status=${encodeURIComponent(status)}&page=${page}&pageSize=${SALE_PAGE_SIZE}`, {
@@ -167,6 +169,7 @@ export default function SaleList() {
         if (!optionsResponse.ok) throw new Error(optionsResult.error || "Sales options could not be loaded.");
         setSales(salesResult.sales);
         setTotal(salesResult.total);
+        setCounts(salesResult.counts ?? null);
         setCustomers(optionsResult.customers);
         setSalespersons(optionsResult.salespersons);
         setProducts(optionsResult.products || []);
@@ -617,7 +620,7 @@ export default function SaleList() {
   const pageCount = Math.max(1, Math.ceil(total / SALE_PAGE_SIZE));
   const inputClass =
     "mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600";
-  const tableColumns = rights?.metadata ? 11 : 9;
+  const tableColumns = 6;
   const busy = isSubmitting || detailMutating || paymentMutating;
   const paymentSubmission = prepareSalePayment(paymentValues, paymentTotalsReady && !paymentLoading ? balanceAmount : null,
     sales.find((sale) => sale.id === expandedSaleId)?.saleDate, paymentAttempt);
@@ -626,13 +629,24 @@ export default function SaleList() {
   return (
     <main className="erp-page min-h-screen bg-slate-100 px-5 py-6 text-slate-800 sm:px-8 lg:px-12 [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-indigo-600 [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-50 [&_select:focus-visible]:outline-2 [&_input:focus-visible]:outline-2 [&_a:focus-visible]:outline-2">
       <div className="erp-page-content mx-auto max-w-7xl">
-        <div className="mb-5 flex items-center justify-between">
+        <header className="erp-page-header mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Transactions</p>
-            <h1 className="mt-1 text-2xl font-bold text-slate-900">Sales</h1>
+            <h1 className="text-2xl font-semibold text-slate-900">Sales</h1>
+            <p className="mt-2 text-sm text-slate-600">Customer orders, line items and payments, kept together.</p>
           </div>
-          <Link className="text-sm font-semibold text-indigo-700" href="/">Dashboard</Link>
-        </div>
+          {rights?.add && <button
+            className="button-primary"
+            onClick={() => {
+              setNotice("");
+              setFormError("");
+              setErrors({});
+              setFormValues({ ...EMPTY_SALE, saleDate: new Date().toISOString().slice(0, 10) });
+              setEditingSale(null);
+              setIsFormOpen(true);
+            }}
+            type="button"
+          >New Sale</button>}
+        </header>
 
         {notice && (
           <p className="mb-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
@@ -640,27 +654,8 @@ export default function SaleList() {
           </p>
         )}
         {formError && !isFormOpen && <p className="mb-4 rounded-lg bg-rose-50 p-3 text-rose-800" role="alert">{formError}</p>}
-        {rights?.add && (
-          <div className="mb-4 flex justify-end">
-            <button
-              className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white"
-              onClick={() => {
-                setNotice("");
-                setFormError("");
-                setErrors({});
-                setFormValues({ ...EMPTY_SALE, saleDate: new Date().toISOString().slice(0, 10) });
-                setEditingSale(null);
-                setIsFormOpen(true);
-              }}
-              type="button"
-            >
-              New Sale
-            </button>
-          </div>
-        )}
-
         {isFormOpen && (
-          <section className="mb-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <section className="erp-editor-panel mb-6 rounded-xl border border-slate-200 bg-white p-5">
             <h2 className="text-lg font-semibold text-slate-900">{editingSale ? `Edit ${editingSale.transactionNumber}` : "New Sale"}</h2>
             <p className="mt-1 text-sm text-slate-600">Transaction numbers and prices are generated. Changing an unpaid sale date reprices its active lines. Payments lock the header and line items.</p>
             <form className="mt-4 grid gap-4 sm:grid-cols-3" noValidate onSubmit={submitSale}>
@@ -699,7 +694,7 @@ export default function SaleList() {
                   <option value="">Select salesperson</option>
                   {salespersons.map((salesperson) => (
                     <option key={salesperson.id} value={salesperson.id}>
-                      {salesperson.name}
+                      {salesperson.employeeNumber && salesperson.employeeNumber !== (salesperson.name || salesperson.id) && `${salesperson.employeeNumber} · `}{salesperson.name || salesperson.id}
                     </option>
                   ))}
                 </select>
@@ -752,16 +747,21 @@ export default function SaleList() {
           </section>
         )}
 
-        <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-200 p-4">
-            <form className="flex flex-wrap gap-2" onSubmit={applySearch}>
+        <section className="erp-table-panel sales-panel rounded-xl border border-slate-200 bg-white" aria-label="Sales records" aria-busy={state.kind === "loading"}>
+          <div className="erp-toolbar flex flex-wrap items-center justify-between gap-3 p-4">
+            <form className="flex min-w-0 flex-1 flex-wrap items-center gap-2" onSubmit={applySearch} role="search">
               <input
                 className="w-full max-w-md rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                type="search"
                 aria-label="Search sales"
                 placeholder="Transaction, customer, or salesperson"
                 maxLength={100}
                 value={searchInput}
-                onChange={(event) => setSearchInput(event.target.value)}
+                onChange={(event) => {
+                  setSearchInput(event.target.value);
+                  setPage(1);
+                  setSearch(event.target.value.trim());
+                }}
               />
               {rights?.metadata && <select
                 aria-label="Sale status"
@@ -769,98 +769,92 @@ export default function SaleList() {
                 onChange={(event) => setStatusInput(event.target.value)}
                 value={statusInput}
               >
-                <option value="active">Active</option>
-                <option value="deleted">Deleted</option>
-                <option value="all">All</option>
+                <option value="active">Active{counts ? ` (${counts.active})` : ""}</option>
+                <option value="deleted">Deleted{counts ? ` (${counts.deleted})` : ""}</option>
+                <option value="all">All{counts ? ` (${counts.all})` : ""}</option>
               </select>}
-              <button className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold" type="submit">
+              <button className="button-secondary" type="submit">
                 Search
               </button>
             </form>
+            {state.kind === "ready" && <p className="record-secondary text-sm" aria-live="polite">{total} {total === 1 ? "sale" : "sales"}</p>}
           </div>
 
           {state.kind === "loading" && (
-            <p className="p-6 text-sm text-slate-600">Loading sales...</p>
+            <p className="p-6 text-sm text-slate-600" role="status">Loading sales...</p>
           )}
           {state.kind === "error" && (
-            <p className="p-6 text-sm text-rose-700">{state.message}</p>
+            <p className="p-6 text-sm text-rose-700" role="alert">{state.message}</p>
           )}
           {state.kind === "ready" && (
             <>
               {sales.length === 0 ? (
                 <p className="p-6 text-sm text-slate-600">No sales found.</p>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
+                <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label="Sales list">
+                  <table className="sales-table w-full text-left text-sm">
+                    <caption className="sr-only">Sales by transaction and customer, with saved totals, payments and balance. View a sale for its record details and actions.</caption>
                     <thead className="bg-slate-50 text-slate-600">
                       <tr>
-                        <th className="px-4 py-3">Transaction</th>
-                        <th className="px-4 py-3">Customer</th>
-                        <th className="px-4 py-3">Salesperson</th>
-                        <th className="px-4 py-3">Sale date</th>
-                        <th className="px-4 py-3">Total</th>
-                        <th className="px-4 py-3">Paid</th>
-                        <th className="px-4 py-3">Balance</th>
-                        {rights?.metadata && <th className="px-4 py-3">Status</th>}
-                        {rights?.metadata && <th className="px-4 py-3">Updated</th>}
-                        <th className="px-4 py-3">Details</th>
-                        <th className="px-4 py-3">Actions</th>
+                        <th className="px-4 py-3" scope="col">Sale / customer</th>
+                        <th className="px-4 py-3 text-right" scope="col">Sale date</th>
+                        <th className="num px-4 py-3 text-right" scope="col">Total</th>
+                        <th className="num px-4 py-3 text-right" scope="col">Paid</th>
+                        <th className="num px-4 py-3 text-right" scope="col">Balance</th>
+                        <th className="px-4 py-3 text-right" scope="col">Details</th>
                       </tr>
                     </thead>
                     <tbody>
                       {sales.map((sale) => (
                         <Fragment key={sale.id}>
                           <tr className={`border-t border-slate-100 ${sale.isDeleted ? "bg-amber-50" : ""}`} key={sale.id}>
-                            <td className="px-4 py-3 font-semibold">{sale.transactionNumber}</td>
-                            <td className="px-4 py-3">{sale.customerName || sale.customerCode}</td>
-                            <td className="px-4 py-3">{sale.salespersonName || sale.salespersonId}</td>
-                            <td className="px-4 py-3">{sale.saleDate}</td>
-                            <td className="px-4 py-3 tabular-nums">{sale.total}</td>
-                            <td className="px-4 py-3 tabular-nums">{sale.paid}</td>
-                            <td className="px-4 py-3 font-semibold tabular-nums">{sale.balance}</td>
-                            {rights?.metadata && <td className="px-4 py-3">{sale.isDeleted ? "Deleted" : "Active"}</td>}
-                            {rights?.metadata && <td className="px-4 py-3">{sale.stampAction || ""} {sale.stampActor || ""} {sale.stamp ? new Date(sale.stamp).toLocaleString() : "-"}</td>}
-                            <td className="px-4 py-3">
+                            <th className="min-w-[12rem] px-4 py-4" scope="row">
+                              <span className="record-primary block font-semibold">{sale.transactionNumber}</span>
+                              <span className="record-secondary mt-1 block font-normal text-slate-600">{sale.customerName || sale.customerCode}</span>
+                            </th>
+                            <td className="whitespace-nowrap px-4 py-4 text-right text-slate-600">{sale.saleDate}</td>
+                            <td className="num whitespace-nowrap px-4 py-4 text-right tabular-nums">{sale.total}</td>
+                            <td className="num whitespace-nowrap px-4 py-4 text-right tabular-nums text-slate-600">{sale.paid}</td>
+                            <td className="num whitespace-nowrap px-4 py-4 text-right font-semibold tabular-nums">{sale.balance}</td>
+                            <td className="px-4 py-4 text-right">
                               <button
-                                className="font-semibold text-indigo-700"
+                                className="button-secondary"
                                 onClick={() => toggleDetails(sale)}
                                 disabled={busy}
                                 aria-expanded={expandedSaleId === sale.id}
+                                aria-controls={expandedSaleId === sale.id ? `sale-${sale.id}-details` : undefined}
+                                aria-label={`${expandedSaleId === sale.id ? "Hide" : "View"} sale ${sale.transactionNumber}`}
                                 type="button"
                               >
                                 {expandedSaleId === sale.id ? "Hide" : "View"}
                               </button>
                             </td>
-                            <td className="px-4 py-3">
-                              {!sale.isDeleted && !sale.isPaid && rights?.edit && <button type="button" disabled={busy} className="mr-3 font-semibold text-indigo-700" onClick={() => { setEditingSale(sale); setFormValues({ customerCode: sale.customerCode, salespersonId: sale.salespersonEmployeeNumber || sale.salespersonId, saleDate: sale.saleDate }); setErrors({}); setFormError(""); setIsFormOpen(true); }}>Edit</button>}
-                              {!sale.isDeleted && !sale.isPaid && rights?.delete && (
-                                <button
-                                  className="font-semibold text-rose-700"
-                                  disabled={isSubmitting}
-                                  onClick={() => deleteSale(sale)}
-                                  type="button"
-                                >
-                                  Delete
-                                </button>
-                              )}
-                              {sale.isDeleted && rights?.restore && (
-                                <button
-                                  className="font-semibold text-indigo-700"
-                                  disabled={isSubmitting}
-                                  onClick={() => restoreSale(sale)}
-                                  type="button"
-                                >
-                                  Restore
-                                </button>
-                              )}
-                            </td>
                           </tr>
                           {expandedSaleId === sale.id && (
-                            <tr className="border-t border-slate-100 bg-slate-50" key={`${sale.id}-details`}>
+                            <tr className="border-t border-slate-100 bg-slate-50" key={`${sale.id}-details`} id={`sale-${sale.id}-details`}>
                               <td className="p-4" colSpan={tableColumns}>
+                                <section className="sale-workspace space-y-6" aria-labelledby={`sale-${sale.id}-title`}>
+                                  <header className="flex flex-wrap items-center justify-between gap-3">
+                                    <h3 className="text-base font-semibold text-slate-900" id={`sale-${sale.id}-title`}>Sale {sale.transactionNumber}</h3>
+                                    <div className="row-actions flex flex-wrap items-center gap-3">
+                                      {!sale.isDeleted && !sale.isPaid && rights?.edit && <button type="button" disabled={busy} className="button-secondary" onClick={() => { setEditingSale(sale); setFormValues({ customerCode: sale.customerCode, salespersonId: sale.salespersonEmployeeNumber || sale.salespersonId, saleDate: sale.saleDate }); setErrors({}); setFormError(""); setIsFormOpen(true); }}>Edit</button>}
+                                      {sale.isDeleted && rights?.restore && <button className="button-secondary" disabled={isSubmitting} onClick={() => restoreSale(sale)} type="button">Restore</button>}
+                                      {!sale.isDeleted && !sale.isPaid && rights?.delete && <button className="font-semibold text-rose-700" disabled={isSubmitting} onClick={() => deleteSale(sale)} type="button">Delete</button>}
+                                    </div>
+                                  </header>
+                                  <dl className="record-details grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                                    <div><dt className="record-secondary text-slate-600">Customer</dt><dd className="mt-1 break-words">{sale.customerName || sale.customerCode}<span className="record-secondary mt-1 block text-slate-600">{sale.customerCode}</span></dd></div>
+                                    <div><dt className="record-secondary text-slate-600">Salesperson</dt><dd className="mt-1 break-words">{sale.salespersonName || sale.salespersonId}{sale.salespersonEmployeeNumber && sale.salespersonEmployeeNumber !== (sale.salespersonName || sale.salespersonId) && <span className="record-secondary mt-1 block text-slate-600">{sale.salespersonEmployeeNumber}</span>}</dd></div>
+                                    <div><dt className="record-secondary text-slate-600">Sale date</dt><dd className="mt-1">{sale.saleDate}</dd></div>
+                                    {rights?.metadata && <>
+                                      <div><dt className="record-secondary text-slate-600">Record status</dt><dd className="mt-1">{sale.isDeleted ? "Deleted" : "Active"}</dd></div>
+                                      <div><dt className="record-secondary text-slate-600">Last action / by</dt><dd className="mt-1 break-words">{sale.stampAction || "—"}<span className="record-secondary mt-1 block text-slate-600">{sale.stampActor || "—"}</span></dd></div>
+                                      <div><dt className="record-secondary text-slate-600">Updated</dt><dd className="mt-1">{sale.stamp ? new Date(sale.stamp).toLocaleString() : "—"}</dd></div>
+                                    </>}
+                                  </dl>
                                 <div className="flex flex-wrap items-center justify-between gap-3">
                                   <div>
-                                    <h3 className="font-semibold text-slate-900">Sale line items</h3>
+                                    <h4 className="font-semibold text-slate-900">Sale line items</h4>
                                     <p className="text-sm text-slate-600">Product, quantity, and sale-date price.</p>
                                   </div>
                                   {rights?.detailView && rights?.metadata && <label className="text-sm">Line status <select aria-label="Line-item status" className="ml-2 rounded-lg border border-slate-300 p-2" disabled={busy || detailLoading} value={detailStatus} onChange={(event) => { setDetailStatus(event.target.value); loadDetails(sale.id, event.target.value); }}><option value="active">Active</option><option value="deleted">Deleted</option><option value="all">All</option></select></label>}
@@ -950,31 +944,42 @@ export default function SaleList() {
                                 ) : details.length === 0 ? (
                                   <p className="mt-4 text-sm text-slate-600">No line items found.</p>
                                 ) : (
-                                  <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                                  <div className="erp-table-panel relative mt-4 overflow-x-auto rounded-lg border border-slate-200 bg-white" tabIndex={0} role="region" aria-label={`Line items for sale ${sale.transactionNumber}`}>
                                     <table className="w-full text-left text-sm">
+                                      <caption className="sr-only">Line items for sale {sale.transactionNumber}</caption>
                                       <thead className="bg-slate-50 text-slate-600">
                                         <tr>
-                                          <th className="px-3 py-2">Product</th>
-                                          <th className="px-3 py-2">Quantity</th>
-                                          <th className="px-3 py-2">Unit price</th>
-                                          <th className="px-3 py-2">Line total</th>
-                                          {rights?.metadata && <th className="px-3 py-2">Status / updated</th>}
-                                          <th className="px-3 py-2">Actions</th>
+                                          <th className="px-3 py-2" scope="col">Product</th>
+                                          <th className="num px-3 py-2 text-right" scope="col">Quantity</th>
+                                          <th className="num px-3 py-2 text-right" scope="col">Unit price</th>
+                                          <th className="num px-3 py-2 text-right" scope="col">Line total</th>
+                                          <th className="px-3 py-2" scope="col">Actions</th>
                                         </tr>
                                       </thead>
                                       <tbody>
                                         {details.map((detail) => (
                                           <tr className="border-t border-slate-100" key={detail.id}>
-                                            <td className="px-3 py-2">{detail.productCode} - {detail.productDescription}</td>
-                                            <td className="px-3 py-2">{detail.quantity}</td>
-                                            <td className="px-3 py-2">{detail.unitPrice}</td>
-                                            <td className="px-3 py-2">{detail.lineTotal}</td>
-                                            {rights?.metadata && <td className="px-3 py-2">{detail.isDeleted ? "Deleted" : "Active"} · {detail.stampAction || ""} {detail.stampActor || ""} {detail.stamp ? new Date(detail.stamp).toLocaleString() : "-"}</td>}
+                                            <th className="px-3 py-3" scope="row">
+                                              <span className="record-primary block">{detail.productDescription || detail.productCode}</span>
+                                              <span className="record-secondary mt-1 block font-normal text-slate-600">{detail.productCode}</span>
+                                              {rights?.metadata && <details className="record-disclosure mt-2 font-normal">
+                                                <summary className="cursor-pointer text-sm text-slate-600">{detail.isDeleted ? "Deleted" : "Active"} · Record details</summary>
+                                                <dl className="record-details mt-3 grid gap-2 text-sm">
+                                                  <div><dt className="record-secondary text-slate-600">Last action</dt><dd>{detail.stampAction || "—"}</dd></div>
+                                                  <div><dt className="record-secondary text-slate-600">Changed by</dt><dd className="break-words">{detail.stampActor || "—"}</dd></div>
+                                                  <div><dt className="record-secondary text-slate-600">Updated</dt><dd>{detail.stamp ? new Date(detail.stamp).toLocaleString() : "—"}</dd></div>
+                                                </dl>
+                                              </details>}
+                                            </th>
+                                            <td className="num whitespace-nowrap px-3 py-3 text-right tabular-nums">{detail.quantity}</td>
+                                            <td className="num whitespace-nowrap px-3 py-3 text-right tabular-nums">{detail.unitPrice}</td>
+                                            <td className="num whitespace-nowrap px-3 py-3 text-right tabular-nums">{detail.lineTotal}</td>
                                             {(
                                               <td className="px-3 py-2">
+                                                <div className="row-actions flex flex-wrap items-center gap-3">
                                                 {!detail.isDeleted && rights?.detailEdit && !sale.isDeleted && !sale.isPaid && (
                                                   <button
-                                                    className="mr-3 font-semibold text-indigo-700"
+                                                    className="button-secondary"
                                                     onClick={() => startDetail(detail)}
                                                     disabled={busy}
                                                     type="button"
@@ -994,7 +999,7 @@ export default function SaleList() {
                                                 )}
                                                 {detail.isDeleted && rights?.restore && !sale.isDeleted && !sale.isPaid && (
                                                   <button
-                                                    className="font-semibold text-indigo-700"
+                                                    className="button-secondary"
                                                     disabled={detailMutating}
                                                     onClick={() => restoreDetail(detail)}
                                                     type="button"
@@ -1002,6 +1007,7 @@ export default function SaleList() {
                                                     Restore
                                                   </button>
                                                 )}
+                                                </div>
                                               </td>
                                             )}
                                           </tr>
@@ -1010,13 +1016,11 @@ export default function SaleList() {
                                     </table>
                                   </div>
                                 ))}
-                                <div className="mt-5 border-t border-slate-200 pt-4">
+                                <div className="sale-payments mt-6 border-t border-slate-200 pt-6">
                                   <div className="flex flex-wrap items-center justify-between gap-3">
                                     <div>
-                                      <h3 className="font-semibold text-slate-900">Payments</h3>
-                                      <p className="mt-1 text-sm text-slate-600">
-                                        {paymentLoading ? "Loading saved totals..." : !paymentTotalsReady ? "Saved totals are unavailable. Reload before paying." : `Total ${saleTotal} · Paid ${paidAmount} · Balance ${balanceAmount}`}
-                                      </p>
+                                      <h4 className="font-semibold text-slate-900">Payments</h4>
+                                      {(paymentLoading || !paymentTotalsReady) && <p className="mt-1 text-sm text-slate-600" role="status">{paymentLoading ? "Loading saved totals..." : "Saved totals are unavailable. Reload before paying."}</p>}
                                     </div>
                                     {rights?.add && !sale.isDeleted && !paymentFormOpen && (paymentAttempt || (paymentTotalsReady && !paymentLoading && saleCents(balanceAmount) > 0)) && (
                                       <button
@@ -1029,6 +1033,11 @@ export default function SaleList() {
                                       </button>
                                     )}
                                   </div>
+                                  {!paymentLoading && paymentTotalsReady && <dl className="sale-payment-totals mt-4 flex flex-wrap gap-x-8 gap-y-3 text-sm">
+                                    <div><dt className="record-secondary text-slate-600">Sale total</dt><dd className="num mt-1 text-right tabular-nums">{saleTotal}</dd></div>
+                                    <div><dt className="record-secondary text-slate-600">Paid</dt><dd className="num mt-1 text-right tabular-nums">{paidAmount}</dd></div>
+                                    <div><dt className="record-secondary text-slate-600">Balance</dt><dd className="num mt-1 text-right font-semibold tabular-nums">{balanceAmount}</dd></div>
+                                  </dl>}
 
                                   {paymentError && (
                                     <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert">
@@ -1128,23 +1137,34 @@ export default function SaleList() {
                                   ) : payments.length === 0 ? (
                                     <p className="mt-4 text-sm text-slate-600">No payments recorded.</p>
                                   ) : (
-                                    <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                                    <div className="erp-table-panel relative mt-4 overflow-x-auto rounded-lg border border-slate-200 bg-white" tabIndex={0} role="region" aria-label={`Payments for sale ${sale.transactionNumber}`}>
                                       <table className="w-full text-left text-sm">
+                                        <caption className="sr-only">Recorded payments for sale {sale.transactionNumber}</caption>
                                         <thead className="bg-slate-50 text-slate-600">
                                           <tr>
-                                            <th className="px-3 py-2">Receipt</th>
-                                            <th className="px-3 py-2">Date</th>
-                                            <th className="px-3 py-2">Amount</th>
-                                            <th className="px-3 py-2">Method</th>
-                                            <th className="px-3 py-2">Reference</th>
+                                            <th className="px-3 py-2" scope="col">Receipt</th>
+                                            <th className="px-3 py-2" scope="col">Date</th>
+                                            <th className="num px-3 py-2 text-right" scope="col">Amount</th>
+                                            <th className="px-3 py-2" scope="col">Method</th>
+                                            <th className="px-3 py-2" scope="col">Reference</th>
                                           </tr>
                                         </thead>
                                         <tbody>
                                           {payments.map((payment) => (
                                             <tr className="border-t border-slate-100" key={payment.id}>
-                                              <td className="px-3 py-2 font-semibold">{payment.receiptNumber}</td>
+                                              <th className="px-3 py-2 font-semibold" scope="row">
+                                                {payment.receiptNumber}
+                                                {rights?.metadata && <details className="record-details mt-2 font-normal">
+                                                  <summary className="cursor-pointer text-sm text-slate-600">{payment.isDeleted ? "Deleted" : "Active"} · Record details<span className="sr-only"> for receipt {payment.receiptNumber}</span></summary>
+                                                  <dl className="record-secondary mt-3 grid gap-2 text-sm">
+                                                    <div><dt>Last action</dt><dd>{payment.stampAction || "—"}</dd></div>
+                                                    <div><dt>Changed by</dt><dd className="break-words">{payment.stampActor || "—"}</dd></div>
+                                                    <div><dt>Timestamp</dt><dd className="break-words">{payment.stamp || "—"}</dd></div>
+                                                  </dl>
+                                                </details>}
+                                              </th>
                                               <td className="px-3 py-2">{payment.paymentDate}</td>
-                                              <td className="px-3 py-2">{payment.amount}</td>
+                                              <td className="num whitespace-nowrap px-3 py-2 text-right tabular-nums">{payment.amount}</td>
                                               <td className="px-3 py-2">
                                                 {payment.method === "bank_transfer"
                                                   ? "Bank transfer"
@@ -1158,6 +1178,7 @@ export default function SaleList() {
                                     </div>
                                   )}
                                 </div>
+                                </section>
                               </td>
                             </tr>
                           )}
@@ -1167,17 +1188,17 @@ export default function SaleList() {
                   </table>
                 </div>
               )}
-              <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm">
-                <span>{total} sale(s)</span>
-                <div className="flex gap-3">
-                  <button disabled={page <= 1} onClick={() => setPage((current) => current - 1)} type="button">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-4 text-sm">
+                <span className="record-secondary text-slate-600">{sales.length ? `${(page - 1) * SALE_PAGE_SIZE + 1}–${Math.min(page * SALE_PAGE_SIZE, total)} of ${total} sales` : "0 sales"}</span>
+                <nav className="row-actions flex items-center gap-3" aria-label="Sales pages">
+                  <button className="button-secondary" disabled={page <= 1} onClick={() => setPage((current) => current - 1)} type="button">
                     Previous
                   </button>
                   <span>Page {page} of {pageCount}</span>
-                  <button disabled={page >= pageCount} onClick={() => setPage((current) => current + 1)} type="button">
+                  <button className="button-secondary" disabled={page >= pageCount} onClick={() => setPage((current) => current + 1)} type="button">
                     Next
                   </button>
-                </div>
+                </nav>
               </div>
             </>
           )}

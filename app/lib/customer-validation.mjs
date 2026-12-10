@@ -43,6 +43,9 @@ export function validateCustomerInput(input) {
   if (address.length > 200) {
     errors.address = "Address must be 200 characters or fewer.";
   }
+  if (!address && !errors.address) {
+    errors.address = "Address is required.";
+  }
 
   if (
     input?.pay_terms !== undefined &&
@@ -55,6 +58,9 @@ export function validateCustomerInput(input) {
   if (payTerms && !CUSTOMER_PAY_TERMS.includes(payTerms)) {
     errors.pay_terms = "Choose one of the listed payment terms.";
   }
+  if (!payTerms && !errors.pay_terms) {
+    errors.pay_terms = "Payment terms are required.";
+  }
 
   if (Object.keys(errors).length > 0) {
     return { errors };
@@ -64,8 +70,8 @@ export function validateCustomerInput(input) {
     value: {
       code,
       name,
-      address: address || null,
-      pay_terms: payTerms || null,
+      address,
+      pay_terms: payTerms,
     },
   };
 }

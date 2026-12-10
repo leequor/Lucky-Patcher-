@@ -80,7 +80,7 @@ function reportRows(id, count) {
 async function fixture(width, theme) {
   const context = await browser.newContext({ viewport: { width, height: 1000 }, colorScheme: theme, serviceWorkers: "block", locale: "en-PH" });
   const state = { rejectLogin: false, hrError: false, paymentPosts: [], payments: [], paid: "25.00", balance: "75.00", loseResponses: 0, requests: [], setupRequests: [], passwordUpdates: 0, member: { ...member }, userPatches: [], userRefreshGate: null };
-  const sale = () => ({ id: "QA000001", transactionNumber: "QA000001", customerCode: "C0001", customerName: "Synthetic Customer", salespersonId: "EMP0001", salespersonName: "QA Fixture Employee", saleDate: "2026-01-01", total: "100.00", paid: state.paid, balance: state.balance, isPaid: state.paid !== "0.00", isDeleted: false, hasActiveDetails: true });
+  const sale = () => ({ id: "QA000001", transactionNumber: "QA000001", customerCode: "C0001", customerName: "Synthetic Customer", salespersonId: "EMP0001", salespersonEmployeeNumber: "EMP0001", salespersonName: "QA Fixture Employee", saleDate: "2026-01-01", total: "100.00", paid: state.paid, balance: state.balance, isPaid: state.paid !== "0.00", isDeleted: false, hasActiveDetails: true });
   await context.addInitScript(({ theme }) => { localStorage.setItem("hope-theme", theme); window.__printCalls = 0; window.print = () => { window.__printCalls++; }; }, { theme });
   await context.route("**/*", async (route) => {
     const request = route.request(), url = new URL(request.url());
@@ -137,7 +137,7 @@ async function fixture(width, theme) {
     if (p === "/api/employees/access") return reply({ canViewEmployees: true, canAddEmployees: true, canEditEmployees: true, canDeleteEmployees: true, canRestoreEmployees: true, canViewEmployeeHistory: true, canAddEmployeeHistory: true, canEditEmployeeHistory: true, canDeleteEmployeeHistory: true, canRestoreEmployeeHistory: true });
     if (p === "/api/employees") return state.hrError ? reply({ error: "Synthetic fixture: employee service unavailable. Retry when the connection is restored." }, 503) : reply({ employees: [], total: 0, isAdmin: true });
     if (p === "/api/sales/access") return reply({ canViewSales: true, canAddSales: true, canEditSales: true, canDeleteSales: true, canRestoreSales: true, canViewDetails: true, canAddDetails: true, canEditDetails: true, canDeleteDetails: true, canSeeDeleted: true });
-    if (p === "/api/sales/options") return reply({ customers: [{ code: "C0001", name: "Synthetic Customer" }], salespersons: [{ id: "EMP0001", name: "QA Fixture Employee" }], products: [{ code: "P0001", description: "Synthetic product", unitPrice: "100.00" }] });
+    if (p === "/api/sales/options") return reply({ customers: [{ code: "C0001", name: "Synthetic Customer" }], salespersons: [{ id: "EMP0001", employeeNumber: "EMP0001", name: "QA Fixture Employee" }], products: [{ code: "P0001", description: "Synthetic product", unitPrice: "100.00" }] });
     if (p === "/api/sales") return reply({ sales: [sale()], total: 1 });
     if (p === "/api/sales/QA000001/details") return reply({ details: [{ id: "detail1", productCode: "P0001", productDescription: "Synthetic product", quantity: "1", unitPrice: "100.00", lineTotal: "100.00", isDeleted: false }] });
     if (p === "/api/sales/QA000001/payments") {
@@ -145,7 +145,7 @@ async function fixture(width, theme) {
         const payload = request.postDataJSON();
         state.paymentPosts.push(payload);
         if (!state.payments.some((payment) => payment.requestId === payload.requestId)) {
-          state.payments.push({ ...payload, id: "payment1", receiptNumber: "QA-RECEIPT-0001" });
+          state.payments.push({ ...payload, id: "payment1", receiptNumber: "QA-RECEIPT-0001", isDeleted: false, stamp: now, stampAction: "add", stampActor: actor.id });
           state.paid = (Number(state.paid) + Number(payload.amount)).toFixed(2);
           state.balance = (100 - Number(state.paid)).toFixed(2);
         }
@@ -180,7 +180,7 @@ async function signIn(f) {
   await f.page.getByLabel("Password", { exact: true }).fill("Synthetic-only-password");
   await f.page.getByRole("button", { name: "Sign in", exact: true }).click();
   await f.page.getByRole("heading", { name: "Overview", exact: true }).waitFor();
-  await f.page.getByRole("region", { name: "Business summary" }).locator("strong").first().filter({ hasText: "205" }).waitFor();
+  await f.page.getByRole("region", { name: "Business summary" }).getByRole("link").filter({ hasText: "Active customers" }).locator("strong").filter({ hasText: "205" }).waitFor();
 }
 async function noOverflow(f, label) {
   const sizes = await f.page.evaluate(() => ({ viewport: document.documentElement.clientWidth, doc: document.documentElement.scrollWidth, body: document.body.scrollWidth }));
@@ -399,6 +399,7 @@ async function recoveryChecks() {
         await navigate(f, `/reset-password${query}#${hash}`);
         await f.page.getByLabel("New password", { exact: true }).waitFor();
         const hashRetained = await f.page.evaluate(() => Boolean(location.hash));
+        assert.equal(hashRetained, false, "The installed Auth SDK must consume the fragment before password submission.");
         await noOverflow(f, "Valid recovery form");
         await screenshot(f, setup ? "auth-initial-setup" : "auth-password-recovery");
         await f.page.getByLabel("New password", { exact: true }).fill("Fixture-pass-123");
@@ -424,8 +425,18 @@ async function recoveryChecks() {
 
 async function openPayments(f) {
   await navigate(f, "/sales");
-  await f.page.getByRole("button", { name: "View", exact: true }).click();
-  await f.page.getByText(`Total 100.00 · Paid ${f.state.paid} · Balance ${f.state.balance}`, { exact: true }).waitFor();
+  await f.page.getByRole("button", { name: "View sale QA000001", exact: true }).click();
+  await checkPaymentTotals(f, ["100.00", f.state.paid, f.state.balance]);
+  assert.match(await f.page.locator(".sale-workspace dl").first().innerText(), /Salesperson\s+QA Fixture Employee\s+EMP0001/);
+}
+
+async function checkPaymentTotals(f, values) {
+  await f.page.waitForFunction((expected) => {
+    const totals = document.querySelector(".sale-payment-totals");
+    return totals && [...totals.querySelectorAll("dd")].map((cell) => cell.textContent.trim()).join("|") === expected.join("|");
+  }, values);
+  assert.deepEqual(await f.page.locator(".sale-payment-totals dt").allTextContents(), ["Sale total", "Paid", "Balance"]);
+  assert.deepEqual(await f.page.locator(".sale-payment-totals dd").allTextContents(), values);
 }
 async function paymentChecks() {
   for (const theme of ["light", "dark"]) {
@@ -462,9 +473,9 @@ async function paymentChecks() {
         assert(await f.page.getByRole("spinbutton", { name: /^Amount/ }).isDisabled());
         const saved = await f.page.evaluate(() => JSON.parse(sessionStorage.getItem("hope-sale-payment:QA000001")));
         assert.deepEqual(saved, f.state.paymentPosts[0]);
-        if (afterReload) { await f.page.reload({ waitUntil: "networkidle" }); await f.page.getByRole("button", { name: "View", exact: true }).click(); }
-        else { await f.page.getByRole("button", { name: "Close", exact: true }).click(); await f.page.getByRole("button", { name: "Hide", exact: true }).click(); await f.page.getByRole("button", { name: "View", exact: true }).click(); }
-        await f.page.getByText("Total 100.00 · Paid 100.00 · Balance 0.00", { exact: true }).waitFor();
+        if (afterReload) { await f.page.reload({ waitUntil: "networkidle" }); await f.page.getByRole("button", { name: "View sale QA000001", exact: true }).click(); }
+        else { await f.page.getByRole("button", { name: "Close", exact: true }).click(); await f.page.getByRole("button", { name: "Hide sale QA000001", exact: true }).click(); await f.page.getByRole("button", { name: "View sale QA000001", exact: true }).click(); }
+        await checkPaymentTotals(f, ["100.00", "100.00", "0.00"]);
         await f.page.getByRole("button", { name: "Retry payment", exact: true }).click();
         assert.equal(await f.page.getByRole("spinbutton", { name: /^Amount/ }).inputValue(), "75.00");
         assert(await f.page.getByRole("spinbutton", { name: /^Amount/ }).isDisabled());
@@ -474,7 +485,10 @@ async function paymentChecks() {
         assert.deepEqual(f.state.paymentPosts[0], f.state.paymentPosts[1]);
         assert.equal(f.state.payments.length, 1);
         assert.equal(await f.page.evaluate(() => sessionStorage.getItem("hope-sale-payment:QA000001")), null);
-        assert.equal(await f.page.getByRole("cell", { name: "QA-RECEIPT-0001", exact: true }).count(), 1);
+        const receipt = f.page.getByRole("rowheader").filter({ hasText: "QA-RECEIPT-0001" });
+        assert.equal(await receipt.count(), 1);
+        await receipt.getByText("Active · Record details", { exact: false }).click();
+        assert.deepEqual(await receipt.locator("dd").allTextContents(), ["add", actor.id, now]);
         return { requests: f.state.paymentPosts, receiptCount: f.state.payments.length, afterReload };
       });
     } finally { await f.context.close(); }

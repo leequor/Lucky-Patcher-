@@ -30,6 +30,7 @@ describe("customer form validation", () => {
       const result = validateCustomerInput({
         code: "C-001",
         name: "Acme Inc.",
+        address: "123 Main St",
         pay_terms: term,
       });
 
@@ -49,7 +50,18 @@ describe("customer form validation", () => {
     assert.equal(result.errors.pay_terms, "Choose one of the listed payment terms.");
   });
 
-  it("rejects non-text optional fields instead of silently clearing them", () => {
+  it("requires address and payment terms before producing a storage payload", () => {
+    const valid = { code: "C-001", name: "Acme Inc.", address: "123 Main St", pay_terms: "COD" };
+    for (const field of ["address", "pay_terms"]) {
+      for (const value of [undefined, null, "", "  "]) {
+        const result = validateCustomerInput({ ...valid, [field]: value });
+        assert.ok(result.errors?.[field], `${field}: ${String(value)}`);
+        assert.equal(result.value, undefined);
+      }
+    }
+  });
+
+  it("rejects non-text fields instead of silently clearing them", () => {
     const result = validateCustomerInput({
       code: "C-001",
       name: "Acme Inc.",

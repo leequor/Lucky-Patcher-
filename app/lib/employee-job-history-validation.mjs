@@ -6,7 +6,7 @@ export function isValidHistoryDate(value) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-export function validateEmployeeJobHistoryInput(input, employee = {}) {
+export function validateEmployeeJobHistoryInput(input, employee = {}, { allowLegacy = false } = {}) {
   const hiredate = employee.hiredate || employee.service_date;
   const sepdate = employee.sepdate || employee.separation_date;
   const effectiveDate =
@@ -42,7 +42,7 @@ export function validateEmployeeJobHistoryInput(input, employee = {}) {
   } else if (departmentCode.length > 20) {
     errors.departmentCode = "Department code must be 20 characters or fewer.";
   }
-  if (!["promotion", "transfer", "initial", "salary"].includes(action)) {
+  if (!["promotion", "transfer", "initial", "salary"].includes(action) && !(allowLegacy && action === "legacy")) {
     errors.action = "Choose promotion, transfer, initial, or salary change.";
   }
   if (!/^\d{1,8}(?:\.\d{1,2})?$/.test(salaryText)) {

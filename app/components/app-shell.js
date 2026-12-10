@@ -155,14 +155,14 @@ export default function AppShell({ children }) {
       <a className="skip-link" href="#workspace-content">Skip to workspace</a>
       <aside className="shell-sidebar">
         <Link href="/" className="shell-brand" prefetch={false}><HopeMark /><span>Hope Inc.<small>Enterprise workspace</small></span></Link>
-        <div className="shell-workspace"><span className="workspace-dot" />Company workspace</div>
+        <div className="shell-workspace"><span className="workspace-dot" />Your company, connected.</div>
         {navigation()}
         <div className="shell-account"><span className="account-initial" aria-hidden="true">{displayName.slice(0, 1).toUpperCase()}</span><span className="account-copy"><strong>{displayName}</strong><small>{roleLabel}</small></span><button type="button" className="shell-icon-button" onClick={signOut} disabled={signingOut} aria-label={signingOut ? "Signing out" : "Sign out"}><WorkspaceIcon name="logout" /></button></div>
       </aside>
 
       <header className="shell-topbar">
         <button type="button" className="shell-icon-button mobile-menu-button" aria-label="Open navigation" onClick={() => menu.current?.showModal()}><WorkspaceIcon name="menu" /></button>
-        <p className="shell-breadcrumb">Workspace<span aria-hidden="true">/</span><strong>{current?.label || "Overview"}</strong></p>
+        <p className="shell-breadcrumb">Hope Inc.<span aria-hidden="true">/</span><strong>{current?.label || "Overview"}</strong></p>
         <button type="button" className="shell-finder-button" onClick={() => finder.current?.showModal()}><WorkspaceIcon name="search" /><span>Find a workspace</span><kbd>Ctrl K</kbd></button>
         <ThemeToggle />
       </header>

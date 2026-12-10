@@ -93,6 +93,39 @@ test("history add/edit/delete check independent rights and never return salary",
   assert.equal((await denied.GET(new Request("http://localhost"), context)).status, 403);
 });
 
+test("reveals bug: imported history PATCH preserves its action and delegates row provenance to the database", async () => {
+  const row = { effectiveDate: "2026-01-01", jobCode: "DEV", departmentCode: "ENG", action: "legacy", salary: "45.50" };
+  const context = { params: { id: employeeId, historyId: "imported-row" } };
+  const calls = [];
+  let databaseError = null;
+  const item = await route("employees/[id]/history/[historyId]/route.js", async (right) => {
+    assert.equal(right, "historyEdit");
+    return { supabase: { rpc: async (name, args) => {
+      calls.push([name, args]);
+      return { data: { success: true, salary: "45.50" }, error: databaseError };
+    } } };
+  });
+  const updated = await item.PATCH(jsonRequest(row, "PATCH"), context);
+  assert.equal(updated.status, 200, "Editing an existing imported row must not require an invented action");
+  assert.deepEqual(await updated.json(), { success: true });
+  assert.deepEqual(calls, [["save_employee_history", { p_employee_id: employeeId, p_history_id: "imported-row", p_details: row }]]);
+  databaseError = { code: "23514", message: "Only an existing imported row may retain legacy." };
+  const forged = await item.PATCH(jsonRequest(row, "PATCH"), context);
+  assert.equal(forged.status, 422, "Database provenance rejection must reach the caller");
+  assert.equal("salary" in await forged.json(), false);
+});
+
+test("history POST cannot create legacy even when the payload requests edit validation", async () => {
+  let calls = 0;
+  const collection = await route("employees/[id]/history/route.js", async () => ({
+    supabase: { rpc: async () => { calls++; return { data: { success: true } }; } },
+  }));
+  const response = await collection.POST(jsonRequest({ effectiveDate: "2026-01-01", jobCode: "DEV", departmentCode: "ENG", action: "legacy", salary: "45.50", allowLegacy: true }), { params: { id: employeeId } });
+  assert.equal(response.status, 422);
+  assert.ok((await response.json()).errors.action);
+  assert.equal(calls, 0);
+});
+
 test("history restore is an explicit permission-gated endpoint with collision and parent errors", async () => {
   const context = { params: { id: employeeId, historyId: "row-1" } };
   for (const [error, expected] of [[{ code: "23505" }, 409], [{ code: "23503" }, 409], [{ code: "42501" }, 403], [null, 200]]) {

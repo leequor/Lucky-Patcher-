@@ -15,7 +15,7 @@ test("price limits match NUMERIC(12,2) without silent rounding", () => {
 
 test("legacy terms and units map without changing record identities", () => {
   for (const [code, label] of [["30D", "Net 30"], ["45D", "Net 45"], ["COD", "COD"], ["Net 15", "Net 15"]]) {
-    assert.equal(validateCustomerInput({ code: "C0001", name: "Customer", pay_terms: code }).value.pay_terms, label);
+    assert.equal(validateCustomerInput({ code: "C0001", name: "Customer", address: "123 Main St", pay_terms: code }).value.pay_terms, label);
   }
   for (const [code, label] of [["pc", "piece"], ["ea", "each"], ["mtr", "meter"], ["metre", "meter"], ["pkg", "pack"], ["ltr", "liter"]]) {
     const product = validateProductInput({ code: "AD0001", description: "Product", unit: code }).value;

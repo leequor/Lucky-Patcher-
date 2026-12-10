@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ACCOUNT_STATUSES } from "../lib/user-validation.mjs";
@@ -259,37 +258,51 @@ export default function UserManagement() {
   const ready = state === "ready" || state === "refreshing";
   return <main className="erp-page min-h-screen px-5 py-6 text-slate-900 sm:px-8">
     <div className="erp-page-content mx-auto max-w-6xl space-y-5">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div><p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Administration</p><h1 className="mt-1 text-2xl font-bold">User management</h1><p className="mt-2 text-sm text-slate-600">Review registrations and control who can use each module.</p></div>
-        <Link className={button} href="/">Dashboard</Link>
+      <header className="erp-page-header flex flex-wrap items-start justify-between gap-4">
+        <div><h1 className="text-2xl font-semibold">User management</h1><p className="mt-2 text-sm text-slate-600">Review registrations and control who can use each module.</p></div>
+        {actor && ready && <button className={primary} type="button" onClick={(event) => setEditor({ user: null, opener: event.currentTarget })}>Add user</button>}
       </header>
       {notice && <p role="status" className="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</p>}
       {error && <p role="alert" className="rounded-lg bg-rose-50 p-4 text-sm text-rose-800">{error}</p>}
-      {actor && <p className="text-sm text-slate-600">{actor.role === "superadmin" ? "You can approve registrations, manage all accounts and assign roles. Your own role and status are protected." : "You can manage User profiles and rights. Superadmin accounts are hidden; other Admin accounts are read only. A superadmin approves registrations."}</p>}
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white" aria-busy={state === "loading" || state === "refreshing"}>
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 p-4">
+      {actor && <details className="text-sm text-slate-600">
+        <summary className="cursor-pointer font-medium">Account management rules</summary>
+        <p className="mt-2 max-w-3xl">{actor.role === "superadmin" ? "You can approve registrations, manage all accounts and assign roles. Your own role and status are protected." : "You can manage User profiles and rights. Superadmin accounts are hidden; other Admin accounts are read only. A superadmin approves registrations."}</p>
+      </details>}
+      <section className="erp-table-panel bg-white" aria-busy={state === "loading" || state === "refreshing"}>
+        <div className="erp-toolbar flex flex-wrap items-end justify-between gap-4 p-4">
           <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => { event.preventDefault(); setPage(1); setFilters({ search: search.trim(), status }); }}>
             <label className="grid gap-1 text-sm font-medium" htmlFor="user-search">Search users<input className={control} id="user-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name or email" maxLength={100} /></label>
             <label className="grid gap-1 text-sm font-medium" htmlFor="user-status">Status<select className={control} id="user-status" value={status} onChange={(event) => setStatus(event.target.value)}><option value="all">All statuses</option>{ACCOUNT_STATUSES.map((value) => <option key={value} value={value}>{value[0].toUpperCase() + value.slice(1)}</option>)}</select></label>
             <button className={button} type="submit">Search</button>
             <button className={button} type="button" onClick={() => { setSearch(""); setStatus("pending"); setPage(1); setFilters({ search: "", status: "pending" }); }}>Pending approvals</button>
           </form>
-          {actor && ready && <button className={primary} type="button" onClick={(event) => setEditor({ user: null, opener: event.currentTarget })}>Add user</button>}
         </div>
         {(state === "loading" || state === "refreshing") && <p role="status" className="p-6 text-sm text-slate-600">Loading user accounts…</p>}
         {state === "error" && <div className="p-6"><button className={button} onClick={() => setReload((value) => value + 1)} type="button">Retry</button></div>}
         {ready && <>
           <div className="relative overflow-x-auto"><table className="w-full text-left text-sm">
             <caption className="sr-only">Registered accounts, roles, approval status and available actions</caption>
-            <thead className="bg-slate-50 text-slate-600"><tr>{["Name", "Email", "Role", "Status", "Actions"].map((label) => <th className="px-4 py-3" scope="col" key={label}>{label}</th>)}</tr></thead>
-            <tbody>{users.length === 0 ? <tr><td colSpan={5} className="p-6 text-slate-600">No accounts match these filters.</td></tr> : users.map((user) => {
+            <thead className="text-slate-600"><tr>{["Account", "Role", "Status", "Actions"].map((label) => <th className="px-4 py-3" scope="col" key={label}>{label}</th>)}</tr></thead>
+            <tbody>{users.length === 0 ? <tr><td colSpan={4} className="p-6 text-slate-600">No accounts match these filters.</td></tr> : users.map((user) => {
               const editable = canManageTarget(actor, user);
               const self = actor.id === user.id;
               return <tr key={user.id} className="border-t border-slate-100">
-                <th scope="row" className="max-w-xs break-words px-4 py-4 font-semibold">{user.name || "Name not supplied"}{self && <span className="ml-2 text-xs font-normal text-slate-500">You</span>}</th>
-                <td className="max-w-xs break-words px-4 py-4">{user.email}</td><td className="px-4 py-4 capitalize">{user.role}</td>
+                <th scope="row" className="max-w-xs break-words px-4 py-4 font-semibold">
+                  {user.name || "Name not supplied"}{self && <span className="ml-2 text-xs font-normal text-slate-500">You</span>}
+                  <span className="record-secondary mt-1 block text-sm font-normal text-slate-600">{user.email}</span>
+                  <details className="mt-2 font-normal">
+                    <summary className="cursor-pointer text-sm text-slate-600">Account details<span className="sr-only"> for {user.email}</span></summary>
+                    <dl className="record-secondary mt-3 grid gap-2 text-sm text-slate-600">
+                      <div><dt className="font-medium">Linked employee</dt><dd>{user.empno || "—"}</dd></div>
+                      <div><dt className="font-medium">Registered</dt><dd>{user.created_at ? new Date(user.created_at).toLocaleString() : "—"}</dd></div>
+                      <div><dt className="font-medium">Approved</dt><dd>{user.approved_at ? new Date(user.approved_at).toLocaleString() : "—"}</dd></div>
+                      <div><dt className="font-medium">Password setup</dt><dd>{user.password_setup_required ? "Required" : "Not required"}</dd></div>
+                    </dl>
+                  </details>
+                </th>
+                <td className="px-4 py-4 capitalize">{user.role}</td>
                 <td className="px-4 py-4"><span className={`rounded-full px-2 py-1 text-xs font-semibold capitalize ${user.account_status === "active" ? "bg-emerald-50 text-emerald-800" : user.account_status === "pending" ? "bg-amber-50 text-amber-800" : "bg-rose-50 text-rose-800"}`}>{user.account_status}</span>{user.account_status === "pending" && user.approved_at && <p className="mt-2 text-xs text-slate-500">Approved · awaiting password setup</p>}</td>
-                <td className="px-4 py-3"><div className="flex flex-wrap gap-2">
+                <td className="px-4 py-3"><div className="row-actions flex flex-wrap gap-2">
                   {editable && <button type="button" className={button} disabled={opening} onClick={(event) => edit(user, event.currentTarget)}>Edit{user.role === "user" ? " & rights" : ""}<span className="sr-only"> for {user.email}</span></button>}
                   {actor.role === "superadmin" && editable && !self && ["pending", "disapproved"].includes(user.account_status) && <>
                     {user.approved_at ? <button type="button" className={button} onClick={(event) => setConfirmation({ user, label: "Send setup link", action: "resend", opener: event.currentTarget })}>Send setup link</button> : <button type="button" className={button} onClick={(event) => setConfirmation({ user, label: "Approve", action: "approve", opener: event.currentTarget })}>Approve</button>}
@@ -301,7 +314,7 @@ export default function UserManagement() {
               </tr>;
             })}</tbody>
           </table></div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-4 text-sm"><p aria-live="polite">{total} accounts · Page {page} of {pageCount}</p><div className="flex gap-2"><button type="button" className={button} disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</button><button type="button" className={button} disabled={page >= pageCount} onClick={() => setPage((value) => value + 1)}>Next</button></div></div>
+          <div className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm"><p aria-live="polite">{total} accounts · Page {page} of {pageCount}</p><div className="flex gap-2"><button type="button" className={button} disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</button><button type="button" className={button} disabled={page >= pageCount} onClick={() => setPage((value) => value + 1)}>Next</button></div></div>
         </>}
       </section>
       {editor && <UserEditor detail={editor} actor={actor} opener={editor.opener} request={request} onClose={() => setEditor(null)} onSaved={saved} />}

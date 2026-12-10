@@ -72,7 +72,7 @@ test("authentication rejection stops the actual handlers before database work", 
 test("catalogue edits cannot rename identities and return no lifecycle metadata", async () => {
   for (const entity of ["customers", "products"]) {
     const module = await route(`${entity}/[id]`);
-    const input = entity === "customers" ? { code: "A", name: "Example" } : { code: "A", description: "Example", unit: "each" };
+    const input = entity === "customers" ? { code: "A", name: "Example", address: "123 Main St", pay_terms: "COD" } : { code: "A", description: "Example", unit: "each" };
     const calls = stubDatabase({ data: { id: "A", code: "A" }, error: null });
     const renamed = await module.PATCH(request(entity, "PATCH", { ...input, code: "B" }), { params: Promise.resolve({ id: "A" }) });
     assert.equal(renamed.status, 422);
@@ -83,6 +83,22 @@ test("catalogue edits cannot rename identities and return no lifecycle metadata"
     assert.doesNotMatch(selected, /stamp|is_deleted|deleted_at/);
     const body = await response.json();
     assert.equal("current_price" in body[entity === "customers" ? "customer" : "product"], false);
+  }
+});
+
+test("customer create and edit reject missing required fields before database writes", async () => {
+  const valid = { code: "A", name: "Example", address: "123 Main St", pay_terms: "COD" };
+  for (const [path, method] of [["customers", "POST"], ["customers/[id]", "PATCH"]]) {
+    const module = await route(path);
+    for (const field of ["address", "pay_terms"]) {
+      for (const value of [undefined, null, "", "  "]) {
+        const calls = stubDatabase({ data: { id: "A" }, error: null });
+        const response = await module[method](request("customers/A", method, { ...valid, [field]: value }), { params: Promise.resolve({ id: "A" }) });
+        assert.equal(response.status, 422, `${method} ${field}: ${String(value)}`);
+        assert.ok((await response.json()).errors[field]);
+        assert.equal(calls.some(([operation]) => operation === "insert" || operation === "update"), false);
+      }
+    }
   }
 });
 

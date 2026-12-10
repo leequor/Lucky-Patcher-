@@ -248,7 +248,7 @@ async function fixtures(a) {
   await a.ok("ALTER TABLE public.users ENABLE TRIGGER erp_guard_identity_update;");
   await a.ok("BEGIN;");
   await a.ok(claims);
-  await a.ok("INSERT INTO public.customer(custno,custname,payterm) VALUES('CQ-C','Concurrency buyer','COD'),('CQ-C2','Independent sequence buyer','COD');");
+  await a.ok("INSERT INTO public.customer(custno,custname,address,payterm) VALUES('CQ-C','Concurrency buyer','Fixture address','COD'),('CQ-C2','Independent sequence buyer','Fixture address','COD');");
   await a.ok("INSERT INTO public.product(prodcode,description,unit) VALUES('CQ-P','Concurrency item','piece'),('CQ-H','Concurrency dated price','piece');");
   await a.ok("INSERT INTO public.pricehist(prodcode,effdate,unitprice) VALUES('CQ-P',DATE '2020-01-01',100);");
   await a.ok(`INSERT INTO public.employee(empno,firstname,lastname,gender,birthdate,hiredate)

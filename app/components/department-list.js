@@ -18,6 +18,7 @@ export default function DepartmentList() {
   const [page, setPage] = useState(1);
   const [departments, setDepartments] = useState([]);
   const [total, setTotal] = useState(0);
+  const [counts, setCounts] = useState(null);
   const [rights, setRights] = useState(null);
   const [activeForm, setActiveForm] = useState(null);
   const [notice, setNotice] = useState("");
@@ -98,6 +99,7 @@ export default function DepartmentList() {
 
     async function loadDepartments() {
       setState({ kind: "loading", message: "" });
+      setCounts(null);
       try {
         const response = await fetch(`/api/departments?${params}`, {
           cache: "no-store",
@@ -105,6 +107,7 @@ export default function DepartmentList() {
           signal: controller.signal,
         });
         const result = await response.json();
+        if (controller.signal.aborted) return;
         if (response.status === 401) {
           router.replace("/login");
           return;
@@ -112,10 +115,11 @@ export default function DepartmentList() {
         if (!response.ok) throw new Error(result.error || "Departments could not be loaded.");
         setDepartments(result.departments);
         setTotal(result.total);
+        setCounts(result.counts ?? null);
         setIsAdmin(result.isAdmin === true);
         setState({ kind: "ready", message: "" });
       } catch (error) {
-        if (error.name !== "AbortError") {
+        if (!controller.signal.aborted && error.name !== "AbortError") {
           setState({ kind: "error", message: error.message });
         }
       }
@@ -168,10 +172,11 @@ export default function DepartmentList() {
   if (state.kind === "forbidden") {
     return (
       <main className="erp-page mx-auto max-w-5xl px-5 py-10">
+        <h1 className="mb-4 text-2xl font-semibold">Departments</h1>
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-amber-900">
           {state.message}
         </p>
-        <Link className="mt-4 inline-block text-sm font-semibold text-indigo-700" href="/">
+        <Link className="mt-4 inline-block text-sm font-semibold text-teal-800" href="/">
           Back to dashboard
         </Link>
       </main>
@@ -183,13 +188,21 @@ export default function DepartmentList() {
   return (
     <main className="erp-page min-h-screen bg-slate-100 px-5 py-6 text-slate-800 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-5 flex items-center justify-between">
+        <header className="erp-page-header mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Human resources</p>
-            <h1 className="mt-1 text-2xl font-bold text-slate-900">Departments</h1>
+            <h1 className="text-2xl font-semibold text-slate-900">Departments</h1>
+            <p className="mt-2 text-sm text-slate-600">The teams behind every employee assignment.</p>
           </div>
-          <Link className="text-sm font-semibold text-indigo-700" href="/">Dashboard</Link>
-        </div>
+          {rights?.add && (
+            <button
+              className="button-primary rounded-full px-4 py-2 text-sm font-semibold"
+              onClick={() => setActiveForm({ mode: "add", department: null })}
+              type="button"
+            >
+              Add department
+            </button>
+          )}
+        </header>
 
         {notice && <p className="mb-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</p>}
 
@@ -209,13 +222,16 @@ export default function DepartmentList() {
           />
         )}
 
-        <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
-            <form className="flex flex-wrap gap-2" onSubmit={applyFilters}>
+        <section className="erp-table-panel bg-white">
+          <div className="erp-toolbar flex flex-wrap items-end justify-between gap-3 p-4">
+            <form className="flex min-w-0 flex-wrap items-end gap-3" onSubmit={applyFilters}>
+              <label className="grid min-w-0 gap-1 text-sm" htmlFor="department-search">Search departments
               <input
+                id="department-search"
                 aria-label="Search departments"
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                placeholder="Search departments"
+                type="search"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                placeholder="Name or code"
                 value={searchInput}
                 onChange={(event) => {
                   const search = event.target.value;
@@ -223,29 +239,22 @@ export default function DepartmentList() {
                   setFilters((current) => ({ ...current, search }));
                 }}
               />
-              {isAdmin && <select
+              </label>
+              {isAdmin && <label className="grid gap-1 text-sm" htmlFor="department-status">Records<select
+                id="department-status"
                 aria-label="Filter department deletion status"
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 value={statusInput}
                 onChange={(event) => setStatusInput(event.target.value)}
               >
-                <option value="active">Active</option>
-                <option value="deleted">Deleted</option>
-                <option value="all">All</option>
-              </select>}
+                <option value="active">Active{counts ? ` (${counts.active})` : ""}</option>
+                <option value="deleted">Deleted{counts ? ` (${counts.deleted})` : ""}</option>
+                <option value="all">All{counts ? ` (${counts.all})` : ""}</option>
+              </select></label>}
               <button className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold" type="submit">
                 Search
               </button>
             </form>
-            {rights?.add && (
-              <button
-                className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white"
-                onClick={() => setActiveForm({ mode: "add", department: null })}
-                type="button"
-              >
-                Add department
-              </button>
-            )}
           </div>
 
           {state.kind === "loading" && <p className="p-6 text-sm text-slate-600">Loading departments...</p>}
@@ -255,25 +264,36 @@ export default function DepartmentList() {
               {departments.length === 0 ? (
                 <p className="p-6 text-sm text-slate-600">No departments found.</p>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="relative overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-slate-50 text-slate-600">
+                    <caption className="sr-only">Departments, descriptions and available record actions</caption>
+                    <thead className="text-slate-600">
                       <tr>
-                        <th className="px-4 py-3">Code</th>
-                        <th className="px-4 py-3">Name</th>
-                        <th className="px-4 py-3">Description</th>
-                        {isAdmin && <><th className="px-4 py-3">Status</th><th className="px-4 py-3">Stamp</th></>}
-                        <th className="px-4 py-3 text-right">Actions</th>
+                        <th className="px-4 py-3" scope="col">Department</th>
+                        <th className="px-4 py-3" scope="col">Description</th>
+                        {isAdmin && <th className="px-4 py-3" scope="col">Record</th>}
+                        <th className="px-4 py-3 text-right" scope="col">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
                       {departments.map((department) => (
                         <tr className={`border-t border-slate-100${department.is_deleted ? " bg-slate-100" : ""}`} key={department.id}>
-                          <td className="px-4 py-3 font-semibold">{department.code}</td>
-                          <td className="px-4 py-3">{department.name}</td>
-                          <td className="max-w-md px-4 py-3 text-slate-600">{department.description || "-"}</td>
-                          {isAdmin && <><td className="px-4 py-3">{department.is_deleted ? "Deleted" : "Active"}</td><td className="px-4 py-3">{department.stamp || "—"}</td></>}
+                          <th className="max-w-xs break-words px-4 py-4 font-semibold" scope="row">
+                            {department.name}
+                            <span className="record-secondary mt-1 block text-sm font-normal text-slate-600">{department.code}</span>
+                          </th>
+                          <td className="max-w-md break-words px-4 py-4 text-slate-600">{department.description || "—"}</td>
+                          {isAdmin && <td className="px-4 py-4">
+                            <span>{department.is_deleted ? "Deleted" : "Active"}</span>
+                            <details className="mt-2 max-w-xs">
+                              <summary className="cursor-pointer text-sm text-slate-600">Record details</summary>
+                              <dl className="record-secondary mt-3 space-y-1 break-words text-sm text-slate-600">
+                                <div><dt className="font-medium">Stamp</dt><dd>{department.stamp || "—"}</dd></div>
+                              </dl>
+                            </details>
+                          </td>}
                           <td className="px-4 py-3 text-right">
+                            <div className="row-actions flex flex-wrap justify-end gap-x-4 gap-y-2">
                             {department.is_deleted ? (
                               rights?.restore && (
                                 <button
@@ -288,7 +308,7 @@ export default function DepartmentList() {
                               <>
                                 {rights?.edit && (
                                   <button
-                                    className="mr-3 text-sm font-semibold text-indigo-700"
+                                    className="text-sm font-semibold text-teal-800"
                                     onClick={() => setActiveForm({ mode: "edit", department })}
                                     type="button"
                                   >
@@ -306,6 +326,7 @@ export default function DepartmentList() {
                                 )}
                               </>
                             )}
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -313,9 +334,9 @@ export default function DepartmentList() {
                   </table>
                 </div>
               )}
-              <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm">
                 <span>{total} department(s)</span>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-3">
                   <button disabled={page <= 1} onClick={() => setPage((current) => current - 1)} type="button">Previous</button>
                   <span>Page {page} of {pageCount}</span>
                   <button disabled={page >= pageCount} onClick={() => setPage((current) => current + 1)} type="button">Next</button>

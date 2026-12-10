@@ -7,6 +7,9 @@ import { isDeepStrictEqual } from 'node:util';
 import { expectedTables, quoteIdent, sha256 } from './public-snapshot.mjs';
 
 export const projectRef = 'yzdkyfdbgjyzfupmsjbx';
+// The original cutover receipts cover these exact 40 sources. Later releases
+// use the incremental upgrade operator; never reinterpret a prior receipt.
+export const baselineLastMigration = '20261211110000_payment_balance_compatibility.sql';
 export const legacyVersions = ['202610260001', ...Array.from({ length: 8 }, (_, i) => `20261027000${i + 1}`), '202611231300', '202611231400', '202612100001'];
 export const erpTables = ['audit_log', 'customer', 'department', 'employee', 'employee_job_history', 'erp_right_aliases', 'erp_rights', 'job', 'jobhistory', 'pricehist', 'product', 'product_prices', 'products', 'roles', 'sale', 'sale_detail', 'sale_payment', 'user_email_changes', 'user_modules', 'user_password_setup', 'user_rights', 'users'];
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -121,7 +124,7 @@ export function migrationStatements(source) {
 
 export async function loadMigrations() {
   const directory = join(root, 'supabase', 'migrations');
-  const files = (await readdir(directory)).filter((file) => file.endsWith('.sql')).sort();
+  const files = (await readdir(directory)).filter((file) => file.endsWith('.sql') && file <= baselineLastMigration).sort();
   if (files.length !== 40 || files.some((file) => !/^\d{14}_[a-z0-9_]+\.sql$/.test(file))) fail('Expected exactly 40 reviewed ERP migration files');
   const result = [];
   for (const file of files) {
@@ -143,7 +146,7 @@ const legacy = sqlArray(legacyVersions);
 
 // Only hashes and schema identities leave PostgreSQL. Never serialize raw rows,
 // Auth identities, migration bodies or pg_get_functiondef into a response.
-function stateSql(migrations) {
+export function stateSql(migrations, catalogueTables = expectedTables) {
   const tableData = expectedTables.map((name) => `SELECT '${name}'::text AS name,count(*)::text AS count,
     md5(coalesce(string_agg(rowtext,E'\\n' ORDER BY rowtext COLLATE "C"),'')) AS md5
     FROM (SELECT row_to_json(t)::text rowtext FROM public.${quoteIdent(name)} t) r`).join('\nUNION ALL\n');
@@ -166,7 +169,7 @@ function stateSql(migrations) {
         (SELECT jsonb_agg(jsonb_build_array(i.indexrelid,pg_get_indexdef(i.indexrelid),i.indisvalid,i.indisready) ORDER BY i.indexrelid) FROM pg_catalog.pg_index i WHERE i.indrelid=c.oid),
         (SELECT jsonb_agg(to_jsonb(p) ORDER BY p.polname) FROM pg_catalog.pg_policy p WHERE p.polrelid=c.oid),
         (SELECT jsonb_agg(jsonb_build_array(t.oid,pg_get_triggerdef(t.oid),to_jsonb(t)) ORDER BY t.tgname) FROM pg_catalog.pg_trigger t WHERE t.tgrelid=c.oid AND NOT t.tgisinternal))`)}
-      FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY(${oldNames})
+      FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY(${sqlArray(catalogueTables)})
     UNION ALL SELECT 'schema','public',n.oid::text,${hashSql('jsonb_build_array(n.nspowner,n.nspacl)')} FROM pg_catalog.pg_namespace n WHERE n.nspname='public'
     UNION ALL SELECT 'default-acl',d.oid::text,d.oid::text,${hashSql('to_jsonb(d)')} FROM pg_catalog.pg_default_acl d
       WHERE d.defaclnamespace=0 OR d.defaclnamespace='public'::regnamespace
@@ -182,7 +185,7 @@ function stateSql(migrations) {
     'tables',(SELECT coalesce(jsonb_agg(c.relname ORDER BY c.relname),'[]'::jsonb) FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind IN ('r','p','f')),
     'reference_tables',(SELECT coalesce(jsonb_agg(c.relname ORDER BY c.relname),'[]'::jsonb) FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='hope_reference' AND c.relkind IN ('r','p','f')),
     'fingerprints',(SELECT jsonb_agg(to_jsonb(f) ORDER BY name) FROM fingerprints f),
-    'objects',(SELECT jsonb_agg(to_jsonb(o) ORDER BY kind,key) FROM objects o),
+    'objects',(SELECT jsonb_agg(to_jsonb(o) ORDER BY kind COLLATE "C",key COLLATE "C") FROM objects o),
     'ledger',(SELECT jsonb_agg(to_jsonb(l) ORDER BY version) FROM ledger l))`;
 }
 const settings = `SET LOCAL lock_timeout='5s'; SET LOCAL statement_timeout='120s';

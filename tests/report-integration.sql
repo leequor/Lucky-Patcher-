@@ -163,8 +163,8 @@ INSERT INTO public.pricehist(prodcode, effdate, unitprice) VALUES
   ('P901', CURRENT_DATE + 1, 99.00), ('P901', CURRENT_DATE, 777.00),
   ('P902', '2026-10-01', 5.25), ('P903', '2026-10-01', 0.00);
 UPDATE public.pricehist SET is_deleted = true WHERE prodcode = 'P901' AND effdate = CURRENT_DATE;
-INSERT INTO public.customer(custno, custname, payterm) VALUES
-  ('C901', 'Report customer one', 'COD'), ('C902', 'Report customer two', 'COD');
+INSERT INTO public.customer(custno, custname, address, payterm) VALUES
+  ('C901', 'Report customer one', 'Fixture address', 'COD'), ('C902', 'Report customer two', 'Fixture address', 'COD');
 INSERT INTO public.sale(saleno, custno, salesperson_empno, saledate) VALUES
   ('S900001', 'C901', 'E901', '2026-11-01'), ('S900002', 'C902', 'E901', '2026-11-30'),
   ('S900003', 'C901', 'E901', '2026-11-15'), ('S900004', 'C901', 'E901', '2026-10-31'),
@@ -379,7 +379,7 @@ END $$;
 -- unchanged: round(0.5 * 0.29, 2) + round(0.5 * 0.29, 2) = 0.30, not 0.29.
 SELECT pg_temp.report_actor('bootstrap');
 RESET ROLE;
-INSERT INTO public.customer(custno, custname, payterm) VALUES ('C903', 'Report tie A', 'COD'), ('C904', 'Report tie B', 'COD');
+INSERT INTO public.customer(custno, custname, address, payterm) VALUES ('C903', 'Report tie A', 'Fixture address', 'COD'), ('C904', 'Report tie B', 'Fixture address', 'COD');
 INSERT INTO public.product(prodcode, description, unit) VALUES ('P906', 'Report decimal A', 'ea'), ('P907', 'Report decimal B', 'ea');
 INSERT INTO public.pricehist(prodcode, effdate, unitprice) VALUES ('P906', '2026-10-01', 0.29), ('P907', '2026-10-01', 0.29);
 INSERT INTO public.sale(saleno, custno, salesperson_empno, salesperson_id, saledate) VALUES

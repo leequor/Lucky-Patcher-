@@ -35,7 +35,7 @@ function text(node) {
 // Like the auth-form checks, run real compiled markup/handlers with only hook
 // scheduling and HTTP supplied. No browser, server or database is started.
 async function mount(name, props = {}, options = {}) {
-  const state = [], dependencies = [], effects = [], requests = [];
+  const state = [], dependencies = [], effects = [], requests = [], writes = [];
   let cursor = 0, effectCursor = 0, dirty = true, tree;
   const hooks = {
     Fragment: require("react").Fragment,
@@ -57,19 +57,23 @@ async function mount(name, props = {}, options = {}) {
     "./hr-confirm-dialog": "confirm-dialog", "./employee-form": "employee-form", "./employee-job-history": "employee-history",
     "./supabase-client": { getSupabaseClient: () => ({ auth: { getSession: async () => ({ data: { session: { access_token: "test-session" } } }) } }) },
   };
-  const fetch = async (url) => {
+  const fetch = async (url, init = {}) => {
     requests.push(String(url));
-    if (String(url).includes("options=1")) return Response.json({ error: "Options unavailable" }, { status: 503 });
+    if (["POST", "PATCH"].includes(init.method)) {
+      writes.push({ url: String(url), method: init.method, body: JSON.parse(init.body) });
+      return Response.json({ success: true });
+    }
+    if (String(url).includes("options=1")) return options.historyOptions ? Response.json(options.historyOptions) : Response.json({ error: "Options unavailable" }, { status: 503 });
     if (String(url).endsWith("/access")) return Response.json({ canViewEmployees: true });
     if (String(url).startsWith("/api/employees?")) return Response.json({ employees: [employee], total: 1, isAdmin: false });
-    return Response.json({ history, isAdmin: options.isAdmin ?? true, sourceDate: "2030-06-01" });
+    return Response.json({ history: options.history ?? history, isAdmin: options.isAdmin ?? true, sourceDate: "2030-06-01" });
   };
   const module = { exports: {} };
   new Function("require", "module", "exports", "fetch", components[name])(
     (id) => Object.hasOwn(imports, id) ? imports[id] : require(id), module, module.exports, fetch,
   );
   const ui = {
-    requests,
+    requests, writes,
     async flush() {
       for (let i = 0; i < 8; i++) {
         cursor = 0; effectCursor = 0; dirty = false;
@@ -127,4 +131,43 @@ test("history form errors span the existing grid without creating a tablet colum
   assert.ok(error);
   assert.match(error.props.className, /(?:^|\s)col-span-full(?:\s|$)/);
   assert.doesNotMatch(error.props.className, /sm:col-span-3/);
+});
+
+test("reveals bug: imported history edits retain Unspecified without reclassifying the action", async () => {
+  const imported = { id: "imported", effectiveDate: "2026-01-01", jobCode: "DEV", departmentCode: "ENG", action: "legacy", salary: "45.00" };
+  const ui = await mount("employee-job-history", { employee, rights: { historyView: true, historyEdit: true }, onAuthExpired() {} }, {
+    history: [imported], historyOptions: { jobs: [{ id: "DEV", code: "DEV", title: "Developer" }], departments: [{ id: "ENG", code: "ENG", name: "Engineering" }] },
+  });
+  ui.find((node) => node.type === "button" && text(node) === "Edit").props.onClick();
+  await ui.flush();
+  const action = ui.find((node) => node.props.id === "history-action");
+  assert.equal(action.props.value, "legacy");
+  const option = nodes(action).find((node) => node.type === "option" && node.props.value === "legacy");
+  assert.ok(option, "The original imported action must remain an available selected option");
+  assert.equal(text(option), "Unspecified (imported)");
+  ui.find((node) => node.props.id === "history-salary").props.onChange({ target: { value: "46.00" } });
+  await ui.flush();
+  await ui.find((node) => node.type === "form").props.onSubmit({ preventDefault() {} });
+  await ui.flush();
+  assert.deepEqual(ui.writes, [{ url: "/api/employees/E9001/history/imported", method: "PATCH", body: { effectiveDate: "2026-01-01", jobCode: "DEV", departmentCode: "ENG", action: "legacy", salary: "46.00" } }]);
+  assert.ok(text(ui.tree).includes("Job history updated."));
+});
+
+test("new and classified history forms cannot offer or submit an imported action", async () => {
+  for (const editing of [false, true]) {
+    const classified = { id: "classified", effectiveDate: "2026-01-01", jobCode: "DEV", departmentCode: "ENG", action: "salary", salary: "45.00" };
+    const ui = await mount("employee-job-history", { employee, rights: { historyView: true, historyAdd: true, historyEdit: true }, onAuthExpired() {} }, {
+      history: [classified], historyOptions: { jobs: [{ id: "DEV", code: "DEV" }], departments: [{ id: "ENG", code: "ENG" }] },
+    });
+    ui.find((node) => node.type === "button" && text(node) === (editing ? "Edit" : "Add job history")).props.onClick();
+    await ui.flush();
+    const action = ui.find((node) => node.props.id === "history-action");
+    assert.equal(nodes(action).some((node) => node.type === "option" && node.props.value === "legacy"), false);
+    action.props.onChange({ target: { value: "legacy" } });
+    await ui.flush();
+    await ui.find((node) => node.type === "form").props.onSubmit({ preventDefault() {} });
+    await ui.flush();
+    assert.equal(ui.writes.length, 0);
+    assert.ok(text(ui.tree).includes("Choose promotion, transfer, initial, or salary change."));
+  }
 });

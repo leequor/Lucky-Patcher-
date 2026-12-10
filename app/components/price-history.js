@@ -222,22 +222,24 @@ export default function PriceHistory({
     "mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
   const showForm = isFormOpen && (editingPrice ? rights.edit : rights.add);
   const showActions = rights.edit || rights.delete || rights.restore;
-  const columnCount = 2 + (rights.metadata ? 2 : 0) + (showActions ? 1 : 0);
+  const columnCount = 2 + (rights.metadata ? 1 : 0) + (showActions ? 1 : 0);
 
   return (
-    <section className="space-y-4 rounded-lg bg-slate-50 p-4 sm:p-5">
+    <section className="price-history min-w-0 space-y-4 rounded-lg bg-slate-50 p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-semibold text-slate-900">Price history</h3>
-          <p className="text-sm text-slate-600">{product.description}</p>
-          <p className="mt-1 text-sm font-medium text-slate-700">
-            Current price as of today: {formatAmount(product.current_price)}
-          </p>
+          <p className="record-secondary mt-1 text-sm text-slate-600">Dated prices for {product.description}.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <dl className="text-right text-sm">
+          <dt className="record-secondary text-slate-600">Current price as of today</dt>
+          <dd className="mt-1 tabular-nums text-slate-900">{formatAmount(product.current_price)}</dd>
+        </dl>
+      </div>
+      <div className="erp-toolbar flex flex-wrap items-end gap-3">
         {rights.metadata && <label className="text-sm font-medium">
           Price status
-          <select className="ml-2 rounded-lg border border-slate-300 bg-white px-3 py-2" value={status} onChange={(event) => {
+          <select className="mt-1 block rounded-lg border border-slate-300 bg-white px-3 py-2" value={status} onChange={(event) => {
             setStatus(event.target.value); setIsFormOpen(false); setPendingDelete(null);
           }}>
             <option value="active">Active ({counts.active})</option><option value="deleted">Deleted ({counts.deleted})</option><option value="all">All records ({counts.all})</option>
@@ -252,7 +254,6 @@ export default function PriceHistory({
             Add price
           </button>
         )}
-        </div>
       </div>
 
       {notice && (
@@ -374,13 +375,14 @@ export default function PriceHistory({
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-        <table className="min-w-[520px] w-full divide-y divide-slate-200 text-left text-sm">
-          <thead className="bg-white text-xs uppercase tracking-wide text-slate-500">
+      <div className="erp-table-panel min-w-0 overflow-x-auto rounded-lg border border-slate-200 bg-white" tabIndex={0} role="region" aria-label={`Price history for ${product.description}`}>
+        <table className="min-w-[420px] w-full divide-y divide-slate-200 text-left text-sm">
+          <caption className="sr-only">Dated prices for {product.description}</caption>
+          <thead className="text-xs text-slate-500">
             <tr>
               <th className="px-4 py-3 font-semibold" scope="col">Effective date</th>
               <th className="px-4 py-3 text-right font-semibold" scope="col">Amount</th>
-              {rights.metadata && <><th className="px-4 py-3 font-semibold" scope="col">Status</th><th className="px-4 py-3 font-semibold" scope="col">Stamp</th></>}
+              {rights.metadata && <th className="px-4 py-3 font-semibold" scope="col">Status</th>}
               {showActions && (
                 <th className="px-4 py-3 font-semibold" scope="col">Actions</th>
               )}
@@ -389,17 +391,23 @@ export default function PriceHistory({
           <tbody className="divide-y divide-slate-100">
             {prices.map((price) => (
               <tr key={price.id} className={price.is_deleted ? "bg-slate-100 text-slate-500" : ""}>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-700">
-                  {price.effective_date}
+                <th className="px-4 py-3 text-left font-normal text-slate-700" scope="row">
+                  <span className="text-sm">{price.effective_date}</span>
                   {price.scheduled && <span className="ml-2 rounded-full bg-blue-50 px-2 py-1 text-xs text-blue-700">Scheduled</span>}
-                </td>
+                  {rights.metadata && <details className="record-details mt-2">
+                    <summary className="cursor-pointer text-sm font-medium text-slate-600">Change details<span className="sr-only"> for price effective {price.effective_date}</span></summary>
+                    <dl className="record-secondary mt-3 text-sm text-slate-600">
+                      <dt className="font-medium">Stamp</dt><dd className="break-words">{price.stamp || "—"}</dd>
+                    </dl>
+                  </details>}
+                </th>
                 <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-900">
                   {formatAmount(price.amount)}
                 </td>
-                {rights.metadata && <><td className="px-4 py-3">{price.status}</td><td className="px-4 py-3 text-xs">{price.stamp || "—"}</td></>}
+                {rights.metadata && <td className="px-4 py-3">{price.status}</td>}
                 {showActions && (
                   <td className="px-4 py-3">
-                    <div className="flex gap-3">
+                    <div className="row-actions flex flex-wrap items-center gap-3">
                       {rights.edit && !price.is_deleted && (
                         <button
                           className="font-medium text-indigo-700 hover:text-indigo-900"

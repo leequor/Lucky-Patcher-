@@ -13,7 +13,8 @@ export async function PATCH(request, { params }) {
   let input;
   try { input = await request.json(); }
   catch { return Response.json({ error: "Submit valid job history details." }, { status: 400 }); }
-  const validation = validateEmployeeJobHistoryInput(input);
+  // The RPC locks the existing row and verifies that legacy is its original action.
+  const validation = validateEmployeeJobHistoryInput(input, {}, { allowLegacy: true });
   if (validation.errors) return Response.json({ error: "Check the highlighted job history fields.", errors: validation.errors }, { status: 422 });
   try {
     const { data, error } = await authorization.supabase.rpc("save_employee_history", {

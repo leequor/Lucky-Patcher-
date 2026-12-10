@@ -13,6 +13,17 @@ import "./report-print.css";
 const initialFilters = { startDate: "", endDate: "", limit: "10", employeeId: "" };
 const inputClass = "mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900";
 const buttonClass = "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 disabled:cursor-not-allowed disabled:opacity-50";
+const reportPurposes = {
+  "top-customers": "See which customers generated the most sales in the selected period.",
+  products: "Review the product catalogue with the price effective today.",
+  "top-products": "Compare products by sales amount in the selected period.",
+  "employees-active": "Review employees who have not separated from the company.",
+  "employees-all": "Review all non-deleted employees, including separated staff.",
+  "employee-history": "Review one employee’s dated jobs and departments.",
+  "top-sales": "Compare sales transactions by amount in the selected period.",
+  "balances-transactions": "Review each sales transaction’s total, payments and remaining balance.",
+  "balances-customers": "Review sales totals, payments and remaining balances by customer.",
+};
 
 export default function ReportList() {
   const router = useRouter();
@@ -176,26 +187,28 @@ export default function ReportList() {
   return (
     <main className="erp-page report-page min-h-screen bg-slate-100 px-5 py-6 text-slate-800 sm:px-8 lg:px-12">
       <div className="erp-page-content mx-auto max-w-7xl">
-        <div className="report-header mb-5 flex items-center justify-between gap-3">
-          <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Management reports</p><h1 className="mt-1 text-2xl font-bold text-slate-900">Reports</h1></div>
+        <header className="erp-page-header report-header mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div><h1 className="text-2xl font-semibold text-slate-900">Reports</h1><p className="mt-1 text-sm text-slate-600">Sales, product and employee reports, ready to review or print.</p></div>
           <Link className="text-sm font-semibold text-indigo-700" href="/">Dashboard</Link>
-        </div>
+        </header>
         {error && <p className="report-controls mb-4 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800" role="alert">{error}</p>}
         {rights === null ? (
           <div className="report-controls"><p role="status">{error ? "Report access is unavailable." : "Checking report access…"}</p>{error && <button className={`${buttonClass} mt-3`} type="button" onClick={() => setAccessAttempt((value) => value + 1)}>Retry access</button>}</div>
         ) : available.length === 0 ? (
           <p className="rounded-xl border border-slate-200 bg-white p-6">No reports assigned to your account.</p>
         ) : (
-          <section className="report-panel rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-            <form className="report-controls" onSubmit={generate}>
-              <div className="flex flex-wrap items-end gap-4">
-                <label className="min-w-56 flex-1 text-sm font-medium">Report<select className={inputClass} value={reportId} onChange={(event) => chooseReport(event.target.value)}>{available.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
-                {(report?.ranking || report?.dates) && <>
-                  <label className="text-sm font-medium">From date<input className={inputClass} type="date" min="0001-01-01" max={filters.endDate || "9999-12-31"} value={filters.startDate} onChange={(event) => changeFilter("startDate", event.target.value)} /></label>
-                  <label className="text-sm font-medium">To date<input className={inputClass} type="date" min={filters.startDate || "0001-01-01"} max="9999-12-31" value={filters.endDate} onChange={(event) => changeFilter("endDate", event.target.value)} /></label>
-                </>}
-                {report?.ranking && <label className="w-24 text-sm font-medium">Top N<input className={inputClass} type="number" min="1" max="100" step="1" required value={filters.limit} onChange={(event) => changeFilter("limit", event.target.value)} /></label>}
+          <section className="report-panel min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
+            <form className="report-controls space-y-5" onSubmit={generate}>
+              <div className="min-w-0">
+                <label className="block max-w-xl text-sm font-medium">Report<select className={inputClass} value={reportId} onChange={(event) => chooseReport(event.target.value)}>{available.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
+                <p className="record-secondary mt-2 max-w-2xl text-sm text-slate-600">{reportPurposes[reportId]}</p>
               </div>
+              {(report?.ranking || report?.dates) && <fieldset className="erp-toolbar flex min-w-0 flex-wrap items-end gap-4">
+                <legend className="mb-2 text-sm font-medium text-slate-700">Report filters</legend>
+                <label className="min-w-0 basis-40 flex-1 text-sm font-medium">From date<input className={inputClass} type="date" min="0001-01-01" max={filters.endDate || "9999-12-31"} value={filters.startDate} onChange={(event) => changeFilter("startDate", event.target.value)} /></label>
+                <label className="min-w-0 basis-40 flex-1 text-sm font-medium">To date<input className={inputClass} type="date" min={filters.startDate || "0001-01-01"} max="9999-12-31" value={filters.endDate} onChange={(event) => changeFilter("endDate", event.target.value)} /></label>
+                {report?.ranking && <label className="w-24 text-sm font-medium">Top N<input className={inputClass} type="number" min="1" max="100" step="1" required value={filters.limit} onChange={(event) => changeFilter("limit", event.target.value)} /></label>}
+              </fieldset>}
               {report?.employee && <fieldset className="mt-4 min-w-0 rounded-lg border border-slate-200 p-3">
                 <legend className="px-1 text-sm font-semibold">Choose an employee</legend>
                 <div className="flex flex-wrap items-end gap-3">
@@ -211,12 +224,12 @@ export default function ReportList() {
                 {optionsError && <p className="mt-2 text-sm text-rose-800" role="alert">{optionsError}</p>}
                 {options && <div className="mt-3 flex flex-wrap items-center gap-3 text-sm"><span>{options.total === 0 ? "No employees match this search." : `${options.total} employee(s) · Page ${options.page}`}</span><button className={buttonClass} type="button" disabled={optionsLoading || options.page <= 1} onClick={() => setOptionsQuery({ search: optionsQuery.search, page: options.page - 1 })}>Previous employees</button><button className={buttonClass} type="button" disabled={optionsLoading || options.page * options.pageSize >= options.total} onClick={() => setOptionsQuery({ search: optionsQuery.search, page: options.page + 1 })}>Next employees</button></div>}
               </fieldset>}
-              <div className="mt-4 flex flex-wrap items-center gap-3">
+              <div className="erp-toolbar flex flex-wrap items-center gap-3">
                 <button className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" type="submit" disabled={loading || (report?.employee && !filters.employeeId)}>Generate report</button>
                 <button className={buttonClass} type="button" disabled={!result || loading || Boolean(error) || preparingPrint || Boolean(unappliedFilters)} onClick={preparePrint}>Print / Save as PDF</button>
                 {preparingPrint && <><span role="status" className="text-sm">Preparing all filtered records for printing…</span><button className={buttonClass} type="button" onClick={cancelPrint}>Cancel print preparation</button></>}
-                <span className="text-xs text-slate-600">{unappliedFilters ? "Generate the report to apply your changes before printing." : "Print includes all filtered records. Choose “Save as PDF” in your browser’s print dialog."}</span>
               </div>
+              <p className="record-secondary text-xs text-slate-600">{unappliedFilters ? "Generate the report to apply your changes before printing." : "Print includes all filtered records. Choose “Save as PDF” in your browser’s print dialog."}</p>
               {printError && <p className="mt-3 text-sm text-rose-800" role="alert">{printError}</p>}
             </form>
             <div aria-live="polite" aria-busy={loading}>
@@ -253,13 +266,14 @@ function ReportContent({ result, complete = false }) {
 function ReportTable({ result }) {
   const columns = reportColumns(result.report, result.salaryVisible);
   const ranked = getReport(result.report).ranking;
-  return <div className="report-table-wrap mt-5 overflow-x-auto rounded-lg border border-slate-200" tabIndex={0} role="region" aria-label={`${result.title} table`}>
+  const numericColumns = ["unitPrice", "saleCount", "quantity", "revenue", "salary", "total", "paid", "balance"];
+  return <div className="erp-table-panel report-table-wrap mt-5 min-w-0 overflow-x-auto rounded-lg border border-slate-200" tabIndex={0} role="region" aria-label={`${result.title} table`}>
     <table className="w-full text-left text-sm">
       <caption className="sr-only">{result.title}</caption>
-      <thead className="bg-slate-50 text-slate-700"><tr>{ranked && <th className="px-3 py-3" scope="col">Rank</th>}{columns.map((column) => <th className="whitespace-nowrap px-3 py-3" scope="col" key={column.key}>{column.label}</th>)}</tr></thead>
+      <thead className="text-slate-700"><tr>{ranked && <th className="px-3 py-3 text-right" scope="col">Rank</th>}{columns.map((column) => <th className={`whitespace-nowrap px-3 py-3 font-medium ${numericColumns.includes(column.key) ? "text-right" : ""}`} scope="col" key={column.key}>{column.label}</th>)}</tr></thead>
       <tbody>{result.rows.map((row, index) => <tr className="border-t border-slate-100" key={row.id || row.code || row.transaction || row.customerCode || index}>
-        {ranked && <td className="px-3 py-3 font-semibold">{index + 1}</td>}
-        {columns.map((column) => <td className="break-words px-3 py-3" key={column.key}>{column.format(row[column.key], row)}</td>)}
+        {ranked && <td className="px-3 py-3 text-right tabular-nums">{index + 1}</td>}
+        {columns.map((column) => <td className={`px-3 py-3 ${numericColumns.includes(column.key) ? "whitespace-nowrap text-right tabular-nums" : "break-words"}`} key={column.key}>{column.format(row[column.key], row)}</td>)}
       </tr>)}</tbody>
     </table>
   </div>;

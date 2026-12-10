@@ -80,7 +80,7 @@ async function main() {
     }
 
     await asService(async (tx) => {
-      await tx.query("insert into public.customer(custno,custname,payterm) values ('B-C','Baseline buyer','COD')");
+      await tx.query("insert into public.customer(custno,custname,address,payterm) values ('B-C','Baseline buyer','Fixture address','COD')");
       await tx.query("insert into public.product(prodcode,description,unit) values ('B-P','Baseline item','box')");
       await tx.query(`insert into public.pricehist(prodcode,effdate,unitprice) values
         ('B-P','2020-01-01',12.50),('B-P','2021-01-01',15.00),('B-P','2099-01-01',99.00)`);
@@ -95,7 +95,7 @@ async function main() {
 
     const rejectCode = (operation, code) => assert.rejects(operation, (error) => error.code === code);
     await rejectCode(() => asService((tx) => tx.query(
-      "insert into public.customer(custno,custname) values ('B-C','Duplicate')"), actor), "23505");
+      "insert into public.customer(custno,custname,address,payterm) values ('B-C','Duplicate','Fixture address','COD')"), actor), "23505");
     await rejectCode(() => asService((tx) => tx.query(
       "insert into public.pricehist(prodcode,effdate,unitprice) values ('missing','2020-01-01',10)"), actor), "23503");
     await rejectCode(() => asService((tx) => tx.query(

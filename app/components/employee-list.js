@@ -17,6 +17,7 @@ export default function EmployeeList() {
   const [page, setPage] = useState(1);
   const [employees, setEmployees] = useState([]);
   const [total, setTotal] = useState(0);
+  const [counts, setCounts] = useState(null);
   const [canView, setCanView] = useState(null);
   const [rights, setRights] = useState(null);
   const [activeForm, setActiveForm] = useState(null);
@@ -108,6 +109,7 @@ export default function EmployeeList() {
 
     async function loadEmployees() {
       setState({ kind: "loading", message: "" });
+      setCounts(null);
       try {
         const response = await fetch(`/api/employees?${params}`, {
           cache: "no-store",
@@ -115,6 +117,7 @@ export default function EmployeeList() {
           signal: controller.signal,
         });
         const result = await response.json();
+        if (controller.signal.aborted) return;
         if (response.status === 401) {
           router.replace("/login");
           return;
@@ -122,10 +125,11 @@ export default function EmployeeList() {
         if (!response.ok) throw new Error(result.error || "Employees could not be loaded.");
         setEmployees(result.employees);
         setTotal(result.total);
+        setCounts(result.counts ?? null);
         setIsAdmin(result.isAdmin === true);
         setState({ kind: "ready", message: "" });
       } catch (error) {
-        if (error.name !== "AbortError") {
+        if (!controller.signal.aborted && error.name !== "AbortError") {
           setState({ kind: "error", message: error.message });
         }
       }
@@ -180,10 +184,11 @@ export default function EmployeeList() {
   if (state.kind === "forbidden") {
     return (
       <main className="erp-page mx-auto max-w-5xl px-5 py-10">
+        <h1 className="mb-4 text-2xl font-semibold">Employees</h1>
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-amber-900">
           {state.message}
         </p>
-        <Link className="mt-4 inline-block text-sm font-semibold text-indigo-700" href="/">
+        <Link className="mt-4 inline-block text-sm font-semibold text-teal-800" href="/">
           Back to dashboard
         </Link>
       </main>
@@ -195,15 +200,21 @@ export default function EmployeeList() {
   return (
     <main className="erp-page min-h-screen bg-slate-100 px-5 py-6 text-slate-800 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-5xl">
-        <div className="mb-5 flex items-center justify-between">
+        <header className="erp-page-header mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-              Human resources
-            </p>
-            <h1 className="mt-1 text-2xl font-bold text-slate-900">Employees</h1>
+            <h1 className="text-2xl font-semibold text-slate-900">Employees</h1>
+            <p className="mt-2 text-sm text-slate-600">Your people, their current assignments and employment records.</p>
           </div>
-          <Link className="text-sm font-semibold text-indigo-700" href="/">Dashboard</Link>
-        </div>
+          {rights?.add && (
+            <button
+              className="button-primary rounded-full px-4 py-2 text-sm font-semibold"
+              onClick={() => setActiveForm({ mode: "add", employee: null })}
+              type="button"
+            >
+              Add employee
+            </button>
+          )}
+        </header>
 
         {notice && (
           <p role="status" className="mb-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
@@ -227,13 +238,16 @@ export default function EmployeeList() {
           />
         )}
 
-        <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
-            <form className="flex flex-wrap gap-2" onSubmit={submitFilters}>
+        <section className="erp-table-panel bg-white">
+          <div className="erp-toolbar flex flex-wrap items-end justify-between gap-3 p-4">
+            <form className="flex min-w-0 flex-wrap items-end gap-3" onSubmit={submitFilters}>
+              <label className="grid min-w-0 gap-1 text-sm" htmlFor="employee-search">Search employees
               <input
+                id="employee-search"
                 aria-label="Search employees"
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                placeholder="Search employees"
+                type="search"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                placeholder="Name or employee number"
                 value={searchInput}
                 onChange={(event) => {
                   const search = event.target.value;
@@ -241,16 +255,18 @@ export default function EmployeeList() {
                   setFilters((current) => ({ ...current, search }));
                 }}
               />
-              {isAdmin && <select
+              </label>
+              {isAdmin && <label className="grid gap-1 text-sm" htmlFor="employee-status">Records<select
+                id="employee-status"
                 aria-label="Filter employee records by deletion status"
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 value={statusInput}
                 onChange={(event) => setStatusInput(event.target.value)}
               >
-                <option value="active">Not deleted</option>
-                <option value="deleted">Deleted</option>
-                <option value="all">All records</option>
-              </select>}
+                <option value="active">Not deleted{counts ? ` (${counts.active})` : ""}</option>
+                <option value="deleted">Deleted{counts ? ` (${counts.deleted})` : ""}</option>
+                <option value="all">All records{counts ? ` (${counts.all})` : ""}</option>
+              </select></label>}
               <button
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold"
                 type="submit"
@@ -258,15 +274,6 @@ export default function EmployeeList() {
                 Search
               </button>
             </form>
-            {rights?.add && (
-              <button
-                className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white"
-                onClick={() => setActiveForm({ mode: "add", employee: null })}
-                type="button"
-              >
-                Add employee
-              </button>
-            )}
           </div>
 
           {state.kind === "loading" && <p className="p-6 text-sm text-slate-600">Loading employees...</p>}
@@ -276,38 +283,45 @@ export default function EmployeeList() {
               {employees.length === 0 ? (
                 <p className="p-6 text-sm text-slate-600">No employees found.</p>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="relative overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-slate-50 text-slate-600">
+                    <caption className="sr-only">Employees, current assignments, employment status and available actions</caption>
+                    <thead className="text-slate-600">
                       <tr>
-                        <th className="px-4 py-3">Employee no.</th>
-                        <th className="px-4 py-3">Name</th>
-                        <th className="px-4 py-3">Gender / birth date</th>
-                        <th className="px-4 py-3">Hire date</th>
-                        <th className="px-4 py-3">Separation date</th>
-                        <th className="px-4 py-3">Employment</th>
-                        <th className="px-4 py-3">Current job / department</th>
-                        {isAdmin && <><th className="px-4 py-3">Record status</th><th className="px-4 py-3">Stamp</th></>}
-                        <th className="px-4 py-3 text-right">Actions</th>
+                        <th className="px-4 py-3" scope="col">Employee</th>
+                        <th className="px-4 py-3" scope="col">Current assignment</th>
+                        <th className="px-4 py-3" scope="col">Employment</th>
+                        <th className="px-4 py-3 text-right" scope="col">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
                       {employees.map((employee) => (
                         <Fragment key={employee.id}>
                         <tr className={`border-t border-slate-100${employee.is_deleted ? " bg-slate-100" : ""}`}>
-                          <td className="px-4 py-3 font-semibold">{employee.empno}</td>
-                          <td className="px-4 py-3">{employee.name || "-"}</td>
-                          <td className="px-4 py-3">{employee.gender} / {employee.birthdate || "—"}</td>
-                          <td className="px-4 py-3 text-slate-600">
-                            {employee.service_date || "-"}
+                          <th className="max-w-xs break-words px-4 py-4 font-semibold" scope="row">
+                            {employee.name || "—"}
+                            <span className="record-secondary mt-1 block text-sm font-normal text-slate-600">{employee.empno}</span>
+                            {isAdmin && <span className="record-secondary mt-1 block text-sm font-normal text-slate-600">Record: {employee.is_deleted ? "Deleted" : "Active"}</span>}
+                            <details className="mt-2 font-normal">
+                              <summary className="cursor-pointer text-sm text-slate-600">Record details<span className="sr-only"> for {employee.empno}</span></summary>
+                              <dl className="record-secondary mt-3 grid gap-2 text-sm text-slate-600">
+                                <div><dt className="font-medium">Gender</dt><dd>{employee.gender || "—"}</dd></div>
+                                <div><dt className="font-medium">Birth date</dt><dd>{employee.birthdate || "—"}</dd></div>
+                                <div><dt className="font-medium">Hire date</dt><dd>{employee.service_date || "—"}</dd></div>
+                                <div><dt className="font-medium">Separation date</dt><dd>{employee.separation_date || "—"}</dd></div>
+                                {isAdmin && <div><dt className="font-medium">Stamp</dt><dd className="break-words">{employee.stamp || "—"}</dd></div>}
+                              </dl>
+                            </details>
+                          </th>
+                          <td className="max-w-xs break-words px-4 py-4">
+                            {employee.current_job ? <>
+                              <span>{employee.current_job.jobtitle || employee.current_job.jobcode}</span>
+                              <span className="record-secondary mt-1 block text-sm text-slate-600">{employee.current_job.deptname || employee.current_job.deptcode || "No department"}</span>
+                            </> : <span className="text-slate-600">—</span>}
                           </td>
-                          <td className="px-4 py-3 text-slate-600">
-                            {employee.separation_date || "-"}
-                          </td>
-                          <td className="px-4 py-3 capitalize">{employee.employment_status}</td>
-                          <td className="px-4 py-3">{employee.current_job ? `${employee.current_job.jobtitle || employee.current_job.jobcode} / ${employee.current_job.deptname || employee.current_job.deptcode || "No department"}` : "—"}</td>
-                          {isAdmin && <><td className="px-4 py-3">{employee.is_deleted ? "Deleted" : "Active"}</td><td className="px-4 py-3">{employee.stamp || "—"}</td></>}
+                          <td className="px-4 py-4 capitalize">{employee.employment_status}</td>
                           <td className="px-4 py-3 text-right">
+                            <div className="row-actions flex flex-wrap justify-end gap-x-4 gap-y-2">
                             {employee.is_deleted ? (
                               rights?.restore && (
                                 <button
@@ -321,7 +335,7 @@ export default function EmployeeList() {
                             ) : (
                               <>
                                    <button
-                                     className="mr-3 text-sm font-semibold text-slate-700"
+                                      className="text-sm font-semibold text-slate-700"
                                      aria-expanded={expandedEmployee === employee.id}
                                      aria-controls={`employee-profile-${employee.id}`}
                                     onClick={() =>
@@ -334,14 +348,14 @@ export default function EmployeeList() {
                                      {expandedEmployee === employee.id ? "Hide profile" : "View profile"}
                                    </button>
                                 {rights?.edit && (
-                                  <button className="mr-3 text-sm font-semibold text-slate-700" type="button"
+                                   <button className="text-sm font-semibold text-slate-700" type="button"
                                     onClick={() => { setActionError(""); setSeparationDate(""); setPendingAction({ action: employee.separation_date ? "reinstate" : "separate", employee }); }}>
                                     {employee.separation_date ? "Reinstate" : "Separate"}
                                   </button>
                                 )}
                                 {rights?.edit && (
                               <button
-                                className="text-sm font-semibold text-indigo-700"
+                                className="text-sm font-semibold text-teal-800"
                                 onClick={() => setActiveForm({ mode: "edit", employee })}
                                 type="button"
                               >
@@ -350,7 +364,7 @@ export default function EmployeeList() {
                                 )}
                                 {rights?.delete && (
                                   <button
-                                    className="ml-3 text-sm font-semibold text-rose-700"
+                                    className="text-sm font-semibold text-rose-700"
                                     onClick={() => setPendingAction({ action: "delete", employee })}
                                     type="button"
                                   >
@@ -359,11 +373,12 @@ export default function EmployeeList() {
                                 )}
                               </>
                             )}
+                            </div>
                           </td>
                         </tr>
                         {expandedEmployee === employee.id && (
                           <tr className="border-t border-slate-100">
-                            <td id={`employee-profile-${employee.id}`} className="p-4" colSpan={isAdmin ? 10 : 8}>
+                            <td id={`employee-profile-${employee.id}`} className="p-4" colSpan={4}>
                               <EmployeeJobHistory
                                 accessToken={accessToken}
                                 employee={employee}
@@ -380,9 +395,9 @@ export default function EmployeeList() {
                   </table>
                 </div>
               )}
-              <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 text-sm">
                 <span>{total} employee(s)</span>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-3">
                   <button disabled={page <= 1} onClick={() => setPage((current) => current - 1)} type="button">
                     Previous
                   </button>

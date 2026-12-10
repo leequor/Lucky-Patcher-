@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { createDatabase } from "./erp-db.mjs";
 
-const fixtures = ["user-access-regression.sql", "catalogue-integrity.sql", "hr-database-regression.sql", "sale-integration.sql", "report-integration.sql"];
+const fixtures = ["user-access-regression.sql", "catalogue-integrity.sql", "hr-database-regression.sql", "sale-integration.sql", "report-integration.sql", "customer-required-database.sql"];
 const owner = "10000000-0000-4000-8000-000000000011";
 const reader = "10000000-0000-4000-8000-000000000012";
 
@@ -174,7 +174,7 @@ async function verifySeedsAndDashboard(database) {
       sum(total)::text AS revenue,sum(paid)::text AS collected,sum(balance)::text AS balance
       FROM public.erp_report_sale_totals`)).rows[0];
     assert.deepEqual({ sales: baseline.sales, open_sales: baseline.openSales, revenue: baseline.revenue, collected: baseline.collected, balance: baseline.balance }, totals);
-    await db.exec("INSERT INTO public.customer(custno,custname,payterm) VALUES('DASHQA','Dashboard reconciliation','COD')");
+    await db.exec("INSERT INTO public.customer(custno,custname,address,payterm) VALUES('DASHQA','Dashboard reconciliation','Fixture address','COD')");
     assert.equal((await summary()).customers, baseline.customers + 1);
     await asUser(owner, (tx) => tx.query("SELECT public.soft_delete_customer('DASHQA')"));
     assert.equal((await summary()).customers, baseline.customers);
