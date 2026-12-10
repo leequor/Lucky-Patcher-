@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="570" viewBox="0 0 1060 570" role="img" aria-labelledby="title desc">
+  <title id="title">Hope ERP interface hierarchy</title>
+  <desc id="desc">Layout intent: on desktop, labelled navigation sits beside a focused overview containing a single summary and three task groups. On mobile, navigation folds and groups stack. Detailed record screens retain their fields through tables and disclosures.</desc>
+  <rect width="1060" height="570" fill="#f4f6f2"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#24352c">
+    <text x="30" y="42" font-size="25" font-weight="600">Hope ERP: give every detail a place</text>
+    <text x="30" y="70" font-size="14" fill="#526357">Layout intent · source fields and actions stay available</text>
+    <rect x="30" y="100" width="700" height="420" rx="20" fill="white"/>
+    <rect x="30" y="100" width="142" height="420" rx="20" fill="#e5ebe2"/>
+    <text x="48" y="138" font-size="18" font-weight="600">Hope Inc.</text>
+    <text x="48" y="185" font-size="13">Overview</text>
+    <text x="48" y="230" font-size="13">Business</text>
+    <text x="48" y="270" font-size="13">People</text>
+    <text x="48" y="310" font-size="13">Administration</text>
+    <text x="196" y="144" font-size="26">Overview</text>
+    <text x="196" y="173" font-size="13" fill="#526357">A clear start to your workday.</text>
+    <rect x="196" y="196" width="508" height="75" rx="15" fill="#f3f6f1"/>
+    <text x="215" y="227" font-size="14" font-weight="600">One live business summary</text>
+    <text x="215" y="250" font-size="12" fill="#526357">Sales amount · balances · customers · products</text>
+    <g fill="#f3f6f1"><rect x="196" y="293" width="159" height="159" rx="15"/><rect x="371" y="293" width="159" height="159" rx="15"/><rect x="546" y="293" width="158" height="159" rx="15"/></g>
+    <g font-size="14" font-weight="600"><text x="212" y="322">Business</text><text x="387" y="322">People</text><text x="562" y="322">Administration</text></g>
+    <g font-size="12" fill="#526357"><text x="212" y="356">Sales</text><text x="212" y="387">Customers</text><text x="212" y="418">Products</text><text x="387" y="356">Employees</text><text x="387" y="387">Departments</text><text x="387" y="418">Job positions</text><text x="562" y="356">Reports</text><text x="562" y="387">User management</text><text x="562" y="418">Audit log</text></g>
+    <text x="196" y="486" font-size="12" fill="#526357">Secondary account details open when needed.</text>
+    <rect x="772" y="100" width="258" height="420" rx="24" fill="white"/>
+    <text x="790" y="134" font-size="13">Menu</text><text x="850" y="134" font-size="14">Overview</text>
+    <text x="792" y="182" font-size="24">Overview</text>
+    <rect x="790" y="204" width="222" height="75" rx="15" fill="#f3f6f1"/>
+    <text x="808" y="235" font-size="13">Summary in two columns</text>
+    <text x="808" y="258" font-size="12" fill="#526357">Honest values, readable units</text>
+    <rect x="790" y="296" width="222" height="124" rx="15" fill="#f3f6f1"/>
+    <text x="808" y="328" font-size="14" font-weight="600">Business</text><text x="808" y="360" font-size="12">Sales · Customers · Products</text><text x="808" y="395" font-size="12" fill="#526357">Other task groups stack below.</text>
+    <text x="792" y="458" font-size="12">Tables scroll inside their frame.</text><text x="792" y="484" font-size="12">All actions respect assigned rights.</text>
+    <text x="30" y="550" font-size="12" fill="#526357">Diagram describes information hierarchy, not a screenshot or a new source of business data.</text>
+  </g>
+</svg>

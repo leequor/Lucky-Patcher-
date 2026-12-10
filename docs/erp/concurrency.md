@@ -1,8 +1,9 @@
 # Local concurrency proof
 
 Verified on 2026-12-11: **platform ownership regression and 8/8 schedules passed**
-on PostgreSQL 17.12 after all 40 current migration files, using backend PIDs
-22160 and 20504. Migrations ran as actual `postgres` with `NOSUPERUSER`,
+on PostgreSQL 17.12 after all 42 migration files through the corrected
+password-setup release, using backend PIDs 15512 and 4068 on temporary port 55731.
+Migrations ran as actual `postgres` with `NOSUPERUSER`,
 `NOBYPASSRLS` and no membership in the platform Auth owner role. The seven lock schedules
 each observed exactly two clients and the real blocker before release; the
 numbering case observed two distinct uncommitted transaction IDs.
@@ -10,8 +11,16 @@ Cluster shutdown/data removal passed, with an independent OS check finding no
 owned PostgreSQL processes or fixture port listeners. Default `node --test`
 produced one explicit skip with a deliberately invalid binary path.
 
-- [Current ownership/concurrency evidence and 40-file migration SHA256 manifest](http://127.0.0.1:43179/open/f9464091-4fa8-4a2d-8caa-98c8b38118e4/result.json)
-- [Captured ownership/concurrency execution output](http://127.0.0.1:43179/open/bfb2cb4f-3c3b-4794-95fd-8b292817b642/hope-erp-concurrency-ownership-final.log)
+- [Ownership/concurrency evidence and 42-file migration SHA256 manifest](http://127.0.0.1:43179/open/65fb7f15-46d0-4f29-a538-79f7bcf9a0ca/result.json)
+- [Captured ownership/concurrency execution output](http://127.0.0.1:43179/open/49d13732-be27-41f0-bf67-e68df679e577/concurrency.log)
+
+Receipt SHA-256: `5b957e34c5b529bc03dd9b9d04717230a76f36e49932875443037a5115354948`.
+The coordinator and independent worker matched every one of those 42 source
+hashes, including corrected migration 42
+`aeb1901b57969c1c032652f08c265e27e241896bdfd31c34cf705726549a4a7a`.
+The earlier 41-file receipt with backends 13452/19936 remains historical.
+These eight schedules exercise business concurrency after migration 42;
+mail-reservation and password-clearing fixtures retain their separate evidence.
 
 The fixture legacy function OID 16421 and trigger OID 16422, definition hashes,
 owners/ACLs and enabled state remained identical. The existing synthetic Auth

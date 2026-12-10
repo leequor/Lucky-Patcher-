@@ -1,10 +1,89 @@
 # Hope ERP current release evidence
 
-**Software/database: deployed and verified within the stated scope. Full acceptance: HOLD** for remaining Git connection, mail/business workflow and human evidence. Final runtime fact cutoff: **2026-12-11 02:11:43 +08:00**, including post-activation data retention and fresh public HTTP checks. Coordinator session `ses_da066870effe3855FdKB31wul1`. The unchanged [historical acceptance map](acceptance-map.md) retains its exact citations and baseline findings. Its **91 IDs comprise 83 product assertions and eight grading rules**; all 91 receive dispositions below. The 120 workbook task cells remain separate process evidence.
+**Interface/reference-parity and password-setup database releases: committed and independently confirmed at 42 sources / 54 ledger entries; application deployment pending. Full acceptance: HOLD** for remaining mail/business workflow and human evidence. Coordinator session `ses_da066870effe3855FdKB31wul1`. The unchanged [historical acceptance map](acceptance-map.md) retains its exact citations and baseline findings. Its **91 IDs comprise 83 product assertions and eight grading rules**; all 91 receive dispositions below. The 120 workbook task cells remain separate process evidence.
 
 ![Evidence boundaries from references through local checks to hosted delivery and human records](release-evidence.svg)
 
-Deployed application source is **`f918c06e3554eec6e585d01cd5832116774444e6`**, published to `origin/feat/erp-design-20261210`; later documentation commits leave that runtime unchanged. CONC/QP/H-APPLY and FINAL-CATALOG match all 40 migration sources. The specialist compiled the inventory using local document/artifact checks; the coordinator appended directly observed runtime and owner-activation receipts. Separately dated build, fixture, provider, API and browser results retain their stated scopes. Draft [PR #302](https://github.com/leequor/Lucky-Patcher-/pull/302) references [issue #301](https://github.com/leequor/Lucky-Patcher-/issues/301) and requires teammate review.
+Currently deployed application source remains **`f918c06e3554eec6e585d01cd5832116774444e6`**. The candidate Auth source is committed as `64d46d7`, with immutable migration packaging in `9093a10`; deployment remains next. Draft [PR #302](https://github.com/leequor/Lucky-Patcher-/pull/302) references [issue #301](https://github.com/leequor/Lucky-Patcher-/issues/301), remains open/draft, requires teammate review and has no auto-merge request. The older register below retains its **02:11:43 +08:00** baseline cutoff; later evidence is explicitly separated here.
+
+## Interface and reference-parity verification
+
+| Key | Verified result | Boundary |
+|---|---|---|
+| REF-N | Final Node run: **264 passed, zero failed, six explicit infrastructure skips**, 270 tests. | Actual handlers/component contracts and synthetic boundaries; separate database/browser runs below cover their own layers. |
+| REF-DB | **41 migrations, six rollback domain fixtures, 41-right/module matrix, reference import/replay, seed replay and dashboard reconciliation passed.** Baseline rebuild also passed all 13 checks. | Local PGlite SQL; not hosted Auth, HTTP or email. Original 40 migration files unchanged. |
+| REF-CONC | **PostgreSQL 17.12, 41 migrations, all eight races and restricted platform ownership checks passed.** Backends 13452/19936; temporary cluster stopped and removed. | Real local overlapping transactions, not hosted concurrency. Receipt `hope-erp-concurrency/run-paxtlv/result.json`. |
+| REF-UI | Built app `nXw9IeVLn1IGcOUTlPCBZ`: **78 fixture browser checks, zero failures; 14 PDFs / 148 pages / 2,240 keys**. Separate parity run: 17 passing groups for elevated status counts, ordinary privacy, imported-history edit/reload and receipt metadata. | Synthetic Auth/API against real built React. The two failed salesperson-fallback groups correctly detected that this build predates the one-line label correction. |
+| REF-BUILD | Final rebuild **`7PUfQ462g46TJDdSDqkRT`** compiled successfully. Both final salesperson label groups passed against the served bundle: same-name employee numbers distinguish choices and unnamed fallback appears once. Final recovery/setup browser run **13/13 passed**, requiring the installed SDK to clear the fragment before the real form submits. | Other unchanged paths retain their earlier checked build provenance. Synthetic Auth/API; no actual mail delivery claim. |
+| REF-REVIEW | Independent final source review: **no findings** for the six-routine additive migration and incremental operator; targeted definition-drift and full ERP catalog/RLS/ACL preservation findings closed. Staged secret gate: **zero blockers/warnings**. | Source review and offline checks; PostgreSQL operator execution remains separately gated. |
+| REF-OP | Actual incremental operator on **PostgreSQL 17.12: 19/19 checks**, including ten committed drift cases, rollback restoration, 52→53 apply, already-applied detection and repeat-write denial. All 35 table fingerprints, Auth/legacy rows, original catalog/security objects and target routine identities/contracts retained. | Byte-identical operator/SQL through the real `main` with local psql; only the artifact directory is redirected. Hosted CLI transport remains a separate boundary. |
+| REF-HOST | Default fixed-target operator: fresh `reference-upgrade-QIgBpp` rollback rehearsal followed immediately by exact-receipt apply `reference-upgrade-T1Es6F`, **committed-verified / 53 entries** at `2026-12-10T19:42:19Z`. Coordinator independently checked receipt SHA-256 and ran a new `--preflight`: **already-applied / 53**. All 41 source entries match. | All 35 full row fingerprints and preserved catalogue/permission sections match; exactly six target bodies changed with routine identities/contracts retained. Fresh live additions remain intact. Receipt SHA-256 `5fcdc65b6d316244865eb438ad39fc096a26eaaa6764e17335652bfc656575ed`; [verified receipt](http://127.0.0.1:43179/open/6f3c6e65-ee62-4e20-9917-cc798658e6b2/receipt.json). |
+
+The additive migration closes required customer fields at the database boundary, search-scoped elevated counts, elevated-only payment stamps and edits that retain existing imported history actions. Salesperson numbers and labelled metadata disclosures are integrated. Source facts, financial snapshots, the personal owner and disabled QA identities remain preservation requirements. Current local logs are under `hope-erp-reference-final`; production role/PDF/workflow receipts will be recorded after the final deployment.
+
+The reported initial-setup `Bearer null` finding describes an older revision. The current form captures the verified recovery bearer in state before SDK URL cleanup and submits that state. The existing compiled-handler regression consumes the fragment before calling the real submit handler; both focused Auth files passed all 14 tests. The final browser run separately observed the installed SDK's actual fragment removal and successful setup POST in all six size/theme combinations.
+
+## Password-setup release verification
+
+The staged-delivery candidate passed a fresh **274-test Node run (zero failures,
+six explicit infrastructure skips)** and all **42 migrations / seven rollback
+domain fixtures**, including the full rights matrix and reference import/replay.
+The separate schema baseline passed 13 checks. The database results below now
+include the separately executed 53→54 hosted upgrade. Application deployment
+remains pending at this cutoff.
+
+- The corrected migration is SHA-256 `aeb1901b57969c1c032652f08c265e27e241896bdfd31c34cf705726549a4a7a`.
+  Its exact-false regression rejects a JSON null setup-progress result. The
+  earlier password-clearing regression fails on the original 41 sources and
+  passes after migration 42; activation requires a current nonblank Auth hash.
+- The author's actual English-ICU PostgreSQL 17.12 operator run passed **13
+  checks and four committed drift cases**, including rollback restoration,
+  apply/confirmation at entry 54 and preservation of all 35 existing row
+  fingerprints, Auth/legacy data and unrelated catalogue/security objects.
+  The coordinator independently checked the [receipt](http://127.0.0.1:43179/open/487bb54f-8322-4742-9896-397976366f99/result.json)
+  hash `ca01703c7eda16f059006ede609a2e5389d7f5003ead4b70adc15468a6090524`,
+  all four frozen source hashes, passing checks and completed cluster cleanup.
+  This is local execution through the real operator with a local transport.
+- Independent source review found no remaining defect in the corrected
+  migration, fixture or operator. The separately owned PostgreSQL 17.12 run
+  passed **42 migrations, ownership preservation and all eight business races**;
+  the coordinator independently matched all 42 hashes and the [receipt](http://127.0.0.1:43179/open/65fb7f15-46d0-4f29-a538-79f7bcf9a0ca/result.json)
+  SHA-256 `5b957e34c5b529bc03dd9b9d04717230a76f36e49932875443037a5115354948`.
+  Backends 15512/4068 and temporary port 55731 were cleaned up. This does not
+  duplicate the separate mail-specific operator proof.
+- Built app `eHIC8QEuBRrplKZFr7-om` passed **12 additional functional browser
+  scenarios** for pending/manual retry, denied retry and approval-mail failure,
+  at 1440/390 in light/dark. The installed SDK consumed the fragment before the
+  original verified bearer was reused; amber warnings survived actual React
+  list refresh and opener focus was retained. Ten source hashes and the result
+  hash were independently matched. [Browser summary](http://127.0.0.1:43179/open/ffa30547-228e-4f72-a022-0816706c24e9/summary.html).
+  Auth/API responses are synthetic; no inbox-delivery claim is made.
+- Commit `9093a10` pins migration bytes with `.gitattributes`. Twenty-two older
+  Git blobs needed only their existing historical CRLF/mixed endings retained;
+  no working migration source changed. All **41 committed blobs, index bytes
+  and checkout-filter bytes** now match the unchanged hosted-source files.
+  [Packaging proof](http://127.0.0.1:43179/open/54746a01-a0ea-4aec-b081-9d42f637727f/migration-byte-packaging.json).
+- Design source lint found **zero blockers/high findings** and three warnings
+  about existing token/card/label choices. Previously corrected phone overflow
+  and dialog focus findings remain historical; the current seven dialog
+  regressions pass and the latest local browser snapshots show no overflow.
+
+SMTP remains disabled in the last read-only provider inspection. No sender or
+delivery bypass was added. Normal confirmation/setup/recovery email and the
+isolated paid-HTTP journey remain separate acceptance requirements.
+
+The coordinator ran the actual fixed-target mail operator: hosted
+`mail-upgrade-yTaRfC` returned **rolled-back-verified / 53**. Its exact source
+manifest, baseline and generated transaction hash were independently checked
+before apply. `mail-upgrade-8Qt0KV` then returned **committed-verified / 54**.
+The [committed receipt](http://127.0.0.1:43179/open/2968deea-594e-4cbc-8313-788cd340273e/receipt.json)
+has SHA-256 `8d2bbd910c35c494ad713a6fae9c5819191f8523155b47dbb90bfba350754f6c`.
+A fresh independent `--preflight` at **2026-12-10T20:28:28.964Z** returned
+**already-applied / 54**; the affected/added routines and private table match
+the committed receipt. All 35 existing table fingerprints were preserved by
+the locked upgrade transaction, as were original sources and unrelated
+catalogue/security objects. No business row or Auth credential was a migration
+target. SMTP and deployed application behavior retain their separate gates.
 
 ## Evidence register and limits
 
@@ -100,7 +179,7 @@ Later safe [catalogue receipt](http://127.0.0.1:43179/open/b5a2e79b-6e41-4d54-ad
 | ID | Current source and bounded evidence | Remaining proof / disposition |
 |---|---|---|
 | C01 | QC/N +H-API82customers over2pages and H-UI live Admin list20visible/82total;User unassigned API403. | Filtered multi-page terms/search/status and ordinary granted-customer UI not fully exercised. |
-| C02 | SRC immutable code, normalized duplicate/terms/length checks; N validators and actual PATCH; QC inserts widened fields/source codes. | Real create/edit/reload, duplicate/blank DB parity and sale-link retention. Candidate leaves address/terms optional; reference-required-field disposition remains visible. |
+| C02 | Immutable code and normalized duplicate/terms/length checks retained. Reference-parity form/shared validator and actual handlers require address/terms; REF-DB verifies direct SQL INSERT/EDIT rejects null/blank values while no-op/lifecycle operations preserve imported missing facts. | Final hosted upgrade and marked create/edit/reload remain pending. The earlier optional-field mismatch is fixed in the candidate. |
 | C03 | SRC singular customer lifecycle plus declared-FK active-child guards; N lifecycle RPC/error mapping; QC delete/restore with no active sale. | Specific active-sale customer block and two-connection parent/child race, including legacy/current links. |
 | P01 | QC/QR price semantics; H-API57products over2pages/User product-report agreement; H-UI Admin/User57total list and390px themes pass. | Full live search/unit filter/no-price edge datasets not all exercised. |
 | P02 | SRC singular product CRUD, immutable identity, validated unit, independent history; N actual handlers. | Product create/edit/reload and proof history is unchanged across edit; populated upgrade is QP, not this UI proof. |

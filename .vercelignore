@@ -1,1 +1,4 @@
-.taste-skill/
+.taste-skill
+.taste-skill/**
+supabase/.temp
+supabase/.temp/**

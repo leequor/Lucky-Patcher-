@@ -103,3 +103,89 @@ Failures after artifact creation report the retained run directory. CLI failures
 The separate concurrency worker completed the PostgreSQL **17.12** ownership fixture on 2026-12-11 at 01:25 +08:00. Its [saved result](http://127.0.0.1:43179/open/dd5e539f-b870-4a1e-be14-8b06323c44f8/result.json) has SHA-256 `ec950951a01262f6cf884df54a26f8ccfb2aabc26f0b9848682bb1c6c63ef7f1`. The cutover worker independently reread that receipt and matched all **40** migration filenames/hashes against the current sources.
 
 All migrations succeeded as actual session/current role `postgres`, with superuser and BYPASSRLS disabled, no Auth-owner membership, and ordinary TRIGGER/REFERENCES privileges. Renaming the legacy Auth trigger failed with `42501`; original function OID `16421`, trigger OID `16422`, definitions, owner, ACL and enabled state matched before/after. The existing synthetic Auth row, including a nonempty opaque password hash, retained its complete row hash. New signup with hostile metadata created both the legacy profile and a pending ERP User requiring setup, no approval and five disabled modules; the existing Auth identity backfilled pending. The ERP function/trigger coexisted under their separate names. All eight concurrency schedules passed with seven observed lock barriers, and the temporary cluster was stopped and removed. This is local synthetic ownership/concurrency evidence; populated-snapshot preservation and hosted cutover execution have separate receipts and remain coordinator-owned.
+
+## Incremental reference workflow release
+
+The original cutover loader is frozen at the 40 sources ending in `20261211110000_payment_balance_compatibility.sql`. Use [erp-reference-upgrade.mjs](../../scripts/erp-reference-upgrade.mjs) for `20261211120000_reference_workflow_parity.sql`. It expects the 52 existing ledger entries and replaces only six reviewed routine definitions; it adds one ledger entry. It changes no business row, Auth credential or original migration source.
+
+```powershell
+node scripts/erp-reference-upgrade.mjs --preflight
+node scripts/erp-reference-upgrade.mjs --dry-run
+node scripts/erp-reference-upgrade.mjs --apply '<exact rolled-back-verified receipt.json>'
+```
+
+Artifacts use `reference-upgrade-*` directories under the same approved cutover root. Apply requires the exact reviewed source manifest, target project and rehearsal baseline. The SQL locks Auth, all original/ERP/reference tables and the ledger, then compares data hashes, table inventories, catalog/RLS/ACL/trigger hashes, legacy ledger entries and all routine contracts. It separately compares all six target definitions before replacement. After replacement it verifies preservation and the 53-entry ledger, then independently confirms either rollback or commit. An already-applied preflight checks all 41 source hashes and never resubmits a schema write. An uncertain transport outcome requires read-only reconciliation before any retry.
+
+The six replacements enforce required customer fields on create/edit, retain imported history actions on authorized edits, expose actual payment stamps only to elevated roles and return search-scoped elevated status counts for Sales, Employees, Jobs and Departments. Historical missing customer fields survive no-op and separate lifecycle operations. Imported rows, saved monetary values and unknown historical stamps stay intact. Local contract checks and independent source review passed; the release evidence records the separately observed PostgreSQL and hosted receipts.
+
+Preservation arrays use explicit `COLLATE "C"` ordering for schema identities and routine identities. This matches the original catalog's byte order even when production's default text collation treats punctuation differently; comparison scope and hashes are unchanged. The original mismatch was observed before any routine replacement, then the corrected read-only projection and hosted rollback rehearsal both passed.
+
+## Account email delivery
+
+The live project's read-only SMTP inspection on 2026-12-11 found custom SMTP
+disabled, with no host, port, sender address or username. The task's local and
+saved production environment files also contain no mail-provider configuration.
+Supabase's [built-in sender restrictions](https://supabase.com/docs/guides/auth/auth-smtp)
+limit delivery to project-team addresses. A successful Auth response accepts a
+request; it does not establish inbox delivery.
+
+Configure the operator's verified sender privately in the project's
+[SMTP settings](https://supabase.com/dashboard/project/yzdkyfdbgjyzfupmsjbx/auth/smtp):
+host, port, username, password, verified From address and sender name. Keep
+credentials out of Git, chat, evidence files and command arguments. Retain the
+production Site URL and `https://patchwork-production.vercel.app/**` redirect
+allowlist. The operator must verify sender/domain setup with the chosen provider
+and then check a real registration confirmation, approved password-setup link
+and ordinary recovery message. No automatic email-confirmation or password
+bypass substitutes for this delivery check.
+
+New registrations provide names and email first. After email confirmation and
+Superadmin approval, the recipient chooses a password through the one-time
+setup email; subsequent sign-ins reuse that email and password. Approval alone
+retains pending access. An accepted request still needs an observed email and
+successful setup before the normal journey can be marked verified.
+
+An unresolved mail attempt requires inspection before another send. Known
+provider rejection can release its matching reservation; a timeout or gateway
+failure may have reached the provider and must remain unresolved. Never clear
+or replace a pending attempt merely to force a retry. The account/version and
+token checks prevent a late response from restoring an outdated setup link.
+The release evidence records the separate database/application verification and
+the outstanding sender prerequisite.
+
+## Incremental password-setup release
+
+The original 41 source files and their 53 hosted ledger entries remain immutable.
+`.gitattributes` disables migration newline normalization so Git stores and
+checks out their exact existing bytes, including historical mixed line endings.
+Use `scripts/erp-mail-upgrade.mjs` for the additive
+`20261211130000_password_setup_delivery.sql` release:
+
+```powershell
+node scripts/erp-mail-upgrade.mjs --preflight
+node scripts/erp-mail-upgrade.mjs --dry-run
+node scripts/erp-mail-upgrade.mjs --apply '<exact rolled-back-verified receipt.json>'
+```
+
+The default is read-only preflight. The operator requires the fixed linked
+project, PostgreSQL 17.12, owner `postgres`, the exact 41-source baseline and an
+unchanged rehearsal receipt before applying entry 54. It preserves all 35
+existing table fingerprints and unrelated catalogue/security objects. The
+transaction adds one private reservation table and three authenticated,
+Superadmin-guarded delivery routines, replaces the three reviewed setup/Auth
+routine bodies, and revokes direct application use of the old issuance routine.
+Auth credentials and business rows are not migration targets.
+
+A setup request reserves without replacing the current application token,
+contacts the provider, then publishes only after acceptance and an unchanged
+account/setup state. Publication replay preserves progress. A known provider
+rejection cancels only its exact reservation; an uncertain outcome stays
+unresolved for operator inspection. Recovery verification that clears an Auth
+password cannot count as installing the recipient's chosen password. Completion
+also requires a current nonblank Auth hash and post-issuance password progress.
+
+Artifacts use `mail-upgrade-*` beneath the approved cutover root. A lost response
+requires a new read-only preflight and inspection of the retained artifacts;
+never retry a schema write blindly. This release changes no SMTP configuration
+and does not establish inbox delivery. Actual local and hosted outcomes belong
+in the release evidence after their commands finish.
