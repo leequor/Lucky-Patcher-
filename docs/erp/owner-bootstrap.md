@@ -1,5 +1,9 @@
 # Bootstrap the first ERP owner
 
+Current release state (2026-12-11): **Neko Chan / `nekochards@gmail.com` is an active Superadmin**, with setup completed and setup-required false. After the owner reported completing password recovery and supplied a signed-in screenshot, the guarded script activated the selected profile at `2026-12-10T18:02:53.124Z`; independent reads verified its database permissions, one activation audit and enabled guard/audit triggers. The complete Auth row, including the new personal credential, was unchanged during activation. Refresh the current browser or click **Check account status**. No personal password or session was captured. See [current release evidence](release-evidence.md) and its [verification diagram](release-evidence.svg).
+
+An active owner now exists. **Do not rerun the bootstrap to verify or manage this account**; use read-only checks and the normal Users workflow. The procedure below remains the reproducible first-owner runbook for another eligible, migrated environment.
+
 The database owner runs [bootstrap-erp-owner.sql](../../scripts/bootstrap-erp-owner.sql) through `psql` against an already migrated ERP database. It promotes exactly one **existing, email-confirmed Auth account with a matching ERP profile**. The operator supplies both its Auth UUID and email. There is no bootstrap HTTP endpoint, persistent function, account creation, password assignment or email delivery.
 
 ```text
@@ -100,4 +104,4 @@ node --max-old-space-size=128 --test --test-concurrency=1 tests/owner-bootstrap.
 
 These checks do not execute SQL. Primary must validate the script with `psql` on disposable migrated PostgreSQL: successful preview with no changed data/audits/triggers; rejected API/impersonated/nonowner sessions; missing/mismatched/unconfirmed identities; ineligible profiles; completion rejected with an empty/null Auth password; approval-only retaining the setup gate; successful explicit existing-password activation changing only the selected profile; both audit records and restored triggers; second-owner/repeated activation rejected; concurrent bootstrap attempts serialized; and an induced write/audit failure rolling back both promotion and trigger state. Test fixtures must remain outside this operator script.
 
-No account has been selected or created, email sent, SQL executed, PGlite started, build run or hosted state changed as part of this artifact work.
+The original specialist artifact work performed no account selection, email delivery or hosted mutation. The coordinator's later selected-owner activation is recorded at the top; this distinction preserves the original runbook's verification scope.

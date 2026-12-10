@@ -1,5 +1,30 @@
 # Lucky ERP deployment evidence audit
 
+Current delivery is recorded in [release-evidence.md](release-evidence.md). Production is now [Hope ERP](https://patchwork-production.vercel.app); the dated findings below describe the earlier baseline. [Current release verification diagram](release-evidence.svg).
+
+## Current production configuration — 2026-12-11
+
+Vercel project `prj_MeMzKoTCzVZLAT3Os2kYc1pdWl6B`, team `team_Qiz73f5QuUDfY7iOXA9LEZgo`, production deployment `dpl_7djveNWeyBjCA6vDRQRedzGYbc4f`, source `f918c06e3554eec6e585d01cd5832116774444e6`. The saved production environment and ignored `.vercel/project.json` retain the exact target across CLI restarts. Supabase `yzdkyfdbgjyzfupmsjbx` has 52 ledger entries and all 928 authoritative rows. The release evidence separates hosted checks, synthetic fixtures and remaining human gates.
+
+From this checkout, the supported direct deployment command is:
+
+```powershell
+node 'C:/Users/nekoc/AppData/Local/Temp/opencode/hope-erp-vercel/node_modules/vercel/dist/vc.js' deploy --prod --yes --project prj_MeMzKoTCzVZLAT3Os2kYc1pdWl6B --scope team_Qiz73f5QuUDfY7iOXA9LEZgo --global-config 'C:/Users/nekoc/AppData/Roaming/com.vercel.cli/Data' --non-interactive
+```
+
+Automatic Git deployment is blocked by Vercel HTTP 400: **“You need to add a Login Connection to your GitHub account first.”** The old Patchwork repository connection is disconnected; saved project readback is `gitLink=null`. The current deployed site remains live. Connect GitHub in the Vercel account's [login methods and connections](https://vercel.com/docs/accounts/create-an-account#login-methods-and-connections), grant Vercel access to `leequor/Lucky-Patcher-`, then run:
+
+```powershell
+$erpVercelCli = 'C:/Users/nekoc/AppData/Local/Temp/opencode/hope-erp-vercel/node_modules/vercel/dist/vc.js'
+node $erpVercelCli git connect 'https://github.com/leequor/Lucky-Patcher-.git' --project prj_MeMzKoTCzVZLAT3Os2kYc1pdWl6B --scope team_Qiz73f5QuUDfY7iOXA9LEZgo --yes
+if ($LASTEXITCODE -ne 0) { throw 'Git connection failed; inspect the saved project link.' }
+node $erpVercelCli project update prj_MeMzKoTCzVZLAT3Os2kYc1pdWl6B --git-branch feat/erp-design-20261210 --scope team_Qiz73f5QuUDfY7iOXA9LEZgo
+```
+
+Verify the saved repository and Production Branch in project settings before relying on push-triggered deployments. Feature-branch production tracking needs no commit or merge to `main`. These routing commands are prepared; the account-level connection still requires the owner.
+
+## Historical baseline audit
+
 **The actual ERP Vercel project, production domain and hosted Supabase project are not established by the inspected evidence. No deployment or database update is claimed.** Audit date: 2026-12-10. Source baseline: `46e387a201af21bca307ccbde9b8b3c83ecabfec`, branch `feat/erp-acceptance-20261210`.
 
 This is the dated baseline audit, not a current integration status record. Later prerequisite implementation and its bounded local SQL verification are recorded separately in [database-baseline.md](database-baseline.md). The user has already authorized database/Vercel updates once the intended target identity is verified; no additional permission gate is implied below. This delegated work still performs no hosted mutation.
