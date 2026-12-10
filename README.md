@@ -393,6 +393,29 @@ and add/edit dated price dialogs with scheduled-price handling.
 
 </details>
 
+### Sales screens
+<details>
+<summary><strong>12 · Sales entry and line items</strong> — 5 screens</summary>
+
+**Scope:** Sales screens for entering a sale and reviewing sales. The Sales directory has Sales, Payments and Customer balances tabs, summary cards (total sales, payments received, outstanding balance) and a directory with search by sale number or customer, a date filter and a payment status filter. Its columns are Sale / date, Customer, Total, Paid, Balance, Status (Paid, Partially paid) and Action (View), with pagination. The New sale screen has a sale information form (customer, sale date, customer reference, notes), a line items table (product, quantity, unit price, line total, remove) and a sale summary with line item count, units, total in PHP and Save sale and Cancel buttons. Its empty state shows "Start with a product" with an "Add line item" action and a disabled Save sale button. The filled state shows two line items and the calculated total. The validation state shows a message above the table and a highlighted quantity field when a quantity is zero, and Save sale stays disabled. The Sale details screen shows a partially paid sale with its line items, payment history and a sale balance (sale total, previously paid, amount due) with "Record payment" and "View customer balance" actions.
+
+#### Sales directory
+<img width="2003" height="1080" alt="S4 · UIX-01 · Sales directory" src="https://github.com/user-attachments/assets/fda4fd83-09bd-48c7-9442-763036b04e9f" />
+
+#### New sale · Empty
+<img width="2003" height="1080" alt="S4 · UIX-01 · New sale · Empty" src="https://github.com/user-attachments/assets/891b2a43-2e65-4365-b3c4-9e866545a12b" />
+
+#### New sale · Line items
+<img width="2003" height="1080" alt="S4 · UIX-01 · New sale · Line items" src="https://github.com/user-attachments/assets/9338636a-ead1-4a9b-871b-be1eb3722fc0" />
+
+#### New sale · Validation
+<img width="2003" height="1080" alt="S4 · UIX-01 · Sale validation" src="https://github.com/user-attachments/assets/4266b51b-b7bb-4cda-946c-e5f95201c932" />
+
+#### Sale details · Partial payment
+<img width="2003" height="1080" alt="S4 · UIX-01 · Sale details · Partial payment" src="https://github.com/user-attachments/assets/581b0b2b-f9ec-4064-a613-1d3df01d4963" />
+
+</details>
+
 ## Team workflow
 1. Pick an issue on the project board and move it to In Progress
 2. Create a branch (never work on main)
