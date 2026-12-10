@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="480" viewBox="0 0 1080 480" role="img" aria-labelledby="title desc">
+  <title id="title">Catalogue access and price authority</title>
+  <desc id="desc">Catalogue screens call authenticated APIs and gated SQL routines. Ordinary users receive active business fields. Admins can read deleted history and restore records. Legacy price history supplies dated prices; plural tables remain separate.</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8" fill="#475569"/></marker></defs>
+  <rect width="1080" height="480" fill="#f8fafc"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#0f172a">
+    <text x="36" y="40" font-size="23" font-weight="700">Catalogue access and price authority</text>
+    <g fill="white" stroke="#cbd5e1" stroke-width="2">
+      <rect x="36" y="75" width="240" height="105" rx="10"/>
+      <rect x="324" y="75" width="286" height="105" rx="10"/>
+      <rect x="666" y="75" width="372" height="105" rx="10"/>
+      <rect x="36" y="252" width="295" height="161" rx="10"/>
+      <rect x="379" y="252" width="317" height="161" rx="10"/>
+      <rect x="744" y="252" width="294" height="161" rx="10"/>
+    </g>
+    <g font-size="16">
+      <text x="54" y="105" font-weight="700">Customers / Products</text>
+      <text x="54" y="132">Typed search + filtered counts</text>
+      <text x="54" y="158">Forms / history / restore</text>
+      <text x="342" y="105" font-weight="700">Authenticated route handlers</text>
+      <text x="342" y="132">Independent action rights</text>
+      <text x="342" y="158">Calendar + exact money validation</text>
+      <text x="684" y="105" font-weight="700">Gated SQL RPCs + column privileges</text>
+      <text x="684" y="132">Active account / module / action</text>
+      <text x="684" y="158">Parent locks / unique day / actor audit</text>
+      <text x="54" y="284" font-weight="700">Ordinary User projection</text>
+      <text x="54" y="314">Active business records only</text>
+      <text x="54" y="344">No status / stamp / deleted fields</text>
+      <text x="54" y="374">No deleted/all enumeration</text>
+      <text x="397" y="284" font-weight="700">Admin projection</text>
+      <text x="397" y="314">Active / deleted / all + stamps</text>
+      <text x="397" y="344">Restore requires active parent</text>
+      <text x="397" y="374">Price day collision rolls back</text>
+      <text x="762" y="284" font-weight="700">Existing data retained</text>
+      <text x="762" y="314">customer / product / pricehist</text>
+      <text x="762" y="344">Latest active date ≤ requested date</text>
+      <text x="762" y="374">Plural tables stay independent</text>
+    </g>
+    <g fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M276 127H318"/><path d="M610 127H660"/>
+      <path d="M825 180V213H184V246"/><path d="M850 180V227H538V246"/>
+      <path d="M890 180V246"/>
+    </g>
+    <text x="36" y="450" font-size="14" fill="#475569">SQL, concurrency and rendered acceptance require the primary session's integrated verification.</text>
+  </g>
+</svg>
