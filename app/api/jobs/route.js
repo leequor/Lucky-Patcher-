@@ -1,6 +1,7 @@
 import { authorizeJobRight } from "../../lib/job-access";
-import { escapeJobSearch, parseJobListParams } from "../../lib/job-query.mjs";
+import { parseJobListParams } from "../../lib/job-query.mjs";
 import { validateJobInput } from "../../lib/job-validation.mjs";
+import { employeeMutationError } from "../../lib/employee-job-history-response.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,10 +13,7 @@ export async function GET(request) {
   }
 
   const { search, status, page, pageSize } = parsed.filters;
-  const authorization = await authorizeJobRight(
-    request,
-    status === "deleted" ? "restore" : "view",
-  );
+  const authorization = await authorizeJobRight(request, "view");
   if (authorization.response) return authorization.response;
 
   const firstRow = (page - 1) * pageSize;
@@ -26,40 +24,13 @@ export async function GET(request) {
     );
   }
 
-  const table = status === "active" ? "job_active" : "job";
-  let query = authorization.supabase
-    .from(table)
-    .select("id:jobcode, code:jobcode, title:jobtitle, description, is_deleted, stamp", {
-      count: "exact",
-    })
-    .order("jobtitle", { ascending: true })
-    .range(firstRow, firstRow + pageSize - 1);
-
-  if (status === "deleted") query = query.eq("is_deleted", true);
-
-  const safeSearch = escapeJobSearch(search);
-  if (safeSearch) {
-    const pattern = `*${safeSearch}*`;
-    query = query.or(
-      `jobcode.ilike.${pattern},jobtitle.ilike.${pattern},description.ilike.${pattern}`,
-    );
-  }
-
   try {
-    const { data, error, count } = await query;
-    if (error) {
-      console.error("Could not load job records.", error);
-      return Response.json(
-        { error: "Jobs could not be loaded. Please try again." },
-        { status: 500 },
-      );
-    }
-    return Response.json({
-      jobs: data || [],
-      total: count || 0,
-      page,
-      pageSize,
+    const { data, error } = await authorization.supabase.rpc("erp_list_hr_lookups", {
+      p_kind: "jobs", p_search: search, p_status: status, p_page: page, p_page_size: pageSize,
     });
+    if (error) return employeeMutationError(error, "Jobs could not be loaded.");
+    if (!Array.isArray(data?.jobs) || !Number.isSafeInteger(data?.total) || data.total < 0) return Response.json({ error: "Job list could not be verified." }, { status: 502 });
+    return Response.json({ ...data, page, pageSize });
   } catch (error) {
     console.error("Could not reach Supabase while loading jobs.", error);
     return Response.json(
@@ -89,15 +60,9 @@ export async function POST(request) {
   }
 
   try {
-    const { data, error } = await authorization.supabase
-      .from("job")
-      .insert({
-        jobcode: validation.value.code,
-        jobtitle: validation.value.title,
-        description: validation.value.description,
-      })
-      .select("id:jobcode, code:jobcode, title:jobtitle, description, is_deleted, stamp")
-      .single();
+    const { data, error } = await authorization.supabase.rpc("save_hr_job", {
+      p_id: null, p_details: validation.value,
+    });
 
     if (error?.code === "23505") {
       return Response.json(
@@ -109,10 +74,12 @@ export async function POST(request) {
       );
     }
     if (error) {
+      if (["42501", "23514"].includes(error.code)) return employeeMutationError(error);
       console.error("Could not create job.", error);
       return Response.json({ error: "Job could not be created." }, { status: 500 });
     }
-    return Response.json({ job: data }, { status: 201 });
+    if (!data?.success) return Response.json({ error: "Job could not be verified." }, { status: 502 });
+    return Response.json({ success: true }, { status: 201 });
   } catch (error) {
     console.error("Could not reach Supabase while creating a job.", error);
     return Response.json(

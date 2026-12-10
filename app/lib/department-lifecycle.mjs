@@ -49,7 +49,7 @@ export async function runDepartmentLifecycleAction(
       );
     }
     if (!data.success) {
-      if (data.code === "not_found") {
+      if (!data.code || data.code === "not_found") {
         return lifecycleErrorResponse({ code: "P0002" }, action);
       }
       if (data.code === "department_has_children") {

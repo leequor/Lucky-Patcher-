@@ -20,6 +20,9 @@ export async function runJobLifecycleAction(supabase, action, jobId) {
           { status: 404 },
         );
       }
+      if (error.code === "23503" || message.includes("job_has_children")) {
+        return Response.json({ error: "This job cannot be deleted while nondeleted history references it." }, { status: 409 });
+      }
       console.error(`Job ${action} lifecycle operation failed.`, error);
       return Response.json(
         { error: "The job could not be updated. Please try again." },
@@ -35,7 +38,7 @@ export async function runJobLifecycleAction(supabase, action, jobId) {
       );
     }
     if (!data.success) {
-      if (data.code === "not_found") {
+      if (!data.code || data.code === "not_found") {
         return Response.json(
           { error: "Job was not found or is not available." },
           { status: 404 },

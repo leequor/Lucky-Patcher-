@@ -6,14 +6,14 @@ import { Fragment, useEffect, useState } from "react";
 import { EMPLOYEE_PAGE_SIZE } from "../lib/employee-query.mjs";
 import EmployeeForm from "./employee-form";
 import EmployeeJobHistory from "./employee-job-history";
+import HrConfirmDialog from "./hr-confirm-dialog";
 import { getSupabaseClient } from "./supabase-client";
 
 export default function EmployeeList() {
   const router = useRouter();
   const [accessToken, setAccessToken] = useState("");
   const [searchInput, setSearchInput] = useState("");
-  const [roleInput, setRoleInput] = useState("all");
-  const [filters, setFilters] = useState({ search: "", role: "all", status: "active" });
+  const [filters, setFilters] = useState({ search: "", status: "active" });
   const [page, setPage] = useState(1);
   const [employees, setEmployees] = useState([]);
   const [total, setTotal] = useState(0);
@@ -28,6 +28,8 @@ export default function EmployeeList() {
   const [isMutating, setIsMutating] = useState(false);
   const [expandedEmployee, setExpandedEmployee] = useState(null);
   const [state, setState] = useState({ kind: "loading", message: "" });
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [separationDate, setSeparationDate] = useState("");
 
   useEffect(() => {
     const supabase = getSupabaseClient();
@@ -78,6 +80,7 @@ export default function EmployeeList() {
           historyAdd: result.canAddEmployeeHistory,
           historyEdit: result.canEditEmployeeHistory,
           historyDelete: result.canDeleteEmployeeHistory,
+          historyRestore: result.canRestoreEmployeeHistory,
         });
         if (!result.canViewEmployees) {
           setState({ kind: "forbidden", message: "You do not have the Employee view right." });
@@ -100,7 +103,6 @@ export default function EmployeeList() {
       page: String(page),
       pageSize: String(EMPLOYEE_PAGE_SIZE),
       search: filters.search,
-      role: filters.role,
       status: filters.status,
     });
 
@@ -120,6 +122,7 @@ export default function EmployeeList() {
         if (!response.ok) throw new Error(result.error || "Employees could not be loaded.");
         setEmployees(result.employees);
         setTotal(result.total);
+        setIsAdmin(result.isAdmin === true);
         setState({ kind: "ready", message: "" });
       } catch (error) {
         if (error.name !== "AbortError") {
@@ -135,7 +138,7 @@ export default function EmployeeList() {
   function submitFilters(event) {
     event.preventDefault();
     setPage(1);
-    setFilters({ search: searchInput.trim(), role: roleInput, status: statusInput });
+    setFilters({ search: searchInput.trim(), status: statusInput });
   }
 
   async function confirmAction() {
@@ -144,12 +147,16 @@ export default function EmployeeList() {
     setIsMutating(true);
     try {
       const isRestore = pendingAction.action === "restore";
-      const endpoint = isRestore
+      const isEmployment = ["separate", "reinstate"].includes(pendingAction.action);
+      const endpoint = isEmployment
+        ? `/api/employees/${encodeURIComponent(pendingAction.employee.id)}/employment`
+        : isRestore
         ? `/api/employees/${encodeURIComponent(pendingAction.employee.id)}/restore`
         : `/api/employees/${encodeURIComponent(pendingAction.employee.id)}`;
       const response = await fetch(endpoint, {
-        method: isRestore ? "POST" : "DELETE",
-        headers: { Authorization: `Bearer ${accessToken}` },
+        method: isRestore || isEmployment ? "POST" : "DELETE",
+        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+        ...(isEmployment ? { body: JSON.stringify({ action: pendingAction.action, separationDate }) } : {}),
       });
       const result = await response.json();
       if (response.status === 401) {
@@ -161,7 +168,7 @@ export default function EmployeeList() {
         return;
       }
       setPendingAction(null);
-      setNotice(isRestore ? "Employee restored." : "Employee moved to deleted records.");
+      setNotice(isEmployment ? (pendingAction.action === "separate" ? "Employment separation saved." : "Employment reinstated.") : isRestore ? "Employee restored; separation date preserved." : "Employee moved to deleted records; employment dates preserved.");
       setReloadKey((current) => current + 1);
     } catch {
       setActionError("We couldn't reach the server. Check your connection and try again.");
@@ -172,7 +179,7 @@ export default function EmployeeList() {
 
   if (state.kind === "forbidden") {
     return (
-      <main className="mx-auto max-w-5xl px-5 py-10">
+      <main className="erp-page mx-auto max-w-5xl px-5 py-10">
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-amber-900">
           {state.message}
         </p>
@@ -186,7 +193,7 @@ export default function EmployeeList() {
   const pageCount = Math.max(1, Math.ceil(total / EMPLOYEE_PAGE_SIZE));
 
   return (
-    <main className="min-h-screen bg-slate-100 px-5 py-6 text-slate-800 sm:px-8 lg:px-12">
+    <main className="erp-page min-h-screen bg-slate-100 px-5 py-6 text-slate-800 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-5xl">
         <div className="mb-5 flex items-center justify-between">
           <div>
@@ -199,13 +206,14 @@ export default function EmployeeList() {
         </div>
 
         {notice && (
-          <p className="mb-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          <p role="status" className="mb-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
             {notice}
           </p>
         )}
 
         {activeForm && (
           <EmployeeForm
+            key={activeForm.employee?.id || "new"}
             accessToken={accessToken}
             employee={activeForm.employee}
             mode={activeForm.mode}
@@ -223,29 +231,26 @@ export default function EmployeeList() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
             <form className="flex flex-wrap gap-2" onSubmit={submitFilters}>
               <input
+                aria-label="Search employees"
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 placeholder="Search employees"
                 value={searchInput}
-                onChange={(event) => setSearchInput(event.target.value)}
+                onChange={(event) => {
+                  const search = event.target.value;
+                  setSearchInput(search); setPage(1);
+                  setFilters((current) => ({ ...current, search }));
+                }}
               />
-              <select
-                className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                value={roleInput}
-                onChange={(event) => setRoleInput(event.target.value)}
-              >
-                <option value="all">All roles</option>
-                <option value="superadmin">Superadmin</option>
-                <option value="admin">Admin</option>
-                <option value="user">User</option>
-              </select>
-              <select
+              {isAdmin && <select
+                aria-label="Filter employee records by deletion status"
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 value={statusInput}
                 onChange={(event) => setStatusInput(event.target.value)}
               >
-                <option value="active">Active</option>
+                <option value="active">Not deleted</option>
                 <option value="deleted">Deleted</option>
-              </select>
+                <option value="all">All records</option>
+              </select>}
               <button
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold"
                 type="submit"
@@ -275,29 +280,35 @@ export default function EmployeeList() {
                   <table className="w-full text-left text-sm">
                     <thead className="bg-slate-50 text-slate-600">
                       <tr>
+                        <th className="px-4 py-3">Employee no.</th>
                         <th className="px-4 py-3">Name</th>
-                        <th className="px-4 py-3">Email</th>
-                        <th className="px-4 py-3">Role</th>
-                        <th className="px-4 py-3">Service date</th>
+                        <th className="px-4 py-3">Gender / birth date</th>
+                        <th className="px-4 py-3">Hire date</th>
                         <th className="px-4 py-3">Separation date</th>
+                        <th className="px-4 py-3">Employment</th>
+                        <th className="px-4 py-3">Current job / department</th>
+                        {isAdmin && <><th className="px-4 py-3">Record status</th><th className="px-4 py-3">Stamp</th></>}
                         <th className="px-4 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
                       {employees.map((employee) => (
                         <Fragment key={employee.id}>
-                        <tr className="border-t border-slate-100">
-                          <td className="px-4 py-3 font-semibold">{employee.name || "-"}</td>
-                          <td className="px-4 py-3">{employee.email || "-"}</td>
-                          <td className="px-4 py-3 capitalize">{employee.role}</td>
+                        <tr className={`border-t border-slate-100${employee.is_deleted ? " bg-slate-100" : ""}`}>
+                          <td className="px-4 py-3 font-semibold">{employee.empno}</td>
+                          <td className="px-4 py-3">{employee.name || "-"}</td>
+                          <td className="px-4 py-3">{employee.gender} / {employee.birthdate || "—"}</td>
                           <td className="px-4 py-3 text-slate-600">
                             {employee.service_date || "-"}
                           </td>
                           <td className="px-4 py-3 text-slate-600">
                             {employee.separation_date || "-"}
                           </td>
+                          <td className="px-4 py-3 capitalize">{employee.employment_status}</td>
+                          <td className="px-4 py-3">{employee.current_job ? `${employee.current_job.jobtitle || employee.current_job.jobcode} / ${employee.current_job.deptname || employee.current_job.deptcode || "No department"}` : "—"}</td>
+                          {isAdmin && <><td className="px-4 py-3">{employee.is_deleted ? "Deleted" : "Active"}</td><td className="px-4 py-3">{employee.stamp || "—"}</td></>}
                           <td className="px-4 py-3 text-right">
-                            {filters.status === "deleted" ? (
+                            {employee.is_deleted ? (
                               rights?.restore && (
                                 <button
                                   className="text-sm font-semibold text-emerald-700"
@@ -309,9 +320,10 @@ export default function EmployeeList() {
                               )
                             ) : (
                               <>
-                                {rights?.historyView && (
-                                  <button
-                                    className="mr-3 text-sm font-semibold text-slate-700"
+                                   <button
+                                     className="mr-3 text-sm font-semibold text-slate-700"
+                                     aria-expanded={expandedEmployee === employee.id}
+                                     aria-controls={`employee-profile-${employee.id}`}
                                     onClick={() =>
                                       setExpandedEmployee((current) =>
                                         current === employee.id ? null : employee.id,
@@ -319,7 +331,12 @@ export default function EmployeeList() {
                                     }
                                     type="button"
                                   >
-                                    {expandedEmployee === employee.id ? "Hide history" : "Job history"}
+                                     {expandedEmployee === employee.id ? "Hide profile" : "View profile"}
+                                   </button>
+                                {rights?.edit && (
+                                  <button className="mr-3 text-sm font-semibold text-slate-700" type="button"
+                                    onClick={() => { setActionError(""); setSeparationDate(""); setPendingAction({ action: employee.separation_date ? "reinstate" : "separate", employee }); }}>
+                                    {employee.separation_date ? "Reinstate" : "Separate"}
                                   </button>
                                 )}
                                 {rights?.edit && (
@@ -346,12 +363,13 @@ export default function EmployeeList() {
                         </tr>
                         {expandedEmployee === employee.id && (
                           <tr className="border-t border-slate-100">
-                            <td className="p-4" colSpan="6">
+                            <td id={`employee-profile-${employee.id}`} className="p-4" colSpan={isAdmin ? 10 : 8}>
                               <EmployeeJobHistory
                                 accessToken={accessToken}
                                 employee={employee}
                                 onAuthExpired={() => router.replace("/login")}
                                 rights={rights}
+                                onChanged={() => setReloadKey((current) => current + 1)}
                               />
                             </td>
                           </tr>
@@ -378,38 +396,14 @@ export default function EmployeeList() {
           )}
         </section>
         {pendingAction && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
-            <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-              <h2 className="text-lg font-semibold">
-                {pendingAction.action === "restore" ? "Restore employee?" : "Delete employee?"}
-              </h2>
-              <p className="mt-2 text-sm text-slate-600">
-                {pendingAction.employee.name || pendingAction.employee.email}
-              </p>
-              {actionError && <p className="mt-3 text-sm text-rose-700">{actionError}</p>}
-              <div className="mt-5 flex justify-end gap-3">
-                <button
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm"
-                  onClick={() => setPendingAction(null)}
-                  type="button"
-                >
-                  Cancel
-                </button>
-                <button
-                  className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
-                  disabled={isMutating}
-                  onClick={confirmAction}
-                  type="button"
-                >
-                  {isMutating
-                    ? "Working..."
-                    : pendingAction.action === "restore"
-                      ? "Restore"
-                      : "Delete"}
-                </button>
-              </div>
-            </div>
-          </div>
+          <HrConfirmDialog title={`${pendingAction.action[0].toUpperCase() + pendingAction.action.slice(1)} employee?`}
+            description={`${pendingAction.employee.name || pendingAction.employee.email}. ${["delete", "restore"].includes(pendingAction.action) ? "Employment dates are preserved." : "This changes employment only."}`}
+            action={pendingAction.action} busy={isMutating} error={actionError} onCancel={() => { setPendingAction(null); setActionError(""); }} onConfirm={confirmAction}>
+            {pendingAction.action === "separate" && <label className="mt-4 block text-sm" htmlFor="separation-action-date">Separation date
+              <input id="separation-action-date" type="date" required min={pendingAction.employee.service_date || undefined} value={separationDate}
+                className="mt-1 block w-full rounded-lg border px-3 py-2" disabled={isMutating} onChange={(event) => setSeparationDate(event.target.value)} />
+            </label>}
+          </HrConfirmDialog>
         )}
       </div>
     </main>

@@ -12,8 +12,8 @@ export function parseJobListParams(searchParams) {
   if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) {
     return { error: "Page size must be between 1 and 100." };
   }
-  if (!["active", "deleted"].includes(status)) {
-    return { error: "Status must be active or deleted." };
+  if (!["active", "deleted", "all"].includes(status)) {
+    return { error: "Status must be active, deleted or all." };
   }
   if (search.length > 100) {
     return { error: "Search must be 100 characters or fewer." };
@@ -23,5 +23,5 @@ export function parseJobListParams(searchParams) {
 }
 
 export function escapeJobSearch(search) {
-  return search.replaceAll("\\", "\\\\").replaceAll("*", "\\*").replaceAll("%", "\\%");
+  return search.replaceAll("\\", "\\\\").replaceAll("*", "\\*").replaceAll("%", "\\%").replaceAll("_", "\\_").replace(/[(),.\"]/g, " ");
 }

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DEPARTMENT_PAGE_SIZE } from "../lib/department-query.mjs";
 import DepartmentForm from "./department-form";
+import HrConfirmDialog from "./hr-confirm-dialog";
 import { getSupabaseClient } from "./supabase-client";
 
 export default function DepartmentList() {
@@ -13,6 +14,7 @@ export default function DepartmentList() {
   const [searchInput, setSearchInput] = useState("");
   const [statusInput, setStatusInput] = useState("active");
   const [filters, setFilters] = useState({ search: "", status: "active" });
+  const [isAdmin, setIsAdmin] = useState(false);
   const [page, setPage] = useState(1);
   const [departments, setDepartments] = useState([]);
   const [total, setTotal] = useState(0);
@@ -110,6 +112,7 @@ export default function DepartmentList() {
         if (!response.ok) throw new Error(result.error || "Departments could not be loaded.");
         setDepartments(result.departments);
         setTotal(result.total);
+        setIsAdmin(result.isAdmin === true);
         setState({ kind: "ready", message: "" });
       } catch (error) {
         if (error.name !== "AbortError") {
@@ -164,7 +167,7 @@ export default function DepartmentList() {
 
   if (state.kind === "forbidden") {
     return (
-      <main className="mx-auto max-w-5xl px-5 py-10">
+      <main className="erp-page mx-auto max-w-5xl px-5 py-10">
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-amber-900">
           {state.message}
         </p>
@@ -178,7 +181,7 @@ export default function DepartmentList() {
   const pageCount = Math.max(1, Math.ceil(total / DEPARTMENT_PAGE_SIZE));
 
   return (
-    <main className="min-h-screen bg-slate-100 px-5 py-6 text-slate-800 sm:px-8 lg:px-12">
+    <main className="erp-page min-h-screen bg-slate-100 px-5 py-6 text-slate-800 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-5xl">
         <div className="mb-5 flex items-center justify-between">
           <div>
@@ -192,6 +195,7 @@ export default function DepartmentList() {
 
         {activeForm && (
           <DepartmentForm
+            key={activeForm.department?.id || "new"}
             accessToken={accessToken}
             department={activeForm.department}
             mode={activeForm.mode}
@@ -209,19 +213,26 @@ export default function DepartmentList() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
             <form className="flex flex-wrap gap-2" onSubmit={applyFilters}>
               <input
+                aria-label="Search departments"
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 placeholder="Search departments"
                 value={searchInput}
-                onChange={(event) => setSearchInput(event.target.value)}
+                onChange={(event) => {
+                  const search = event.target.value;
+                  setSearchInput(search); setPage(1);
+                  setFilters((current) => ({ ...current, search }));
+                }}
               />
-              <select
+              {isAdmin && <select
+                aria-label="Filter department deletion status"
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 value={statusInput}
                 onChange={(event) => setStatusInput(event.target.value)}
               >
                 <option value="active">Active</option>
                 <option value="deleted">Deleted</option>
-              </select>
+                <option value="all">All</option>
+              </select>}
               <button className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold" type="submit">
                 Search
               </button>
@@ -251,17 +262,19 @@ export default function DepartmentList() {
                         <th className="px-4 py-3">Code</th>
                         <th className="px-4 py-3">Name</th>
                         <th className="px-4 py-3">Description</th>
+                        {isAdmin && <><th className="px-4 py-3">Status</th><th className="px-4 py-3">Stamp</th></>}
                         <th className="px-4 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
                       {departments.map((department) => (
-                        <tr className="border-t border-slate-100" key={department.id}>
+                        <tr className={`border-t border-slate-100${department.is_deleted ? " bg-slate-100" : ""}`} key={department.id}>
                           <td className="px-4 py-3 font-semibold">{department.code}</td>
                           <td className="px-4 py-3">{department.name}</td>
                           <td className="max-w-md px-4 py-3 text-slate-600">{department.description || "-"}</td>
+                          {isAdmin && <><td className="px-4 py-3">{department.is_deleted ? "Deleted" : "Active"}</td><td className="px-4 py-3">{department.stamp || "—"}</td></>}
                           <td className="px-4 py-3 text-right">
-                            {filters.status === "deleted" ? (
+                            {department.is_deleted ? (
                               rights?.restore && (
                                 <button
                                   className="text-sm font-semibold text-emerald-700"
@@ -313,30 +326,10 @@ export default function DepartmentList() {
         </section>
 
         {pendingAction && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
-            <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-              <h2 className="text-lg font-semibold">
-                {pendingAction.action === "restore" ? "Restore department?" : "Delete department?"}
-              </h2>
-              <p className="mt-2 text-sm text-slate-600">
-                {pendingAction.department.name} ({pendingAction.department.code})
-              </p>
-              {actionError && <p className="mt-3 text-sm text-rose-700">{actionError}</p>}
-              <div className="mt-5 flex justify-end gap-3">
-                <button className="rounded-lg border border-slate-300 px-4 py-2 text-sm" onClick={() => setPendingAction(null)} type="button">
-                  Cancel
-                </button>
-                <button
-                  className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
-                  disabled={isMutating}
-                  onClick={confirmAction}
-                  type="button"
-                >
-                  {isMutating ? "Working..." : pendingAction.action === "restore" ? "Restore" : "Delete"}
-                </button>
-              </div>
-            </div>
-          </div>
+          <HrConfirmDialog title={pendingAction.action === "restore" ? "Restore department?" : "Delete department?"}
+            description={`${pendingAction.department.name} (${pendingAction.department.code})`}
+            action={pendingAction.action === "restore" ? "Restore" : "Delete"} busy={isMutating} error={actionError}
+            onCancel={() => { setPendingAction(null); setActionError(""); }} onConfirm={confirmAction} />
         )}
       </div>
     </main>

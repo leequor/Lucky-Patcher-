@@ -25,7 +25,7 @@ describe("department list query", () => {
     );
     assert.equal(
       parseDepartmentListParams(new URLSearchParams({ status: "archived" })).error,
-      "Status must be active or deleted.",
+      "Status must be active, deleted or all.",
     );
   });
 

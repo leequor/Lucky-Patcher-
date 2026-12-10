@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { JOB_PAGE_SIZE } from "../lib/job-query.mjs";
 import JobForm from "./job-form";
+import HrConfirmDialog from "./hr-confirm-dialog";
 import { getSupabaseClient } from "./supabase-client";
 
 export default function JobList() {
@@ -13,6 +14,7 @@ export default function JobList() {
   const [searchInput, setSearchInput] = useState("");
   const [statusInput, setStatusInput] = useState("active");
   const [filters, setFilters] = useState({ search: "", status: "active" });
+  const [isAdmin, setIsAdmin] = useState(false);
   const [page, setPage] = useState(1);
   const [jobs, setJobs] = useState([]);
   const [total, setTotal] = useState(0);
@@ -108,6 +110,7 @@ export default function JobList() {
         if (!response.ok) throw new Error(result.error || "Jobs could not be loaded.");
         setJobs(result.jobs);
         setTotal(result.total);
+        setIsAdmin(result.isAdmin === true);
         setState({ kind: "ready", message: "" });
       } catch (error) {
         if (error.name !== "AbortError") {
@@ -162,7 +165,7 @@ export default function JobList() {
 
   if (state.kind === "forbidden") {
     return (
-      <main className="mx-auto max-w-5xl px-5 py-10">
+      <main className="erp-page mx-auto max-w-5xl px-5 py-10">
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-amber-900">
           {state.message}
         </p>
@@ -176,7 +179,7 @@ export default function JobList() {
   const pageCount = Math.max(1, Math.ceil(total / JOB_PAGE_SIZE));
 
   return (
-    <main className="min-h-screen bg-slate-100 px-5 py-6 text-slate-800 sm:px-8 lg:px-12">
+    <main className="erp-page min-h-screen bg-slate-100 px-5 py-6 text-slate-800 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-5xl">
         <div className="mb-5 flex items-center justify-between">
           <div>
@@ -196,6 +199,7 @@ export default function JobList() {
 
         {activeForm && (
           <JobForm
+            key={activeForm.job?.id || "new"}
             accessToken={accessToken}
             job={activeForm.job}
             mode={activeForm.mode}
@@ -213,19 +217,26 @@ export default function JobList() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
             <form className="flex flex-wrap gap-2" onSubmit={applyFilters}>
               <input
+                aria-label="Search jobs"
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 placeholder="Search jobs"
                 value={searchInput}
-                onChange={(event) => setSearchInput(event.target.value)}
+                onChange={(event) => {
+                  const search = event.target.value;
+                  setSearchInput(search); setPage(1);
+                  setFilters((current) => ({ ...current, search }));
+                }}
               />
-              <select
+              {isAdmin && <select
+                aria-label="Filter job deletion status"
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 value={statusInput}
                 onChange={(event) => setStatusInput(event.target.value)}
               >
                 <option value="active">Active</option>
                 <option value="deleted">Deleted</option>
-              </select>
+                <option value="all">All</option>
+              </select>}
               <button className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold" type="submit">
                 Search
               </button>
@@ -255,17 +266,19 @@ export default function JobList() {
                         <th className="px-4 py-3">Code</th>
                         <th className="px-4 py-3">Title</th>
                         <th className="px-4 py-3">Description</th>
+                        {isAdmin && <><th className="px-4 py-3">Status</th><th className="px-4 py-3">Stamp</th></>}
                         <th className="px-4 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody>
                       {jobs.map((job) => (
-                        <tr className="border-t border-slate-100" key={job.id}>
+                        <tr className={`border-t border-slate-100${job.is_deleted ? " bg-slate-100" : ""}`} key={job.id}>
                           <td className="px-4 py-3 font-semibold">{job.code}</td>
                           <td className="px-4 py-3">{job.title}</td>
                           <td className="max-w-md px-4 py-3 text-slate-600">{job.description || "-"}</td>
+                          {isAdmin && <><td className="px-4 py-3">{job.is_deleted ? "Deleted" : "Active"}</td><td className="px-4 py-3">{job.stamp || "—"}</td></>}
                           <td className="px-4 py-3 text-right">
-                            {filters.status === "deleted" ? (
+                            {job.is_deleted ? (
                               rights?.restore && (
                                 <button
                                   className="text-sm font-semibold text-emerald-700"
@@ -321,38 +334,10 @@ export default function JobList() {
         </section>
 
         {pendingAction && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4">
-            <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-              <h2 className="text-lg font-semibold">
-                {pendingAction.action === "restore" ? "Restore job?" : "Delete job?"}
-              </h2>
-              <p className="mt-2 text-sm text-slate-600">
-                {pendingAction.job.title} ({pendingAction.job.code})
-              </p>
-              {actionError && <p className="mt-3 text-sm text-rose-700">{actionError}</p>}
-              <div className="mt-5 flex justify-end gap-3">
-                <button
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm"
-                  onClick={() => setPendingAction(null)}
-                  type="button"
-                >
-                  Cancel
-                </button>
-                <button
-                  className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
-                  disabled={isMutating}
-                  onClick={confirmAction}
-                  type="button"
-                >
-                  {isMutating
-                    ? "Working..."
-                    : pendingAction.action === "restore"
-                      ? "Restore"
-                      : "Delete"}
-                </button>
-              </div>
-            </div>
-          </div>
+          <HrConfirmDialog title={pendingAction.action === "restore" ? "Restore job?" : "Delete job?"}
+            description={`${pendingAction.job.title} (${pendingAction.job.code})`}
+            action={pendingAction.action === "restore" ? "Restore" : "Delete"} busy={isMutating} error={actionError}
+            onCancel={() => { setPendingAction(null); setActionError(""); }} onConfirm={confirmAction} />
         )}
       </div>
     </main>

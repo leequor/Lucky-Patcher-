@@ -1,9 +1,7 @@
 import { authorizeDepartmentRight } from "../../lib/department-access";
-import {
-  escapeDepartmentSearch,
-  parseDepartmentListParams,
-} from "../../lib/department-query.mjs";
+import { parseDepartmentListParams } from "../../lib/department-query.mjs";
 import { validateDepartmentInput } from "../../lib/department-validation.mjs";
+import { employeeMutationError } from "../../lib/employee-job-history-response.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,10 +13,7 @@ export async function GET(request) {
   }
 
   const { search, status, page, pageSize } = parsed.filters;
-  const authorization = await authorizeDepartmentRight(
-    request,
-    status === "deleted" ? "restore" : "view",
-  );
+  const authorization = await authorizeDepartmentRight(request, "view");
   if (authorization.response) return authorization.response;
 
   const firstRow = (page - 1) * pageSize;
@@ -32,42 +27,13 @@ export async function GET(request) {
     );
   }
 
-  const table = status === "active" ? "department_active" : "department";
-  let query = authorization.supabase
-    .from(table)
-    .select(
-      "id:deptcode, code:deptcode, name:deptname, description, is_deleted, stamp",
-      { count: "exact" },
-    )
-    .order("deptname", { ascending: true })
-    .range(firstRow, firstRow + pageSize - 1);
-
-  if (status === "deleted") query = query.eq("is_deleted", true);
-
-  const safeSearch = escapeDepartmentSearch(search);
-  if (safeSearch) {
-    const pattern = `*${safeSearch}*`;
-    query = query.or(
-      `deptcode.ilike.${pattern},deptname.ilike.${pattern},description.ilike.${pattern}`,
-    );
-  }
-
   try {
-    const { data, error, count } = await query;
-    if (error) {
-      console.error("Could not load department records.", error);
-      return Response.json(
-        { error: "Departments could not be loaded. Please try again." },
-        { status: 500 },
-      );
-    }
-
-    return Response.json({
-      departments: data || [],
-      total: count || 0,
-      page,
-      pageSize,
+    const { data, error } = await authorization.supabase.rpc("erp_list_hr_lookups", {
+      p_kind: "departments", p_search: search, p_status: status, p_page: page, p_page_size: pageSize,
     });
+    if (error) return employeeMutationError(error, "Departments could not be loaded.");
+    if (!Array.isArray(data?.departments) || !Number.isSafeInteger(data?.total) || data.total < 0) return Response.json({ error: "Department list could not be verified." }, { status: 502 });
+    return Response.json({ ...data, page, pageSize });
   } catch (error) {
     console.error("Could not reach Supabase while loading departments.", error);
     return Response.json(
@@ -97,17 +63,9 @@ export async function POST(request) {
   }
 
   try {
-    const { data, error } = await authorization.supabase
-      .from("department")
-      .insert({
-        deptcode: validation.value.code,
-        deptname: validation.value.name,
-        description: validation.value.description,
-      })
-      .select(
-        "id:deptcode, code:deptcode, name:deptname, description, is_deleted, stamp",
-      )
-      .single();
+    const { data, error } = await authorization.supabase.rpc("save_hr_department", {
+      p_id: null, p_details: validation.value,
+    });
 
     if (error?.code === "23505") {
       return Response.json(
@@ -119,6 +77,7 @@ export async function POST(request) {
       );
     }
     if (error) {
+      if (["42501", "23514"].includes(error.code)) return employeeMutationError(error);
       console.error("Could not create department.", error);
       return Response.json(
         { error: "Department could not be created." },
@@ -126,7 +85,8 @@ export async function POST(request) {
       );
     }
 
-    return Response.json({ department: data }, { status: 201 });
+    if (!data?.success) return Response.json({ error: "Department could not be verified." }, { status: 502 });
+    return Response.json({ success: true }, { status: 201 });
   } catch (error) {
     console.error("Could not reach Supabase while creating a department.", error);
     return Response.json(

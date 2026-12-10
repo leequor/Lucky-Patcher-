@@ -11,22 +11,23 @@ describe("employee list query", () => {
       page: "2",
       pageSize: "20",
       search: " Admin ",
-      role: "admin",
       status: "deleted",
     });
     assert.deepEqual(parseEmployeeListParams(params), {
-      filters: { search: "Admin", role: "admin", status: "deleted", page: 2, pageSize: 20 },
+      filters: { search: "Admin", status: "deleted", page: 2, pageSize: 20 },
     });
   });
 
-  it("rejects invalid pagination and role", () => {
+  it("ignores legacy login-role filters for standalone employee records", () => {
+    assert.deepEqual(parseEmployeeListParams(new URLSearchParams({ role: "admin" })), {
+      filters: { search: "", status: "active", page: 1, pageSize: 20 },
+    });
+  });
+
+  it("rejects invalid pagination", () => {
     assert.equal(
       parseEmployeeListParams(new URLSearchParams({ page: "0" })).error,
       "Page must be a positive integer.",
-    );
-    assert.equal(
-      parseEmployeeListParams(new URLSearchParams({ role: "guest" })).error,
-      "Choose a valid employee role.",
     );
   });
 

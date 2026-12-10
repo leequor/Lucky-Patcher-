@@ -33,19 +33,10 @@ export async function PATCH(request, { params }) {
   }
 
   try {
-    const { data, error } = await authorization.supabase
-      .from("department")
-      .update({
-        deptcode: validation.value.code,
-        deptname: validation.value.name,
-        description: validation.value.description,
-        stamp: new Date().toISOString(),
-      })
-      .eq("deptcode", id)
-      .select(
-        "id:deptcode, code:deptcode, name:deptname, description, is_deleted, stamp",
-      )
-      .maybeSingle();
+    if (validation.value.code !== id) return Response.json({ error: "Department code cannot be changed." }, { status: 422 });
+    const { data, error } = await authorization.supabase.rpc("save_hr_department", {
+      p_id: id, p_details: validation.value,
+    });
 
     if (error?.code === "23505") {
       return Response.json(
@@ -57,20 +48,23 @@ export async function PATCH(request, { params }) {
       );
     }
     if (error) {
+      if (error.code === "P0002") return Response.json({ error: "Department was not found." }, { status: 404 });
+      if (error.code === "42501") return Response.json({ error: "Department edit right is required." }, { status: 403 });
+      if (error.code === "23514") return Response.json({ error: "Check the department fields." }, { status: 422 });
       console.error("Could not update department.", error);
       return Response.json(
         { error: "Department could not be updated." },
         { status: 500 },
       );
     }
-    if (!data) {
+    if (!data?.success) {
       return Response.json(
         { error: "Department was not found or is not available." },
         { status: 404 },
       );
     }
 
-    return Response.json({ department: data });
+    return Response.json({ success: true });
   } catch (error) {
     console.error("Could not reach Supabase while updating a department.", error);
     return Response.json(
