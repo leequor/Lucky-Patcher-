@@ -1,4 +1,3 @@
-
 ## Overview
 
 This repository contains the Hope Inc. ERP base application, built with Next.js App Router, JavaScript, Tailwind CSS, and Supabase.
@@ -390,6 +389,84 @@ and add/edit dated price dialogs with scheduled-price handling.
 
 #### Job timeline components
 <img width="2003" height="1080" alt="S3 · Day 4 · Job timeline components" src="https://github.com/user-attachments/assets/d1d0da23-a00c-4147-b7ed-8fede8d362ff" />
+
+</details>
+
+### Sales screens
+<details>
+<summary><strong>12 · Sales entry and line items</strong> — 5 screens</summary>
+
+**Scope:** Sales screens for entering a sale and reviewing sales. The Sales directory has Sales, Payments and Customer balances tabs, summary cards (total sales, payments received, outstanding balance) and a directory with search by sale number or customer, a date filter and a payment status filter. Its columns are Sale / date, Customer, Total, Paid, Balance, Status (Paid, Partially paid) and Action (View), with pagination. The New sale screen has a sale information form (customer, sale date, customer reference, notes), a line items table (product, quantity, unit price, line total, remove) and a sale summary with line item count, units, total in PHP and Save sale and Cancel buttons. Its empty state shows "Start with a product" with an "Add line item" action and a disabled Save sale button. The filled state shows two line items and the calculated total. The validation state shows a message above the table and a highlighted quantity field when a quantity is zero, and Save sale stays disabled. The Sale details screen shows a partially paid sale with its line items, payment history and a sale balance (sale total, previously paid, amount due) with "Record payment" and "View customer balance" actions.
+
+#### Sales directory
+<img width="2003" height="1080" alt="S4 · UIX-01 · Sales directory" src="https://github.com/user-attachments/assets/fda4fd83-09bd-48c7-9442-763036b04e9f" />
+
+#### New sale · Empty
+<img width="2003" height="1080" alt="S4 · UIX-01 · New sale · Empty" src="https://github.com/user-attachments/assets/891b2a43-2e65-4365-b3c4-9e866545a12b" />
+
+#### New sale · Line items
+<img width="2003" height="1080" alt="S4 · UIX-01 · New sale · Line items" src="https://github.com/user-attachments/assets/9338636a-ead1-4a9b-871b-be1eb3722fc0" />
+
+#### New sale · Validation
+<img width="2003" height="1080" alt="S4 · UIX-01 · Sale validation" src="https://github.com/user-attachments/assets/4266b51b-b7bb-4cda-946c-e5f95201c932" />
+
+#### Sale details · Partial payment
+<img width="2003" height="1080" alt="S4 · UIX-01 · Sale details · Partial payment" src="https://github.com/user-attachments/assets/581b0b2b-f9ec-4064-a613-1d3df01d4963" />
+
+</details>
+
+### Report screens and audit log
+<details>
+<summary><strong>14 · Report screens and audit log</strong> — 9 screens</summary>
+
+**Scope:** Seven desktop report views, a print layout and the audit log viewer. Every report page has a side list of the seven reports, a "Report scope" panel, a record count and a "Print / Save as PDF" button. Product Master List shows catalog code, description, unit and current unit price. Active Employees and All Employees show name, email, role, service date and status, and All Employees includes inactive records. Employee Job History shows recorded assignments by effective date with job, department, action and salary. Top Customers, Top Products and Top Sales rank by revenue or transaction total and have start date, end date and Top N filters (default 10) with a "Reset filters" action. The Print / Save as PDF layout shows the report title, date range, filters, results table and record count without the app sidebar or buttons. The Audit Log is superadmin only and read-only: it has search, entity type and action filters, a newest-first table (timestamp, entity, entity ID, action, actor, details) and an expandable row that shows the before and after values of a change.
+
+#### Product Master List
+<img width="2003" height="1080" alt="S4 · UIX-03 · Product Master List" src="https://github.com/user-attachments/assets/9d6d3be1-83b7-4912-b0a3-1e306e1fd026" />
+
+#### Active Employees
+<img width="2003" height="1080" alt="S4 · UIX-03 · Active Employees" src="https://github.com/user-attachments/assets/3bad42aa-c484-4dca-a10a-015700cb2845" />
+
+#### All Employees
+<img width="2003" height="1080" alt="S4 · UIX-03 · All Employees" src="https://github.com/user-attachments/assets/a63b66cb-3ddb-450b-ae6e-8ad3f7d6f94b" />
+
+#### Employee Job History
+<img width="2003" height="1080" alt="S4 · UIX-03 · Employee Job History" src="https://github.com/user-attachments/assets/e4a8e49f-8224-40e7-bf54-b36c48382b2b" />
+
+#### Top Customers
+<img width="2003" height="1080" alt="S4 · UIX-03 · Top Customers" src="https://github.com/user-attachments/assets/36aa56cf-f5e3-4cb5-8e33-25e4ec5a34b4" />
+
+#### Top Products
+<img width="2003" height="1080" alt="S4 · UIX-03 · Top Products" src="https://github.com/user-attachments/assets/fbad529b-ed96-406d-834c-93a88fbc4b8c" />
+
+#### Top Sales
+<img width="2003" height="1080" alt="S4 · UIX-03 · Top Sales" src="https://github.com/user-attachments/assets/e6bbc0b7-773f-4545-9209-4e27ae4482ba" />
+
+#### Print / Save as PDF
+<img width="1020" height="1080" alt="Save as PDF" src="https://github.com/user-attachments/assets/f8c54601-67b7-404b-8ac5-2fcd49b1f4c4" />
+
+#### Audit Log
+<img width="2003" height="1080" alt="S4 · UIX-03 · Audit Log" src="https://github.com/user-attachments/assets/b4142014-2cb3-46c8-a02f-3ba90f44f7e4" />
+### Payment and balance screens
+<details>
+<summary><strong>13 · Payment and balance screens</strong> — 5 screens</summary>
+
+**Scope:** Screens for recording payments and tracking customer balances. The Record payment form applies a payment to a sale. It has a read-only customer, a sale selector that shows the balance, payment amount in PHP, payment date, payment method, payment reference and notes. A sale balance panel shows the sale total, previously paid amount, amount due and payment status, and an "After this payment" panel previews the new balance before recording. The validation state shows a payment that exceeds the balance: the amount field turns red with a message stating how much it exceeds the balance, the Record payment button is disabled, and a "Payment not applied" panel asks for an amount within the outstanding balance. The Payment recorded screen confirms the payment with a receipt (payment number, customer, sale, date, method, reference, recorded by, amount and notes), the remaining sale balance, a reconciliation of previous and current payments, and "View sale" and "Back to sales" actions. The Customer balances tab has summary cards (total sales, payments received, outstanding balance) and a "Balances by customer" table with search by name or ID, an "As of" date filter and a balance filter. Its columns are Customer, Total sales, Paid, Balance, Status (Outstanding, Settled) and Action (View statement), with pagination. The Customer statement shows an account activity table (date, activity and reference, sale, payment, running balance) with a date range filter, an activity filter and a closing balance. An open sale panel offers "Record payment" and "View sale", and a customer contact card sits below.
+
+#### Record payment
+<img width="2003" height="1080" alt="S4 · UIX-02 · Record payment" src="https://github.com/user-attachments/assets/199d037c-c2d6-4945-a17a-b6f7123890b0" />
+
+#### Payment validation
+<img width="2003" height="1080" alt="S4 · UIX-02 · Payment validation" src="https://github.com/user-attachments/assets/672ad552-3ee3-4a88-bac0-4842fe8f82f7" />
+
+#### Payment recorded
+<img width="2003" height="1080" alt="S4 · UIX-02 · Payment recorded" src="https://github.com/user-attachments/assets/4d6ccd4a-5bd5-434d-af80-f7e0638fdc2b" />
+
+#### Customer balances
+<img width="2003" height="1080" alt="S4 · UIX-02 · Customer balances" src="https://github.com/user-attachments/assets/138f1583-07fe-4292-a656-2be070ea0f99" />
+
+#### Customer statement
+<img width="2003" height="1080" alt="S4 · UIX-02 · Customer statement" src="https://github.com/user-attachments/assets/19a76b43-6998-480e-9690-7fb665cbeafb" />
 
 </details>
 

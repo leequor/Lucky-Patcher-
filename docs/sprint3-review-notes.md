@@ -11,8 +11,8 @@
 
 ### Verification
 
-- `npm.cmd test` — passed; 59 tests.
-- `npm.cmd run build` — passed.
+- `npm.cmd test` â€” passed; 59 tests.
+- `npm.cmd run build` â€” passed.
 - No live Supabase data or browser screenshot was captured for this review.
 
 ## S3-DEV-08: Restrict job history and salary visibility
@@ -24,8 +24,8 @@
 
 ### Verification
 
-- `npm.cmd test` — passed; 59 tests.
-- `npm.cmd run build` — passed.
+- `npm.cmd test` â€” passed; 59 tests.
+- `npm.cmd run build` â€” passed.
 - No live Supabase RLS query or browser screenshot was captured for this review.
 
 ## S3-DBA-01: Employee current job and department view
@@ -38,20 +38,20 @@
 
 ### Verification
 
-- Supabase SQL execution — successful.
-- Original employee records — 32 preserved.
-- Legacy active records — 32 preserved.
-- Active user accounts — 4.
-- Current-job view records — 4.
-- Active job-history records — 0.
-- Active jobs — 14.
-- Active departments — 8.
+- Supabase SQL execution â€” successful.
+- Original employee records â€” 32 preserved.
+- Legacy active records â€” 32 preserved.
+- Active user accounts â€” 4.
+- Current-job view records â€” 4.
+- Active job-history records â€” 0.
+- Active jobs â€” 14.
+- Active departments â€” 8.
 - Profile names and emails are currently unpopulated, so those fields return NULL.
 - Job and department values remain NULL until job-history assignments are recorded.
 
 See `docs/DBA-EMPLOYEE-CURRENT-JOB.md` for the detailed implementation and verification results.
 
-## S3-DBA-02: Job History Validation — No Duplicate Effective Dates
+## S3-DBA-02: Job History Validation â€” No Duplicate Effective Dates
 
 ### Implementation
 
@@ -131,3 +131,45 @@ See `docs/DBA-EMPLOYEE-CURRENT-JOB.md` for the detailed implementation and verif
 **Documentation:** `docs/DELETE-INTEGRITY-TESTS.md`
 
 **Result:** PASS - all six tested deletion scenarios were successfully blocked, and the selected records remained unchanged.
+## S3-DBA-05: HR Demo Data (#139)
+
+**Status:** Completed
+
+**Implementation:**
+- Created reusable HR demo seed script at supabase/hr-demo-seed.sql.
+- Added five fictional employee records (E9001-E9005).
+- Used ON CONFLICT (empno) DO NOTHING to make the script safe to rerun.
+- Relied on the existing database trigger to generate audit stamps.
+- Documented the seed and its scope in docs/HR-DEMO-DATA.md.
+
+**Verification:**
+- Executed the seed script successfully in Supabase SQL Editor.
+- Confirmed all five employee records exist.
+- Confirmed all five records have is_deleted = false.
+- Confirmed E9005 has a separation date while the other four are currently employed.
+
+**Note:** No Auth accounts or job-history assignments were created because the current employee/job-history relationships do not support direct legacy employee assignments.
+
+**Result:** PASS - five HR demo employee records inserted and verified.
+
+
+## S3-DBA-05: HR Demo Data (#139)
+
+**Status:** Completed
+
+**Implementation:**
+- Created reusable HR demo seed script at supabase/hr-demo-seed.sql.
+- Added five fictional employee records (E9001-E9005).
+- Used ON CONFLICT (empno) DO NOTHING to make the script safe to rerun.
+- Relied on the existing database trigger to generate audit stamps.
+- Documented the seed and its scope in docs/HR-DEMO-DATA.md.
+
+**Verification:**
+- Executed the seed script successfully in Supabase SQL Editor.
+- Confirmed all five employee records exist.
+- Confirmed all five records have is_deleted = false.
+- Confirmed E9005 has a separation date while the other four are currently employed.
+
+**Note:** No Auth accounts or job-history assignments were created because the current employee/job-history relationships do not support direct legacy employee assignments.
+
+**Result:** PASS - five HR demo employee records inserted and verified.
