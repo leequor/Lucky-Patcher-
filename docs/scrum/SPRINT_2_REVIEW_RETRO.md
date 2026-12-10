@@ -1,6 +1,6 @@
 # Sprint 2 — Review and Retrospective Report
 
-> **Latest checkpoint: 2026-12-05.** The November 21 report is preserved below. The current evidence review follows it. A completed review meeting or demo is still not evidenced.
+> **Latest checkpoint: 2026-12-10.** Sprint 2 has **25/30 closed**; all non-Scrum tasks are closed and only #92–#96 remain open. November 21 and December 5 remain dated history. The authoritative review register is appended below; actual demo, team decisions and independent Scrum PR acceptance remain pending.
 
 **Purpose:** S2-SM-05 (issue #96) — Sprint 2 review evidence, demo checklist and retrospective observations.
 **Scope:** Sprint 2 issues #67–#96.
@@ -108,3 +108,47 @@ These are observations and proposals, not agreed retrospective decisions. Team v
 Keep the earlier six observations as historical inputs. The team chooses at most three actions at the next actual retrospective and records accept/amend/reject, owner, target and receipt. No sentiment, team maturity, attendance, or action-completion score can be inferred from the available records.
 
 **Verification:** the December 5 unit run at `d613ea1` passed **65/65**. Existing DBA/tester documents are attributed evidence, not a fresh live test by the Scrum Master. #96 stays open until a real demo and the document's review/merge requirements are satisfied.
+
+## Authoritative review and retro preparation register — 2026-12-10
+
+**Source:** `2026-12-10-snapshot.json`, captured **2026-12-10T07:13:12.437Z**, baseline `main` **e0a3e1f95382bc619d897a822a0543798ee2ee7b**. The shared snapshot, refresh command and chart are in [PR #123](https://github.com/leequor/Lucky-Patcher-/pull/123). Sprint 2's configured **November 10–23** window closed with **10/30** tasks done; **25/30** are closed now, including **15 late closures**. The historical result is not rewritten as current delivery.
+
+| Goal / role | Closed tracked tasks | December 10 evidence | Remaining review evidence / proposed owner |
+|---|---:|---|---|
+| Customer / Product CRUD, lifecycle, prices and rights — DEV | 8 / 8 | #67–#74 closed; implementation receipts retained. | Actual D1–D8 demo with environment/date and outcomes; proposed presenter `SabridoRian`, subject to agreement. |
+| Views, indexes, constraints, prices and data — DBA | 6 / 6 | #75–#80 closed; existing DBA artifacts retained. | Explain the relevant evidence; clean-rebuild and shared-environment acceptance remain separate. Existing owner `eoh-navi`; no new task is assigned. |
+| Lifecycle, rights, regression and defect verification — QA | 6 / 6 | #84/#86 closed December 9 with [#227](https://github.com/leequor/Lucky-Patcher-/pull/227) / [#228](https://github.com/leequor/Lucky-Patcher-/pull/228) merged that day. | Existing owner `Jaymark-DG` presents attributed results for D9/D10; no open QA task is carried forward. |
+| Handoff and usability — UI/UX | 5 / 5 | #89/#91 closed December 6 via [#211](https://github.com/leequor/Lucky-Patcher-/pull/211) / [#216](https://github.com/leequor/Lucky-Patcher-/pull/216). | Existing owner `takt-axl` explains findings and `Verify in build` qualifications; no new build review is claimed. |
+| Scrum documentation and acceptance | 0 / 5 | #92–#96 open; existing PRs #120–#124 unmerged and `REVIEW_REQUIRED`. | `leequor` facilitates genuine acknowledgements, demo/retro receipts and independent teammate review. |
+| **Total** | **25 / 30** | **QA/UI carryover resolved; recovery scope is five Scrum tasks only.** | **Repository closure does not establish release sign-off.** |
+
+**Evidence limits to present:** PR #227 adds permission cases with blank Pass/Fail boxes; PR #228's actual file is `docs/sprint2_bug_reports_and_verification.md`, marking five verification areas passed. Those are the tester's records, not a newly executed role-by-right matrix by the Scrum Master. `docs/S2-UIX-05-usability-review.md` records seven findings (three Medium, four Low) but marks built screens `Verify in build` and leaves its built-screen acceptance box unchecked. Do not represent that document as proof that those checks or fixes ran. These qualifications do not reopen closed issues or invent new defects.
+
+![Proposed path from repository evidence through a real review/demo to recorded team actions and PR acceptance](visuals/s2-review-retro.svg)
+
+### Proposed actual review/demo procedure — not yet performed
+
+1. **Agree the session and speakers.** `leequor` proposes the D1–D10 checklist above; each suggested speaker confirms their role. Record the actual date, attendance and environment only when they exist. Team scope acknowledgement and working-agreement sign-off remain pending.
+2. **Demonstrate the scoped flows and record outcomes.** Cover customer/product list and add/edit, soft delete/restore, dated price history, current price, rights and regression. Link a real recording or sanitized screenshots and results. Existing QA/UI documents can support discussion but do not prove the demo happened. Mark incomplete scenarios pending and capture actual defects/findings without claiming they were fixed here.
+3. **Record review decisions and retrospective actions.** The team accepts, amends or rejects proposals, names consenting owners and measurable targets, and records the receipt. Independently review [PR #124](https://github.com/leequor/Lucky-Patcher-/pull/124) against #96 before eventual approval/merge; neither is performed in this update.
+
+### Proposed retrospective action register
+
+No original Sprint 1 retro decisions or adopted Sprint 2 actions are evidenced. The earlier observations remain historical inputs. These three proposals are for discussion, not team-agreed commitments; any relative target starts only after acknowledgement.
+
+| ID | Current observation | Proposed action / owner | Measure / proposed trigger | Adoption status |
+|---|---|---|---|---|
+| RR-01 | All 25 delivery tasks are closed, but team acknowledgement, working-agreement sign-off and an actual demo are unrecorded. | `leequor` facilitates; each member provides their own acknowledgement and confirms any demo role. | At the next actual review, link a dated demo receipt and explicit scope/agreement decisions; leave absent evidence pending. | Proposed; no team agreement or meeting is claimed. |
+| RR-02 | Five Scrum task PRs remain open and require independent review. | A teammate other than author `leequor` reviews each existing PR. | A real review outcome and task-criterion check per PR, followed by approval/merge only through the authorized workflow. | Awaiting actual review; no review request, approval or merge sent here. |
+| RR-03 | Current issue closures, historical sprint-boundary closures and artifact verification answer different questions. | `leequor` retains both dated counts and attributes evidence limitations; technical owners clarify their own receipts if asked. | Every recovery checkpoint labels 10 boundary closures, 25 current closures and 15 late closures; missing live evidence remains explicit. | Applied to this report; adoption as a retro action is pending. |
+
+### Issue #96 acceptance register
+
+| Criterion / DoD | Present state | Owner / next evidence |
+|---|---|---|
+| Demo of customer/product list, add/edit, soft delete/restore and price history | **Pending.** D1–D10 is a proposed script, not a completed demo. | Team / `leequor` records real attendance, environment, scenario outcomes and a recording or equivalent receipt. |
+| Retro notes with actions and owners | **Pending team decision.** RR-01…RR-03 and R-01…R-06 are proposals; the original agreed Sprint 1 list remains absent. | Team chooses its actual actions and consenting owners; `leequor` records decisions, measurable targets and source receipt. |
+| Report committed to `/docs` | Existing issue checkbox is checked; this refresh stays in the existing task PR. | Document owner `leequor`; independent teammate review of the refresh remains pending. |
+| PR approved by a teammate and merged | **Pending.** PR #124 is open, unmerged and `REVIEW_REQUIRED`. | Independent reviewer / authorized merge workflow; no self-approval or merge by this update. |
+
+If all five Scrum tasks meet their actual acceptance criteria and their existing PRs are approved and merged, **zero tracked Sprint 2 issues would remain**. That conditional **30/30** outcome is not release sign-off. No live application, browser/database test, ceremony, owner commitment, peer feedback or GitHub issue/project mutation was performed or inferred for this documentation update.
