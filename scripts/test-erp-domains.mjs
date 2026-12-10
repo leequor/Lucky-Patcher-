@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { createDatabase } from "./erp-db.mjs";
 
-const fixtures = ["user-access-regression.sql", "catalogue-integrity.sql", "hr-database-regression.sql", "sale-integration.sql", "report-integration.sql", "customer-required-database.sql"];
+const fixtures = ["user-access-regression.sql", "catalogue-integrity.sql", "hr-database-regression.sql", "sale-integration.sql", "report-integration.sql", "customer-required-database.sql", "password-setup-delivery.sql"];
 const owner = "10000000-0000-4000-8000-000000000011";
 const reader = "10000000-0000-4000-8000-000000000012";
 

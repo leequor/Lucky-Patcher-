@@ -181,6 +181,78 @@ test("initial setup verifies the one-time token using the recovery bearer before
   }
 });
 
+test("pending setup manually rechecks with its original verified bearer after the fragment is consumed", async () => {
+  const pendingMessage = "Your setup link is still being prepared. Check again shortly.";
+  const latestMessage = "Your setup link is still being prepared. Please check again.";
+  let sessionChecks = 0, userChecks = 0, verificationRequests = 0, finishVerification;
+  const ui = await mount("reset-password", { href: setupHref, auth: {
+    getSession: async () => {
+      sessionChecks++;
+      return { data: { session: { access_token: "recovery-session", user: { id: "user-1" } } }, error: null };
+    },
+    getUser: async (bearer) => {
+      userChecks++;
+      assert.equal(bearer, "recovery-session");
+      return { data: { user: { id: "user-1" } }, error: null };
+    },
+  }, fetch: (url, init) => {
+    assert.equal(new Headers(init.headers).get("authorization"), "Bearer recovery-session");
+    assert.equal(init.cache, "no-store");
+    if (!url.includes("/verify")) return Response.json({ profile: { account_status: "active" } });
+    assert.equal(url, `/api/users/setup/verify?token=${setupToken}`);
+    assert.equal(init.method || "GET", "GET");
+    verificationRequests++;
+    if (verificationRequests < 3) return Response.json({ pending: true, error: verificationRequests === 1 ? pendingMessage : latestMessage }, { status: 409 });
+    return new Promise((resolve) => { finishVerification = resolve; });
+  } });
+  const retry = () => ui.find((node) => node.type === "button" && text(node) === "Check setup link again");
+  assert.ok(retry(), "A pending setup response offers a manual recheck");
+  assert.equal(text(ui.find((node) => node.props.role === "status")), pendingMessage);
+  assert.equal(ui.find((node) => node.type === "form" || node.type === "input"), undefined);
+  assert.equal(ui.find((node) => node.type === "a" && node.props.href === "/forgot-password"), undefined);
+  assert.equal(verificationRequests, 1, "No automatic retry runs");
+  ui.setHref("https://erp.test/reset-password");
+  await retry().props.onClick();
+  assert.equal(text(ui.find((node) => node.props.role === "status")), latestMessage);
+  assert.equal(ui.find((node) => node.type === "form"), undefined);
+  assert.equal(verificationRequests, 2);
+  const checking = retry().props.onClick();
+  assert.equal(ui.find((node) => node.type === "form"), undefined);
+  assert.match(text(ui.find((node) => node.props.role === "status")), /Checking/);
+  assert.equal(retry(), undefined);
+  finishVerification(Response.json({ valid: true }));
+  await checking;
+  assert.ok(ui.find((node) => node.type === "form"));
+  assert.equal(ui.find((node) => node.props.role === "status" || node.props.role === "alert"), undefined, "Successful recheck clears the pending notice");
+  assert.deepEqual([sessionChecks, userChecks, verificationRequests], [1, 1, 3]);
+  await ui.submit({ password: "new-password", "confirm-password": "new-password" });
+  assert.deepEqual(JSON.parse(ui.requests.at(-1)[1].body), { token: setupToken, password: "new-password" });
+  assert.deepEqual(ui.authCalls, ["signOut"]);
+});
+
+test("a denied pending-setup recheck shows the latest error and never opens the password form", async () => {
+  for (const [status, result] of [
+    [403, { error: "This setup link has expired." }],
+    [200, { valid: false, error: "This setup link was already used." }],
+    [502, { valid: true, error: "The setup link could not be verified." }],
+  ]) {
+    let requests = 0;
+    const ui = await mount("reset-password", { href: setupHref, fetch: () => ++requests === 1
+      ? Response.json({ pending: true, error: "Your setup link is still being prepared." }, { status: 409 })
+      : Response.json(result, { status }) });
+    const retry = ui.find((node) => node.type === "button" && text(node) === "Check setup link again");
+    assert.ok(retry, "Only a server-pending setup response offers a recheck");
+    ui.setHref(setupHref.split("#")[0]);
+    await retry.props.onClick();
+    assert.equal(ui.find((node) => node.type === "form" || node.type === "input"), undefined);
+    assert.equal(text(ui.find((node) => node.props.role === "alert")), result.error);
+    assert.equal(ui.find((node) => node.type === "button" && text(node) === "Check setup link again"), undefined);
+    assert.equal(ui.requests.length, 2);
+    assert.deepEqual(ui.authCalls, []);
+    assert.deepEqual(ui.redirects, []);
+  }
+});
+
 test("a rejected, unverifiable or empty setup token cannot open the password form", async () => {
   for (const [href, fetch] of [
     [setupHref, () => Response.json({ error: "This one-time setup link is invalid, expired, or already used." }, { status: 403 })],
@@ -190,6 +262,7 @@ test("a rejected, unverifiable or empty setup token cannot open the password for
   ]) {
     const ui = await mount("reset-password", { href, fetch });
     assert.equal(ui.find((node) => node.type === "form"), undefined);
+    assert.equal(ui.find((node) => node.type === "button" && text(node) === "Check setup link again"), undefined);
     assert.ok(ui.find((node) => node.props.role === "alert"));
     assert.deepEqual(ui.authCalls, []);
   }
@@ -203,6 +276,7 @@ test("setup still rejects absent recovery credentials, stale sessions and mismat
   ]) {
     const ui = await mount("reset-password", options);
     assert.equal(ui.find((node) => node.type === "form"), undefined);
+    assert.equal(ui.find((node) => node.type === "button" && text(node) === "Check setup link again"), undefined);
     assert.equal(ui.requests.length, 0);
     assert.deepEqual(ui.authCalls, []);
   }

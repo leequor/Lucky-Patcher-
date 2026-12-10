@@ -12,6 +12,7 @@ export async function GET(request) {
   try {
     const tokenHash = createHash("sha256").update(token).digest("hex");
     const { data, error } = await access.supabase.rpc("erp_check_password_setup", { p_token_hash: tokenHash });
+    if (!error && data?.pending) return Response.json({ pending: true, error: "Your setup link is still being prepared. Check again shortly." }, { status: 409, headers: { "Cache-Control": "private, no-store" } });
     if (error || !data?.valid) return Response.json({ error: "This one-time setup link is invalid, expired, or already used." }, { status: 403 });
     return Response.json({ valid: true, passwordChanged: data.passwordChanged }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {

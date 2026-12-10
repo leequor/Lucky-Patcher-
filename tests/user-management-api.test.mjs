@@ -26,7 +26,7 @@ const supabase = {
     query.single = async () => result();
     return query;
   },
-  async rpc(name, args) { calls.push(["rpc", name, args]); return { data: options.emptyRpc ? null : { ...target, ...args.p_changes, access_version: 4 }, error: options.rpcError }; },
+  async rpc(name, args) { calls.push(["rpc", name, args]); return { data: Object.hasOwn(options, "rpcData") ? options.rpcData : options.emptyRpc ? null : { ...target, ...args.p_changes, access_version: 4 }, error: options.rpcErrors?.[name] || options.rpcError }; },
 };
 globalThis.__erpApiAccess = async () => options.denied
   ? { response: Response.json({ error: "Denied" }, { status: options.denied }) }
@@ -36,12 +36,14 @@ globalThis.__erpSignup = () => ({ auth: { async signUp(input) {
   return options.signup || { data: { user: { id, identities: [{ id }] } }, error: null };
 }, async resetPasswordForEmail(email, input) {
   calls.push(["setup-email", email, input]);
+  if (options.emailThrows) throw new Error("private-transport-details");
   return { error: options.emailError || null };
 } } });
 async function route(relative) {
   const file = new URL(relative, import.meta.url);
   let source = await readFile(file, "utf8");
   source = source.replace(/import \{ getUserRights \} from "[^"]+";/, "const getUserRights = (...args) => globalThis.__erpApiAccess(...args);")
+    .replace(/import \{ getUserSession \} from "[^"]+";/, "const getUserSession = (...args) => globalThis.__erpApiAccess(...args);")
     .replace('import { createClient } from "@supabase/supabase-js";', "const createClient = (...args) => globalThis.__erpSignup(...args);")
     .replace('const { createClient } = await import("@supabase/supabase-js");', "const createClient = (...args) => globalThis.__erpSignup(...args);")
     .replace(/from "(\.\.[^"]+\.mjs)"/g, (_match, path) => `from ${JSON.stringify(new URL(path, file).href)}`);
@@ -49,6 +51,8 @@ async function route(relative) {
 }
 const list = await route("../app/api/users/route.js");
 const item = await route("../app/api/users/[id]/route.js");
+const verify = await route("../app/api/users/setup/verify/route.js");
+const complete = await route("../app/api/users/setup/route.js");
 const context = { params: Promise.resolve({ id }) };
 const request = (method = "GET", body, query = "") => new Request(`https://erp.test/api/users${query}`, { method, ...(body !== undefined ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
 
@@ -138,6 +142,61 @@ test("pending accounts require superadmin approval and incomplete RPC results fa
   assert.equal((await item.PATCH(request("PATCH", { name: "Changed", expectedVersion: 3 }), context)).status, 502);
 });
 
+test("setup verification distinguishes a pending publication without exposing a password form grant", async () => {
+  const link = () => new Request(`https://erp.test/api/users/setup/verify?token=${"s".repeat(43)}`);
+  setup({ denied: 401 });
+  assert.equal((await verify.GET(link())).status, 401);
+  assert.equal(calls.length, 0);
+  setup({ rpcData: { valid: false, pending: true, passwordChanged: false } });
+  const pending = await verify.GET(link());
+  assert.equal(pending.status, 409);
+  assert.equal(pending.headers.get("cache-control"), "private, no-store");
+  const body = await pending.json();
+  assert.equal(body.pending, true);
+  assert.equal(body.valid, undefined);
+  assert.match(body.error, /being prepared.*Check again/i);
+  setup({ rpcData: { valid: false, pending: true }, rpcError: { code: "42501" } });
+  assert.equal((await verify.GET(link())).status, 403);
+  setup({ rpcData: { valid: true, passwordChanged: false } });
+  assert.deepEqual(await (await verify.GET(link())).json(), { valid: true, passwordChanged: false });
+});
+
+test("setup without installed-password progress submits the chosen password before completion", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const originalKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  Object.assign(process.env, { NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co", NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-anon-key" });
+  const password = "fake-chosen-password-123";
+  try {
+    for (const providerStatus of [200, 403]) {
+      setup({ rpcData: { valid: true, passwordChanged: false } });
+      const providerCalls = [];
+      globalThis.fetch = async (url, init) => {
+        providerCalls.push([url, init]);
+        assert.equal(calls.at(-1)[1], "erp_check_password_setup");
+        assert.equal(calls.some(([method, name]) => method === "rpc" && name === "erp_complete_password_setup"), false);
+        return Response.json({}, { status: providerStatus });
+      };
+      const response = await complete.POST(new Request("https://erp.test/api/users/setup", {
+        method: "POST", headers: { Authorization: "Bearer verified-recovery", "Content-Type": "application/json" },
+        body: JSON.stringify({ token: "s".repeat(43), password }),
+      }));
+      assert.equal(providerCalls.length, 1);
+      const [url, init] = providerCalls[0];
+      assert.equal(url, "https://example.supabase.co/auth/v1/user");
+      assert.equal(init.method, "PUT");
+      assert.equal(new Headers(init.headers).get("authorization"), "Bearer verified-recovery");
+      assert.deepEqual(JSON.parse(init.body), { password });
+      assert.equal(response.status, providerStatus === 200 ? 200 : 409);
+      assert.equal(calls.some(([method, name]) => method === "rpc" && name === "erp_complete_password_setup"), providerStatus === 200);
+    }
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL; else process.env.NEXT_PUBLIC_SUPABASE_URL = originalUrl;
+    if (originalKey === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY; else process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = originalKey;
+  }
+});
+
 test("setup resend reports sender configuration and rate limits without exposing provider errors", async () => {
   const before = { ...process.env };
   Object.assign(process.env, { NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co", NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-anon-key", APP_URL: "https://erp.test" });
@@ -146,9 +205,9 @@ test("setup resend reports sender configuration and rate limits without exposing
       ["email_address_not_authorized", 503, /custom SMTP/],
       ["over_email_send_rate_limit", 429, /email limit/],
       ["over_request_rate_limit", 429, /email limit/],
-      ["unexpected_failure", 502, /mail provider/],
+      ["email_address_invalid", 502, /mail provider/],
     ]) {
-      setup({ actor: { ...actor, role: "superadmin" }, target: { ...target, approved_at: "2026-12-10T00:00:00Z", password_setup_required: true }, emailError: { code, status: status === 429 ? 429 : 500, message: "private-provider-details" } });
+      setup({ actor: { ...actor, role: "superadmin" }, target: { ...target, approved_at: "2026-12-10T00:00:00Z", password_setup_required: true }, emailError: { code, status: status === 429 ? 429 : 422, message: "private-provider-details" } });
       const response = await item.PUT(request("PUT", { action: "resend", expectedVersion: 3 }), context);
       assert.equal(response.status, status);
       const body = await response.json();
@@ -157,6 +216,22 @@ test("setup resend reports sender configuration and rate limits without exposing
       assert.match(body.error, message);
       assert.ok(!JSON.stringify(body).includes("private-provider-details"));
       assert.equal(calls.filter(([method]) => method === "setup-email").length, 1);
+      assert.equal(calls.some(([method, name]) => method === "rpc" && name === "erp_publish_password_setup"), false, "A rejected resend must retain the existing setup hash");
+      assert.equal(calls.find(([method, name]) => method === "rpc" && name === "erp_cancel_password_setup")[2].p_token_hash,
+        calls.find(([method, name]) => method === "rpc" && name === "erp_reserve_password_setup")[2].p_token_hash);
+    }
+    setup({ actor: { ...actor, role: "superadmin" }, target: { ...target, approved_at: "2026-12-10T00:00:00Z", password_setup_required: true }, emailThrows: true });
+    const uncertain = await item.PUT(request("PUT", { action: "resend", expectedVersion: 3 }), context);
+    assert.equal(uncertain.status, 502);
+    assert.equal((await uncertain.json()).setupLinkSent, false);
+    assert.equal(calls.some(([method, name]) => method === "rpc" && name === "erp_publish_password_setup"), false, "An uncertain dispatch must not replace the app setup hash");
+    assert.equal(calls.some(([method, name]) => method === "rpc" && name === "erp_cancel_password_setup"), false, "Unknown outcomes retain the unresolved attempt");
+    for (const status of [0, 408, 500, 502, 503, 504]) {
+      setup({ actor: { ...actor, role: "superadmin" }, target: { ...target, approved_at: "2026-12-10T00:00:00Z", password_setup_required: true }, emailError: { status, message: "private-transport-details" } });
+      const unknown = await item.PUT(request("PUT", { action: "resend", expectedVersion: 3 }), context);
+      assert.equal(unknown.status, 502);
+      assert.match((await unknown.json()).error, /uncertain.*inspect.*pending/i);
+      assert.equal(calls.some(([method, name]) => method === "rpc" && ["erp_cancel_password_setup", "erp_publish_password_setup"].includes(name)), false, "SDK-returned network/gateway errors retain the unresolved attempt");
     }
     setup({ actor: { ...actor, role: "superadmin" }, target: { ...target, approved_at: "2026-12-10T00:00:00Z", password_setup_required: true } });
     const response = await item.PUT(request("PUT", { action: "resend", expectedVersion: 3 }), context);
@@ -169,7 +244,39 @@ test("setup resend reports sender configuration and rate limits without exposing
     assert.equal(redirect.origin, "https://erp.test");
     assert.equal(redirect.pathname, "/reset-password");
     assert.match(redirect.searchParams.get("setup_token"), /^[A-Za-z0-9_-]{43}$/);
-    assert.equal(calls.find(([method, name]) => method === "rpc" && name === "erp_issue_password_setup")[2].p_token_hash.length, 64);
+    const reservation = calls.find(([method, name]) => method === "rpc" && name === "erp_reserve_password_setup");
+    const publication = calls.find(([method, name]) => method === "rpc" && name === "erp_publish_password_setup");
+    assert.equal(reservation[2].p_token_hash.length, 64);
+    assert.equal(reservation[2].p_email, target.email);
+    assert.equal(reservation[2].p_expected_version, 3);
+    assert.equal(publication[2].p_token_hash, reservation[2].p_token_hash);
+    assert.ok(calls.indexOf(reservation) < calls.findIndex(([method]) => method === "setup-email"));
+    assert.ok(calls.findIndex(([method]) => method === "setup-email") < calls.indexOf(publication));
+    setup({ actor: { ...actor, role: "superadmin" }, target: { ...target, approved_at: "2026-12-10T00:00:00Z", password_setup_required: true }, rpcErrors: { erp_publish_password_setup: { code: "23514" } } });
+    const issueFailure = await item.PUT(request("PUT", { action: "resend", expectedVersion: 3 }), context);
+    assert.equal(issueFailure.status, 409);
+    const failureBody = await issueFailure.json();
+    assert.equal(failureBody.setupLinkSent, false);
+    assert.match(failureBody.error, /accepted.*could not be issued/i);
+    setup({ actor: { ...actor, role: "superadmin" }, target: { ...target, approved_at: "2026-12-10T00:00:00Z", password_setup_required: true }, rpcErrors: { erp_reserve_password_setup: { code: "40001" } } });
+    assert.equal((await item.PUT(request("PUT", { action: "resend", expectedVersion: 3 }), context)).status, 409);
+    assert.equal(calls.some(([method]) => method === "setup-email"), false);
+    setup({ actor: { ...actor, role: "superadmin" }, target: { ...target, approved_at: "2026-12-10T00:00:00Z", password_setup_required: true }, rpcErrors: { erp_reserve_password_setup: { code: "55P03" } } });
+    const busy = await item.PUT(request("PUT", { action: "resend", expectedVersion: 3 }), context);
+    assert.equal(busy.status, 409);
+    assert.match((await busy.json()).error, /already pending.*inspect delivery/i);
+    assert.equal(calls.some(([method]) => method === "setup-email"), false);
+    setup({ actor: { ...actor, role: "superadmin" }, target: { ...target, approved_at: "2026-12-10T00:00:00Z", password_setup_required: true }, emailError: { code: "over_email_send_rate_limit" }, rpcErrors: { erp_cancel_password_setup: { code: "42501" } } });
+    const cancelFailure = await item.PUT(request("PUT", { action: "resend", expectedVersion: 3 }), context);
+    assert.equal(cancelFailure.status, 502);
+    assert.match((await cancelFailure.json()).error, /reservation could not be released/i);
+    setup({ actor: { ...actor, role: "superadmin" } });
+    const approval = await item.POST(request("POST", { action: "approve", expectedVersion: 3 }), context);
+    assert.equal(approval.status, 200);
+    const approved = await approval.json();
+    assert.equal(approved.user.account_status, "pending", "Mail acceptance must not activate an account");
+    assert.deepEqual(calls.find(([method, name]) => method === "rpc" && name === "erp_update_user")[2].p_changes, { approved: true, expectedVersion: 3 });
+    assert.equal(calls.find(([method, name]) => method === "rpc" && name === "erp_reserve_password_setup")[2].p_expected_version, 4, "Reservation uses the newly approved version");
   } finally {
     for (const key of ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "APP_URL"]) {
       if (before[key] === undefined) delete process.env[key]; else process.env[key] = before[key];

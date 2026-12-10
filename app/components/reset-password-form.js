@@ -25,6 +25,7 @@ export default function ResetPasswordForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [setupToken, setSetupToken] = useState(null);
   const [setupAccessToken, setSetupAccessToken] = useState(null);
+  const [retrySetupLink, setRetrySetupLink] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -57,13 +58,61 @@ export default function ResetPasswordForm() {
       };
     }
 
+    const recoveryAccessToken = getRecoveryAccessToken(recoveryUrl);
+    async function checkSetupLink() {
+      setIsCheckingLink(true);
+      setNotice(null);
+      try {
+        const response = await fetch(
+          `/api/users/setup/verify?token=${encodeURIComponent(token)}`,
+          {
+            cache: "no-store",
+            headers: {
+              Authorization: `Bearer ${recoveryAccessToken}`,
+            },
+          },
+        );
+        const result = await response.json().catch(() => ({}));
+        if (!active) {
+          return;
+        }
+        if (!response.ok || result.valid !== true) {
+          const pending = result.pending === true;
+          setRetrySetupLink(pending ? () => checkSetupLink : null);
+          setNotice({
+            type: pending ? "pending" : "error",
+            message: result.error || (pending
+              ? "Your setup link is still being prepared. Check again shortly."
+              : invalidLinkMessage),
+          });
+          return;
+        }
+        setSetupToken(token);
+        setSetupAccessToken(recoveryAccessToken);
+        setRetrySetupLink(null);
+        setLinkIsValid(true);
+      } catch {
+        if (active) {
+          setRetrySetupLink(null);
+          setNotice({
+            type: "error",
+            message: "We couldn't verify this reset link. Request a new one and try again.",
+          });
+        }
+      } finally {
+        if (active) {
+          setIsCheckingLink(false);
+        }
+      }
+    }
+
     verifyRecoverySession(recoveryUrl, supabase.auth)
       .then(async (valid) => {
         if (!active) {
           return;
         }
 
-        if (!valid) {
+        if (!valid || (hasSetupToken && !/^[A-Za-z0-9_-]{43}$/.test(token || ""))) {
           setNotice({
             type: "error",
             message: invalidLinkMessage,
@@ -73,40 +122,8 @@ export default function ResetPasswordForm() {
         }
 
         if (hasSetupToken) {
-          try {
-            const response = await fetch(
-              `/api/users/setup/verify?token=${encodeURIComponent(token || "")}`,
-              {
-                cache: "no-store",
-                headers: {
-                  Authorization: `Bearer ${getRecoveryAccessToken(recoveryUrl)}`,
-                },
-              },
-            );
-            const result = await response.json().catch(() => ({}));
-            if (!active) {
-              return;
-            }
-            if (!response.ok || !result.valid) {
-              setNotice({
-                type: "error",
-                message: result.error || invalidLinkMessage,
-              });
-              setIsCheckingLink(false);
-              return;
-            }
-            setSetupToken(token);
-            setSetupAccessToken(getRecoveryAccessToken(recoveryUrl));
-          } catch {
-            if (active) {
-              setNotice({
-                type: "error",
-                message: "We couldn't verify this reset link. Request a new one and try again.",
-              });
-              setIsCheckingLink(false);
-            }
-            return;
-          }
+          await checkSetupLink();
+          return;
         }
         setLinkIsValid(true);
         setIsCheckingLink(false);
@@ -238,18 +255,26 @@ export default function ResetPasswordForm() {
         {notice && (
           <p
             aria-live="polite"
-            className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-800"
-            role="alert"
+            className={`rounded-lg px-4 py-3 text-sm ${notice.type === "pending" ? "bg-amber-50 text-amber-800" : "bg-rose-50 text-rose-800"}`}
+            role={notice.type === "pending" ? "status" : "alert"}
           >
             {notice.message}
           </p>
         )}
-        <Link
+        {retrySetupLink ? (
+          <button
+            className="flex w-full justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-200"
+            onClick={retrySetupLink}
+            type="button"
+          >
+            Check setup link again
+          </button>
+        ) : <Link
           className="flex w-full justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-200"
           href="/forgot-password"
         >
           Request a new reset link
-        </Link>
+        </Link>}
       </div>
     );
   }

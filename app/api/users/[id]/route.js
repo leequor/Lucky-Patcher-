@@ -110,6 +110,7 @@ async function sendSetupEmail(request, access, user) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return Response.json({ error: "Password setup email is not configured.", approved: true, setupLinkSent: false }, { status: 503 });
+  let reserved = false;
   try {
     const { createHash, randomBytes } = await import("node:crypto");
     const site = new URL(process.env.APP_URL || process.env.NEXT_PUBLIC_SITE_URL || "");
@@ -117,8 +118,13 @@ async function sendSetupEmail(request, access, user) {
     if (site.username || site.password || site.search || site.hash) throw new Error("Invalid site origin");
     const token = randomBytes(32).toString("base64url");
     const tokenHash = createHash("sha256").update(token).digest("hex");
-    const { error: tokenError } = await access.supabase.rpc("erp_issue_password_setup", { p_user_id: user.id, p_token_hash: tokenHash });
-    if (tokenError) return Response.json({ error: "The setup link could not be issued. Reload the account before trying again.", approved: true, setupLinkSent: false }, { status: 409 });
+    const { error: reserveError } = await access.supabase.rpc("erp_reserve_password_setup", {
+      p_user_id: user.id, p_token_hash: tokenHash, p_email: user.email, p_expected_version: user.access_version,
+    });
+    if (reserveError) return Response.json({ error: reserveError.code === "55P03"
+      ? "A setup email request is already pending. Ask the system operator to inspect delivery before resending."
+      : "The setup request could not be reserved. Reload the account before trying again.", approved: true, setupLinkSent: false }, { status: 409 });
+    reserved = true;
     const { createClient } = await import("@supabase/supabase-js");
     const auth = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
     const redirect = new URL("/reset-password", site.origin);
@@ -127,6 +133,10 @@ async function sendSetupEmail(request, access, user) {
     if (error) {
       const senderRestricted = error.code === "email_address_not_authorized";
       const limited = error.status === 429 || ["over_email_send_rate_limit", "over_request_rate_limit"].includes(error.code);
+      if (!senderRestricted && !limited && !(error.status >= 400 && error.status < 500 && error.status !== 408)) throw error;
+      const { error: cancelError } = await access.supabase.rpc("erp_cancel_password_setup", { p_user_id: user.id, p_token_hash: tokenHash });
+      if (cancelError) return Response.json({ error: "The mail request failed and its pending reservation could not be released. Ask the system operator to inspect it before resending.", approved: true, setupLinkSent: false }, { status: 502 });
+      reserved = false;
       const message = senderRestricted
         ? "Account approved, but email delivery is restricted. Configure a custom SMTP sender in Supabase Auth before resending the setup link."
         : limited
@@ -134,8 +144,12 @@ async function sendSetupEmail(request, access, user) {
           : "Account approved, but the mail provider could not send the setup email. Check Supabase Auth email delivery and SMTP settings before resending.";
       return Response.json({ error: message, approved: true, setupLinkSent: false }, { status: senderRestricted ? 503 : limited ? 429 : 502 });
     }
+    const { error: publishError } = await access.supabase.rpc("erp_publish_password_setup", { p_user_id: user.id, p_token_hash: tokenHash });
+    if (publishError) return Response.json({ error: "The mail request was accepted, but the setup link could not be issued because the account or request changed. Reload before resending.", approved: true, setupLinkSent: false }, { status: 409 });
     return Response.json({ user, approved: true, setupLinkSent: true, setupEmailStatus: "accepted", message: "Setup email request accepted; inbox delivery is not confirmed. Check inbox and spam. If it does not arrive, ask the system operator to check the mail sender." });
   } catch {
-    return Response.json({ error: "Account approval is saved, but setup email delivery could not be confirmed. Verify APP_URL and the Supabase redirect allowlist before resending." , approved: true, setupLinkSent: false }, { status: 502 });
+    return Response.json({ error: reserved
+      ? "Account approval is saved, but setup email delivery is uncertain. Ask the system operator to inspect the pending request before resending."
+      : "Account approval is saved, but setup email delivery could not be confirmed. Verify APP_URL and the Supabase redirect allowlist before resending.", approved: true, setupLinkSent: false }, { status: 502 });
   }
 }

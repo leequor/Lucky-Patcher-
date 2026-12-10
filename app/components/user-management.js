@@ -171,7 +171,7 @@ function StatusConfirmation({ change, request, onClose, onSaved }) {
       });
       onSaved(result.message || `Account ${change.status === "active" ? "activated" : change.status}.`);
     } catch (failure) {
-      if (failure.approved) onSaved(failure.message);
+      if (failure.approved) onSaved(failure.message, true);
       else setError(failure.message);
     } finally { setBusy(false); }
   }
@@ -202,6 +202,7 @@ export default function UserManagement() {
   const [state, setState] = useState("loading");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [noticeWarning, setNoticeWarning] = useState(false);
   const [editor, setEditor] = useState(null);
   const [opening, setOpening] = useState(false);
   const [confirmation, setConfirmation] = useState(null);
@@ -253,7 +254,7 @@ export default function UserManagement() {
     catch (failure) { setError(failure.message); }
     finally { setOpening(false); }
   }
-  function saved(message) { setEditor(null); setConfirmation(null); setNotice(message); setReload((value) => value + 1); }
+  function saved(message, warning = false) { setEditor(null); setConfirmation(null); setNotice(message); setNoticeWarning(warning); setReload((value) => value + 1); }
   const pageCount = Math.max(1, Math.ceil(total / 25));
   const ready = state === "ready" || state === "refreshing";
   return <main className="erp-page min-h-screen px-5 py-6 text-slate-900 sm:px-8">
@@ -262,7 +263,7 @@ export default function UserManagement() {
         <div><h1 className="text-2xl font-semibold">User management</h1><p className="mt-2 text-sm text-slate-600">Review registrations and control who can use each module.</p></div>
         {actor && ready && <button className={primary} type="button" onClick={(event) => setEditor({ user: null, opener: event.currentTarget })}>Add user</button>}
       </header>
-      {notice && <p role="status" className="rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800">{notice}</p>}
+      {notice && <p role={noticeWarning ? "alert" : "status"} className={`rounded-lg p-4 text-sm ${noticeWarning ? "bg-amber-50 text-amber-900" : "bg-emerald-50 text-emerald-800"}`}>{notice}</p>}
       {error && <p role="alert" className="rounded-lg bg-rose-50 p-4 text-sm text-rose-800">{error}</p>}
       {actor && <details className="text-sm text-slate-600">
         <summary className="cursor-pointer font-medium">Account management rules</summary>

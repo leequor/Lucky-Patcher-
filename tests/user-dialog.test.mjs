@@ -20,7 +20,7 @@ function nodes(node) {
 // and the network boundary are supplied here. Real browser checks own layout.
 function mount(kind, { connected = true, request = async () => ({}) } = {}) {
   let cursor = 0, mounted = false, tree, closed = false;
-  const state = [], effects = [], cleanups = [], calls = [];
+  const state = [], effects = [], cleanups = [], calls = [], saved = [];
   const opener = { isConnected: connected, focus: () => calls.push("focus opener") };
   const element = { open: false, showModal() { this.open = true; calls.push("show"); }, close() { this.open = false; calls.push("close"); } };
   const hooks = {
@@ -40,9 +40,9 @@ function mount(kind, { connected = true, request = async () => ({}) } = {}) {
     (id) => Object.hasOwn(dependencies, id) ? dependencies[id] : require(id), module, module.exports, FormData,
   );
   function unmount() { if (closed) return; closed = true; tree.props.ref.current = null; cleanups.forEach((cleanup) => cleanup?.()); }
-  const props = { detail: { user, rights: [], modules: {} }, actor: { id: "owner", role: "superadmin" }, opener, change: { user, label: "Block", status: "blocked", opener }, request, onClose: unmount, onSaved: unmount };
+  const props = { detail: { user, rights: [], modules: {} }, actor: { id: "owner", role: "superadmin" }, opener, change: { user, label: "Block", status: "blocked", opener }, request, onClose: unmount, onSaved: (...args) => { saved.push(args); unmount(); } };
   const ui = {
-    calls, element, opener, unmount,
+    calls, saved, element, opener, unmount,
     render() { cursor = 0; tree = module.exports.dialogs[kind](props); mounted = true; return tree; },
     cancel() { ui.render().props.onCancel({ preventDefault() { calls.push("prevent cancel"); } }); },
     async submit() { await nodes(ui.render()).find((node) => node.type === "form").props.onSubmit({ preventDefault() {}, currentTarget: {} }); },
@@ -52,6 +52,14 @@ function mount(kind, { connected = true, request = async () => ({}) } = {}) {
   effects.forEach((effect) => cleanups.push(effect()));
   return ui;
 }
+
+test("a saved approval with failed email remains a warning after the list refreshes", async () => {
+  const failure = Object.assign(new Error("SMTP sender required."), { approved: true });
+  const ui = mount("StatusConfirmation", { request: async () => { throw failure; } });
+  await ui.submit();
+  assert.deepEqual(ui.saved, [[failure.message, true]]);
+  assert.equal(ui.element.open, false);
+});
 
 for (const kind of ["UserEditor", "StatusConfirmation"]) {
   test(`${kind} closes before restoring its exact opener on Escape, Cancel and save`, async () => {

@@ -160,7 +160,9 @@ DO $$ DECLARE v_case record; BEGIN
     ('f0100000-0000-4000-8000-000000000011'::uuid,'c'),('f0100000-0000-4000-8000-000000000012'::uuid,'d')
   ) AS cases(user_id,hash_char) LOOP
     PERFORM public.erp_update_user(v_case.user_id,'{"expectedVersion":0,"approved":true}');
-    PERFORM public.erp_issue_password_setup(v_case.user_id,repeat(v_case.hash_char,64));
+    PERFORM public.erp_reserve_password_setup(v_case.user_id,repeat(v_case.hash_char,64),
+      (SELECT email FROM public.users WHERE id=v_case.user_id),(SELECT access_version FROM public.users WHERE id=v_case.user_id));
+    PERFORM public.erp_publish_password_setup(v_case.user_id,repeat(v_case.hash_char,64));
   END LOOP;
 END $$;
 -- Keep this actor authorized while making only the target version stale.
@@ -308,13 +310,15 @@ DO $$ BEGIN
   ASSERT (SELECT account_status = 'pending' AND approved_at IS NOT NULL AND password_setup_required AND access_version = 1
     FROM public.users WHERE id = 'f0100000-0000-4000-8000-000000000005'), 'Superadmin approval must leave registration pending setup';
 END $$;
-SELECT public.erp_issue_password_setup('f0100000-0000-4000-8000-000000000005',repeat('a',64));
+SELECT public.erp_reserve_password_setup(id,repeat('a',64),email,access_version)
+  FROM public.users WHERE id='f0100000-0000-4000-8000-000000000005';
+SELECT public.erp_publish_password_setup('f0100000-0000-4000-8000-000000000005',repeat('a',64));
 
 SELECT set_config('request.jwt.claim.sub','f0100000-0000-4000-8000-000000000005',true);
 SELECT set_config('request.jwt.claims','{"sub":"f0100000-0000-4000-8000-000000000005","role":"authenticated"}',true);
 DO $$ BEGIN
-  -- The RPC returns JSON null until the Auth trigger records a password change.
-  ASSERT public.erp_check_password_setup(repeat('a',64)) = '{"valid":true,"passwordChanged":null}'::jsonb, 'Fresh setup link state is incorrect';
+  -- A fresh link has no installed-password progress.
+  ASSERT public.erp_check_password_setup(repeat('a',64)) = '{"valid":true,"passwordChanged":false}'::jsonb, 'Fresh setup link state is incorrect';
   BEGIN
     PERFORM public.erp_complete_password_setup(repeat('a',64));
     RAISE EXCEPTION 'Setup completed without an Auth password change';
