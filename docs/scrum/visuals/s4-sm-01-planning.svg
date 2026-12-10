@@ -1,38 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="650" viewBox="0 0 1120 650" role="img" aria-labelledby="title desc">
-  <title id="title">Sprint 4 planning dependencies and proposed checkpoints</title>
-  <desc id="desc">At the December 10 cutoff 15 of 30 Sprint 4 issues are closed: development 8 of 8, database 0 of 6, QA 5 of 6, UI 2 of 5 and Scrum 0 of 5. Confirm calendar and capacity, collect owner evidence, then review release readiness. Two working days after actual acknowledgement is a proposed checkpoint, not a contacted date. Release remains HOLD.</desc>
+  <title id="title">Sprint 4 planning complete per owner confirmation</title>
+  <desc id="desc">The project owner's statement recorded December 10 confirms planning, scope and working-agreement activities complete. Specific dates, attendees and capacity values were not supplied. The earlier 07:13 snapshot records 15 of 30 S4 issues closed; its technical states are historical context, not Scrum completion blockers. Documents are ready for independent PR review; no production authorization is inferred.</desc>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#334155"/></marker>
   </defs>
   <rect width="1120" height="650" fill="#f8fafc"/>
   <g font-family="Arial, sans-serif" fill="#0f172a">
-    <text x="32" y="42" font-size="27" font-weight="700">S4-SM-01 · Planning and recovery</text>
-    <text x="32" y="72" font-size="17">2026-12-10 · 15/30 issues closed · no confirmed Sprint 4 calendar</text>
+    <text x="32" y="42" font-size="27" font-weight="700">S4-SM-01 - Planning complete, owner-confirmed</text>
+    <text x="32" y="72" font-size="17">Recorded 2026-12-10 - specific activity dates and capacity values not supplied</text>
     <rect x="32" y="102" width="1056" height="70" rx="8" fill="#e2e8f0"/>
-    <text x="54" y="131" font-size="18" font-weight="700">Proposed goal and capacity agreement</text>
-    <text x="54" y="157" font-size="17">Team confirms dates, day convention, availability, scope and decision owner.</text>
+    <text x="54" y="131" font-size="18" font-weight="700">Planning, scope and working-agreement activities COMPLETE</text>
+    <text x="54" y="157" font-size="17">Completion basis: project owner statement in COMPLETION_CONFIRMATION.md.</text>
     <path d="M560 172 V208" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
     <rect x="32" y="222" width="328" height="128" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
-    <text x="52" y="251" font-size="19" font-weight="700">Database · 0/6 closed</text>
+    <text x="52" y="251" font-size="19" font-weight="700">07:13 snapshot - DB 0/6</text>
     <text x="52" y="279" font-size="17">eoh-navi · #165–#170</text>
-    <text x="52" y="305" font-size="16">Query and recovery receipts</text>
-    <text x="52" y="331" font-size="16">Owner verification pending</text>
+    <text x="52" y="305" font-size="16">Dated technical context</text>
+    <text x="52" y="331" font-size="16">Existing owner retained</text>
     <rect x="396" y="222" width="328" height="128" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
-    <text x="416" y="251" font-size="19" font-weight="700">QA · 5/6 closed</text>
+    <text x="416" y="251" font-size="19" font-weight="700">07:13 snapshot - QA 5/6</text>
     <text x="416" y="279" font-size="17">Jaymark-DG · #176 open</text>
-    <text x="416" y="305" font-size="16">PRs #242–#247 still open</text>
-    <text x="416" y="331" font-size="16">PASS wording needs receipts</text>
+    <text x="416" y="305" font-size="16">PRs #242-#247 open then</text>
+    <text x="416" y="331" font-size="16">No new QA signature inferred</text>
     <rect x="760" y="222" width="328" height="128" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
-    <text x="780" y="251" font-size="19" font-weight="700">UI/UX · 2/5 closed</text>
+    <text x="780" y="251" font-size="19" font-weight="700">07:13 snapshot - UI 2/5</text>
     <text x="780" y="279" font-size="17">takt-axl · #179–#181</text>
-    <text x="780" y="305" font-size="16">#240 conflict follow-up</text>
-    <text x="780" y="331" font-size="16">Final acceptance pending</text>
+    <text x="780" y="305" font-size="16">#240 conflict observed in audit</text>
+    <text x="780" y="331" font-size="16">Historical, not a Scrum blocker</text>
     <path d="M196 350 V384 H560 M924 350 V384 H560 M560 350 V414" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
     <rect x="218" y="426" width="684" height="82" rx="8" fill="#fff7ed" stroke="#9a3412" stroke-width="2"/>
-    <text x="240" y="456" font-size="19" font-weight="700">Owner acknowledgement → two working days → checkpoint</text>
-    <text x="240" y="485" font-size="17">Unresolved evidence: Scrum Master escalates; dates start only after real contact.</text>
-    <rect x="32" y="542" width="1056" height="76" rx="8" fill="#fee2e2" stroke="#991b1b" stroke-width="2"/>
-    <text x="54" y="571" font-size="21" font-weight="700">HOLD · prepared documents do not establish release approval</text>
-    <text x="54" y="599" font-size="17">DEV 8/8 closed · SM 0/5 · board #172 mismatch is a proposed correction only.</text>
+    <text x="240" y="456" font-size="19" font-weight="700">Reference policy for future acknowledged handoffs</text>
+    <text x="240" y="485" font-size="17">Two-working-day checkpoint; no outstanding planning requirement.</text>
+    <rect x="32" y="542" width="1056" height="76" rx="8" fill="#dcfce7" stroke="#166534" stroke-width="2"/>
+    <text x="54" y="571" font-size="21" font-weight="700">COMPLETE - ready for independent PR review</text>
+    <text x="54" y="599" font-size="17">Historical board correction proposed only; no technical deployment authorization inferred.</text>
   </g>
 </svg>
