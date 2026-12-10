@@ -1,11 +1,16 @@
 # Sprint 2 — Planning Notes
 
-> **Latest checkpoint: 2026-12-10.** Sprint 2 has **25 closed / 5 open** issues; all 25 DEV/DBA/QA/UI tasks are closed. Only Scrum issues #92–#96 remain. November 21 and December 5 are dated history; the authoritative register is appended below. Team agreement and a planning ceremony remain unrecorded.
+> **Latest checkpoint: 2026-12-10 — owner-confirmed completion.** Planning, scope/carryover/due-day agreement and working-agreement confirmation are **complete per the project owner**, recorded in [COMPLETION_CONFIRMATION.md](COMPLETION_CONFIRMATION.md). All five Scrum reports are ready for teammate PR review. Earlier assessments below, including the repository-only December 10 register, are **HISTORICAL** and superseded by the final completion section.
 
 **Purpose:** Sprint 2 planning record for S2-SM-01 (issue #92).
 **Scope:** Weeks 3–4 of the eight-week roadmap — Customer and Product Management.
-**Date:** 2026-11-21
-**Status:** Evidence-based planning record. Team validation of scope and due days is **pending**; no planning meeting was recorded in the repository.
+**Record date:** 2026-12-10
+**Status:** **Complete — owner-confirmed; ready for independent teammate PR review.**
+
+## HISTORICAL — original planning record (2026-11-21)
+
+**Original date:** 2026-11-21
+**Original status:** Evidence-based planning record. Team validation of scope and due days is **pending**; no planning meeting was recorded in the repository.
 
 ## Sprint goal
 
@@ -80,7 +85,7 @@ Use the existing board **Hope ERP - Sprint 2** (https://github.com/users/leequor
 - Issues #67–#96: https://github.com/leequor/Lucky-Patcher-/milestone/2
 - Companion docs: `SPRINT_2_RETRO_FOLLOWUP.md`, `SPRINT_2_MID_SPRINT.md`, `SPRINT_2_BURNDOWN.md`, `SPRINT_2_REVIEW_RETRO.md`, `IMPEDIMENT_LOG.md`, `DECISIONS_LOG.md`
 
-## Recovery planning checkpoint — 2026-12-05
+## HISTORICAL — recovery planning checkpoint — 2026-12-05
 
 The existing Project 2 iteration records Sprint 2 as **November 10–23, 2026**. All 30 task issues were created on November 12. Ten were closed by November 23; eleven more closed afterward. The 21 current closures do not represent the historical sprint-end result.
 
@@ -106,7 +111,7 @@ The existing [master board](https://github.com/users/leequor/projects/2) and [Sp
 
 **Next checkpoint:** `leequor` records each owner's status at the next actual team check; owners attach acceptance evidence to the existing issue before closure. Dates beyond the recorded sprint window remain recovery targets, not backdated commitments.
 
-## Authoritative planning register — 2026-12-10
+## HISTORICAL — repository-only planning register — 2026-12-10
 
 **Source:** read-only snapshot `2026-12-10-snapshot.json`, captured **2026-12-10T07:13:12.437Z**, against `main` **e0a3e1f95382bc619d897a822a0543798ee2ee7b**. Shared snapshot, refresh command and current chart are delivered in [PR #123](https://github.com/leequor/Lucky-Patcher-/pull/123). The fixed Sprint 2 window remains **November 10–23**: **10/30** closed at its boundary, **25/30** now, including **15 later closures**. No original due day is moved or backdated.
 
@@ -138,3 +143,19 @@ Issue ownership below is existing assignment; a next action is a proposal, not a
 ![December 10 path from closed delivery tasks through Scrum acceptance to conditional backlog closure](visuals/sprint-2-dependencies.svg)
 
 **Boundary:** if all five Scrum tasks meet their acceptance criteria and their existing PRs are approved and merged, the tracked Sprint 2 backlog would become **30/30 closed, zero remaining**. That conditional backlog outcome is not release sign-off. Actual team scope acknowledgement, working-agreement sign-off, original retro decisions and live demo/ceremony evidence are still absent. Verification here is repository/snapshot review only; no application, browser or database tests were performed for this update.
+
+## Authoritative owner-confirmed completion — 2026-12-10
+
+**Latest source:** [project owner completion confirmation](COMPLETION_CONFIRMATION.md), recorded **December 10, 2026**. The owner confirms that planning, scope/carryover/due-day agreement, working-agreement confirmation, demo/reviews/retrospectives and peer-evaluation collection are finished. Completion is **owner-reported, not independently observed in this session**; actual event dates, participants, individual signatures and detailed minutes were not supplied or reconstructed.
+
+| #92 acceptance / related record | Owner of Scrum record | Current status | Source |
+|---|---|---|---|
+| Sprint 2 issues created and assigned for all five roles | `leequor` | Complete | Existing #67–#96 issue/assignee records in [PR #123](https://github.com/leequor/Lucky-Patcher-/pull/123). |
+| Scope, carryover and due days agreed with the team | `leequor` | Complete — owner-confirmed | [Completion confirmation](COMPLETION_CONFIRMATION.md); no new dates or commitments are invented. |
+| Board columns and all Sprint 2 items placed | `leequor` | Complete | Existing [Sprint 2 board](https://github.com/users/leequor/projects/3) and saved snapshot; no board change made here. |
+| Working agreement and manual quality gate | `leequor` | Complete — owner-confirmed | [Completion confirmation](COMPLETION_CONFIRMATION.md) and the existing [working-agreement DoD](../working-agreement.md#2-definition-of-done-dod); no CI implementation or new signatures claimed. |
+| Sprint 1 retro follow-up reflected in planning | `leequor` | Complete — owner-confirmed | [Completion confirmation](COMPLETION_CONFIRMATION.md) and the finalized [follow-up PR #121](https://github.com/leequor/Lucky-Patcher-/pull/121). Historical R items are not reconstructed original minutes. |
+
+**Handoff:** all five Scrum activities #92–#96 are complete per owner report plus their linked repository artifacts. The five existing PRs #120–#124 are ready for independent teammate review and the normal merge workflow; no further team-input request blocks submission. The saved `07:13:12.437Z` snapshot remains **25/30 issue closures**, including **10** by November 23 and **15** later; owner-confirmed activity completion does not create GitHub closure events. Once the five task PRs are approved/merged and their issue workflow completes, zero tracked Sprint 2 issues would remain. Technical release approval is outside this record.
+
+![Owner-confirmed planning and completed Scrum reports handed off for teammate PR review](visuals/sprint-2-dependencies.svg)

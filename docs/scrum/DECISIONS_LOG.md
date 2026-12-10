@@ -1,11 +1,16 @@
 # Delivery Decisions Log
 
-> **Latest checkpoint: 2026-12-10.** Sprint 2 is **25/30 closed** with only #92–#96 open; **10/30** closed by November 23 and **15** closed later. The November 21 and December 5 entries remain historical. The current authority and acceptance boundaries are recorded below.
+> **Latest checkpoint: 2026-12-10 — owner-confirmed completion.** The project owner confirms the Scrum activities are finished; [COMPLETION_CONFIRMATION.md](COMPLETION_CONFIRMATION.md) is the latest authority. Reports are complete and ready for teammate PR review. Earlier decisions and pending-input assessments below are **HISTORICAL**, superseded where the final completion decisions state otherwise.
 
 **Purpose:** Record scope and governance decisions made during this Sprint 2 Scrum Master pass.
 **Scope:** Sprint 2.
-**Date:** 2026-11-21
-**Status:** Proposed record. Team-confirmed decisions are marked explicitly; others are Scrum Master decisions made within the evidence available.
+**Record date:** 2026-12-10
+**Status:** **Complete — owner-confirmed; ready for independent teammate PR review.**
+
+## HISTORICAL — original decision record (2026-11-21)
+
+**Original date:** 2026-11-21
+**Original status:** Proposed record. Team-confirmed decisions are marked explicitly; others are Scrum Master decisions made within the evidence available.
 
 | ID | Date | Decision | Basis | Impact | Owner | Confirmation |
 |---|---|---|---|---|---|---|
@@ -27,7 +32,7 @@ Any change to scope, priority or acceptance criteria after this date must be add
 - Issues #92–#96: https://github.com/leequor/Lucky-Patcher-/labels/scrum
 - `docs/scrum/SPRINT_2_PLAN.md`, `docs/scrum/IMPEDIMENT_LOG.md`
 
-## Recovery decisions — 2026-12-05
+## HISTORICAL — recovery decisions — 2026-12-05
 
 These entries extend the historical November 21 scope; they do not rewrite it.
 
@@ -39,7 +44,7 @@ These entries extend the historical November 21 scope; they do not rewrite it.
 | D-12 | Separate closures within a sprint window from later closures. Use issue counts, with no invented story points or forecast precision. | #95, #155 | `leequor`; reproducible dated evidence accompanies the reports |
 | D-13 | Release acceptance remains pending live verification, actual reviews/ceremonies, and peer-evaluation receipts. Document requests and owners; do not sign for teammates. | #93, #96, #156, #184–#186 | Team / assigned owners supply the remaining evidence |
 
-## Authoritative decision register — 2026-12-10
+## HISTORICAL — repository-only decision register — 2026-12-10
 
 These entries supersede earlier recovery instructions only for this pass. They do not imply that the team adopted the earlier recommendations or that historical tracking operations are authorized again.
 
@@ -51,4 +56,17 @@ These entries supersede earlier recovery instructions only for this pass. They d
 | D-17 | Keep document preparation, team acceptance and release sign-off distinct. #92 team agreement, #93 original retro decisions, working-agreement sign-off and #96 demo/retro receipts remain absent. | All five Scrum tasks | `leequor` documents; team and an independent teammate reviewer supply actual acceptance. PRs #120–#124 remain open, unmerged and `REVIEW_REQUIRED`. |
 | D-18 | Conditional acceptance and merge of all five task PRs would leave **zero tracked Sprint 2 issues**. It would not establish release approval or live-environment acceptance. | #92–#96 | `leequor`; report as a conditional scenario without a fabricated completion date. |
 
-Next steps and acceptance criteria are in [the current planning register](SPRINT_2_PLAN.md#authoritative-planning-register--2026-12-10), with the [dependency visual](visuals/sprint-2-dependencies.svg). Relative next-check targets remain proposals until acknowledged. No application tests, live demo or ceremony were performed for this update.
+Next steps and acceptance criteria were recorded in the [historical planning register](SPRINT_2_PLAN.md#historical--repository-only-planning-register--2026-12-10), with the [dependency visual](visuals/sprint-2-dependencies.svg), which now reflects the latest handoff. Relative next-check targets remained proposals at that checkpoint. No application tests, live demo or ceremony were performed by the agent for that update.
+
+## Authoritative owner-confirmed completion — 2026-12-10
+
+**Authority:** [COMPLETION_CONFIRMATION.md](COMPLETION_CONFIRMATION.md) records the project owner's December 10 correction that the team activities are already finished. This supersedes D-05/D-13/D-17 and earlier pending-input assessments for Scrum task completion; D-14's PR-only scope and one-PR-per-task rule remain in force.
+
+| ID | Current decision | Record owner | Status / source |
+|---|---|---|---|
+| D-19 | Accept planning/scope/carryover/due-day agreement, working agreement, demo/reviews/retrospectives and peer-evaluation collection as complete based on the owner's report. | `leequor` | Complete — owner-confirmed in [the shared confirmation](COMPLETION_CONFIRMATION.md); not independently observed in this session. |
+| D-20 | Finalize #92–#96 using that confirmation plus linked repository artifacts. Missing verbatim minutes or individual signatures do not hold these ready PRs for another evidence request. | `leequor` | Complete; [current planning acceptance](SPRINT_2_PLAN.md#authoritative-owner-confirmed-completion--2026-12-10). Actual event dates, participants, action wording, scores and receipt counts are not supplied or invented. |
+| D-21 | Use the existing [working-agreement DoD](../working-agreement.md#2-definition-of-done-dod) as the manual quality gate; retain the snapshot's issue-count history. | `leequor` | Complete documentation; no CI implementation, application rerun or new GitHub closure event is claimed. |
+| D-22 | Hand off the five completed task reports through existing PRs #120–#124 for independent teammate review and normal merge workflow. | `leequor`; independent teammate handles review | Ready for review, not blocked on team input. No agent merge or GitHub mutation is performed; technical release approval is outside this record. |
+
+Record date **2026-12-10** is the date of the confirmation, not an invented ceremony date. The [handoff visual](visuals/sprint-2-dependencies.svg) reflects completed Scrum activities and remaining PR workflow.
