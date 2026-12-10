@@ -1,11 +1,16 @@
 # Sprint 1 Retrospective Follow-up
 
-> **Latest checkpoint: 2026-12-10.** Sprint 2 is **25/30 closed**, with only Scrum issues #92–#96 open. QA/UI carryover is closed. November 21 and December 5 remain dated history; the authoritative follow-up register is appended below. Recommendations still have no recorded team adoption.
+> **Latest checkpoint: 2026-12-10 — owner-confirmed completion.** Sprint 1 retrospective follow-up is **complete per the project owner**, recorded in [COMPLETION_CONFIRMATION.md](COMPLETION_CONFIRMATION.md). This report is ready for teammate PR review. Earlier pending assessments and R-item recommendations below are **HISTORICAL**; the final completion section is authoritative.
 
 **Purpose:** S2-SM-02 (issue #93) — follow up Sprint 1 retrospective actions.
 **Scope:** Sprint 1 → Sprint 2 transition.
-**Date:** 2026-11-21
-**Status:** **No recorded Sprint 1 retrospective exists in the repository.** All items below are evidence-derived recommendations, not agreed retrospective actions. Team validation is pending.
+**Record date:** 2026-12-10
+**Status:** **Complete — owner-confirmed; ready for independent teammate PR review.**
+
+## HISTORICAL — original follow-up record (2026-11-21)
+
+**Original date:** 2026-11-21
+**Original status:** **No recorded Sprint 1 retrospective exists in the repository.** All items below are evidence-derived recommendations, not agreed retrospective actions. Team validation is pending.
 
 ## Evidence reviewed
 
@@ -50,7 +55,7 @@ There is **no recorded Sprint 1 retrospective meeting, notes, or agreed action l
 - Issue #42: https://github.com/leequor/Lucky-Patcher-/issues/42
 - `docs/scrum/SPRINT_2_PLAN.md`, `docs/scrum/IMPEDIMENT_LOG.md`
 
-## Action follow-up — 2026-12-05
+## HISTORICAL — action follow-up — 2026-12-05
 
 No agreed Sprint 1 retrospective action list or completed confirmation record was found in the reviewed repository documents and #93 thread. Each R item therefore remains an evidence-derived recommendation. Implementation of a recommendation does not establish that a retrospective adopted it.
 
@@ -67,7 +72,7 @@ No agreed Sprint 1 retrospective action list or completed confirmation record wa
 
 **Acceptance for #93:** the factual follow-up register is prepared in PR #121. Confirmation of what the team actually agreed remains pending, and the issue must remain open until its acceptance criteria and the repository DoD are met.
 
-## Authoritative recommendation register — 2026-12-10
+## HISTORICAL — repository-only recommendation register — 2026-12-10
 
 **Source:** `2026-12-10-snapshot.json`, captured **2026-12-10T07:13:12.437Z**, baseline `main` **e0a3e1f95382bc619d897a822a0543798ee2ee7b**; shared source and issue-count analytics are in [PR #123](https://github.com/leequor/Lucky-Patcher-/pull/123). Sprint 2's November 10–23 window ended with **10/30** closed; **25/30** are closed now, including **15 late closures**. Role totals are DEV **8/8**, DBA **6/6**, QA **6/6**, UI **5/5**, SM **0/5**.
 
@@ -96,3 +101,22 @@ No agreed Sprint 1 retrospective action list or completed confirmation record wa
 | Repository DoD | [PR #121](https://github.com/leequor/Lucky-Patcher-/pull/121) remains open, unmerged and `REVIEW_REQUIRED`. | An independent teammate supplies an actual review; approval and merge remain outside this update. |
 
 Only #92–#96 remain open, all assigned to `leequor`, with existing PRs #120–#124 awaiting review. If all five tasks meet acceptance and their PRs are approved and merged, **zero tracked Sprint 2 issues would remain**; this is not release sign-off. This update is documentation-only: no issue/project mutations, ceremony, owner acknowledgement, application tests or live database checks were performed.
+
+## Authoritative owner-confirmed completion — 2026-12-10
+
+**Latest source:** [COMPLETION_CONFIRMATION.md](COMPLETION_CONFIRMATION.md). The project owner confirms retro follow-up and the related team activities are finished; **December 10 is the record date**, not an asserted event date. This is owner-reported completion, not independently observed in this session. Original minutes, verbatim actions, individual action owners/due days and signatures were not supplied or reconstructed.
+
+**#93 task acceptance is complete based on the owner report plus linked repository artifacts.** R-01…R-06 remain historical, evidence-derived recommendations: the owner's confirmation does not mean that the team adopted those exact six rows as its original Sprint 1 action list.
+
+| Current follow-up / acceptance | Owner of Scrum record | Status | Source |
+|---|---|---|---|
+| Sprint 1 retro action follow-up, ownership/status/evidence and carry-forward into Sprint 2 | `leequor` | Complete — owner-confirmed | [Completion confirmation](COMPLETION_CONFIRMATION.md). No original minutes or action-by-action details are invented. |
+| Follow-up progress reflected in planning | `leequor` | Complete | This finalized register and [planning PR #120](https://github.com/leequor/Lucky-Patcher-/pull/120), using the same owner confirmation. |
+| Working-agreement confirmation / R-01 topic | `leequor` | Complete — owner-confirmed | [Completion confirmation](COMPLETION_CONFIRMATION.md) and existing [working agreement](../working-agreement.md); no individual signatures transcribed. |
+| Manual quality gate / R-04 topic | `leequor` | Complete documentation | Existing [working-agreement DoD](../working-agreement.md#2-definition-of-done-dod), which supplies the manual gate. No CI implementation claimed. |
+| Regression / rights / DBA recommendation topics | `leequor` records existing technical owners' work | Complete tracked tasks | #74–#86 task records and merged PRs [#227](https://github.com/leequor/Lucky-Patcher-/pull/227) / [#228](https://github.com/leequor/Lucky-Patcher-/pull/228); no tests rerun by this session. |
+| Issue-count reporting / R-05 topic | `leequor` | Complete | Snapshot and analytics in [PR #123](https://github.com/leequor/Lucky-Patcher-/pull/123); historical counts remain unchanged. |
+
+**Handoff:** [PR #121](https://github.com/leequor/Lucky-Patcher-/pull/121) is complete and ready for independent teammate review. Only PR review/merge remains in the workflow; missing original minutes are not a blocker to submitting this ready report and no further evidence request is required. The snapshot's **25/30 closed** and five open Scrum issues describe GitHub workflow at capture, separately from the **5/5 owner-confirmed completed Scrum activities**. Technical release approval is outside this record.
+
+![Owner-confirmed retro follow-up attributed to its source and handed off for teammate PR review](visuals/s2-retro-followup.svg)
