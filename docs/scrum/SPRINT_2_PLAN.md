@@ -1,6 +1,6 @@
 # Sprint 2 — Planning Notes
 
-> **Latest checkpoint: 2026-12-05.** The November 21 record below is retained as history. Current scope is 21 closed / 9 open; the updated recovery plan is at the end of this document. Team agreement and a planning ceremony are not inferred from this document.
+> **Latest checkpoint: 2026-12-10.** Sprint 2 has **25 closed / 5 open** issues; all 25 DEV/DBA/QA/UI tasks are closed. Only Scrum issues #92–#96 remain. November 21 and December 5 are dated history; the authoritative register is appended below. Team agreement and a planning ceremony remain unrecorded.
 
 **Purpose:** Sprint 2 planning record for S2-SM-01 (issue #92).
 **Scope:** Weeks 3–4 of the eight-week roadmap — Customer and Product Management.
@@ -105,3 +105,36 @@ The existing [master board](https://github.com/users/leequor/projects/2) and [Sp
 **Evidence checked:** issues #67–#96, PRs #120–#124, #125, #126, #188–#202, current `main` commit `d613ea1`; `npm.cmd test` passed **65/65** automated tests on December 5. This test run does not prove live Supabase configuration, RLS, a demo, or team acceptance. No application code or shared database was changed for this planning update.
 
 **Next checkpoint:** `leequor` records each owner's status at the next actual team check; owners attach acceptance evidence to the existing issue before closure. Dates beyond the recorded sprint window remain recovery targets, not backdated commitments.
+
+## Authoritative planning register — 2026-12-10
+
+**Source:** read-only snapshot `2026-12-10-snapshot.json`, captured **2026-12-10T07:13:12.437Z**, against `main` **e0a3e1f95382bc619d897a822a0543798ee2ee7b**. Shared snapshot, refresh command and current chart are delivered in [PR #123](https://github.com/leequor/Lucky-Patcher-/pull/123). The fixed Sprint 2 window remains **November 10–23**: **10/30** closed at its boundary, **25/30** now, including **15 later closures**. No original due day is moved or backdated.
+
+| Role / recorded owner | Scope | Closed | Open | Current disposition / next evidence |
+|---|---|---:|---:|---|
+| Developer — `SabridoRian` | #67–#74 | 8 | 0 | Tracked implementation complete; provide clarification only if the team needs it for the actual demo. |
+| DBA — `eoh-navi` | #75–#80 | 6 | 0 | Tracked DBA work complete; repository receipts do not establish current shared-environment or clean-rebuild acceptance. |
+| Tester — `Jaymark-DG` | #81–#86 | 6 | 0 | #84/#86 closed December 9; [#227](https://github.com/leequor/Lucky-Patcher-/pull/227) and [#228](https://github.com/leequor/Lucky-Patcher-/pull/228) merged that day. Retain their attributed results for review. |
+| UI/UX — `takt-axl` | #87–#91 | 5 | 0 | #89/#91 closed December 6 via [#211](https://github.com/leequor/Lucky-Patcher-/pull/211) and [#216](https://github.com/leequor/Lucky-Patcher-/pull/216); no open UI carryover. |
+| Scrum Master — `leequor` | #92–#96 | 0 | 5 | Five existing PRs #120–#124 are open, unmerged and `REVIEW_REQUIRED`. Document and acceptance work remain. |
+| **Total** | **#67–#96** | **25** | **5** | **Recovery scope: the five Scrum tasks only.** |
+
+The December 5 QA/UI carryover is resolved in the tracked backlog. The snapshot's master board records #67–#91 as `Done` and #92–#96 as `In Progress`; open PRs are a separate review queue. Both existing [master](https://github.com/users/leequor/projects/2) and [Sprint 2](https://github.com/users/leequor/projects/3) boards remain references. This update makes no board or issue mutations.
+
+### Remaining acceptance and proposed sequence
+
+Issue ownership below is existing assignment; a next action is a proposal, not an owner commitment. The original plan days 1/3/5/8/10 are historical targets.
+
+| Task / existing PR | Owner | Next action / trigger | Acceptance still pending |
+|---|---|---|---|
+| [#92](https://github.com/leequor/Lucky-Patcher-/issues/92) / [#120](https://github.com/leequor/Lucky-Patcher-/pull/120) | `leequor` + team for acknowledgement | At the next actual planning check, record accept/amend of scope, carryover and due-day assumptions. | Team agreement criterion remains unchecked; independent PR approval and merge are outstanding. |
+| [#93](https://github.com/leequor/Lucky-Patcher-/issues/93) / [#121](https://github.com/leequor/Lucky-Patcher-/pull/121) | `leequor` | Establish the original Sprint 1 action list, or record the team's actual decision about missing evidence; then record owners, status, receipts and any agreed relative due days. | R-01…R-06 are recommendations, not team-agreed retro actions. |
+| [#94](https://github.com/leequor/Lucky-Patcher-/issues/94) / [#122](https://github.com/leequor/Lucky-Patcher-/pull/122) | `leequor` | Present the current impediment register through this PR; capture any genuine team response at the next check. | The issue's checked criteria are retained; document review/merge remains pending. |
+| [#95](https://github.com/leequor/Lucky-Patcher-/issues/95) / [#123](https://github.com/leequor/Lucky-Patcher-/pull/123) | `leequor` | Present the refreshed chart and five-task recovery scenario through the existing PR. | Checked metrics criteria do not replace independent PR approval/merge or prove a new team discussion. |
+| [#96](https://github.com/leequor/Lucky-Patcher-/issues/96) / [#124](https://github.com/leequor/Lucky-Patcher-/pull/124) | `leequor`; speakers subject to team agreement | At an actual review/retro, attach the demo receipt and accepted actions with owners. | Demo and agreed retro actions remain unchecked; independent PR review/merge remains pending. |
+
+**Follow-up progress for #93:** R-02/R-06 now have closed QA task receipts and R-03 has closed DBA task receipts; R-01 sign-off and R-04's agreed quality gate remain unrecorded. No Sprint 1 agreed action list was recovered, so proposed actions have no invented agreed due day. Full dispositions are in [PR #121](https://github.com/leequor/Lucky-Patcher-/pull/121).
+
+![December 10 path from closed delivery tasks through Scrum acceptance to conditional backlog closure](visuals/sprint-2-dependencies.svg)
+
+**Boundary:** if all five Scrum tasks meet their acceptance criteria and their existing PRs are approved and merged, the tracked Sprint 2 backlog would become **30/30 closed, zero remaining**. That conditional backlog outcome is not release sign-off. Actual team scope acknowledgement, working-agreement sign-off, original retro decisions and live demo/ceremony evidence are still absent. Verification here is repository/snapshot review only; no application, browser or database tests were performed for this update.

@@ -1,8 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="320" viewBox="0 0 1020 320" role="img" aria-labelledby="title desc">
-<title id="title">Sprint 2 acceptance dependencies</title><desc id="desc">Implementation and DBA tasks are closed. Rights and defect QA plus design acceptance remain open. Scrum documents require teammate approval and genuine ceremony evidence before sprint acceptance.</desc>
-<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
-<rect width="1020" height="320" fill="#f8fafc"/><g font-family="Arial,sans-serif" fill="#0f172a"><text x="30" y="38" font-size="23" font-weight="bold">Sprint 2 — acceptance still requires evidence</text>
-<rect x="30" y="90" width="240" height="100" rx="8" fill="#ccfbf1" stroke="#0f766e"/><text x="48" y="122" font-size="18">Implementation + database</text><text x="48" y="154" font-size="16">#67–#80: 14 / 14 closed</text>
-<rect x="340" y="90" width="280" height="100" rx="8" fill="#fef3c7" stroke="#a16207"/><text x="358" y="122" font-size="18">Acceptance evidence</text><text x="358" y="153" font-size="16">QA #84 / #86; UI #89 / #91</text>
-<rect x="690" y="90" width="300" height="100" rx="8" fill="#e0f2fe" stroke="#0369a1"/><text x="708" y="122" font-size="18">Review + team confirmation</text><text x="708" y="153" font-size="16">Scrum PRs #120–#124 pending</text>
-<path d="M270 140H330M620 140H680" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/><text x="30" y="242" font-size="16">Current issue closures: 21 / 30. Sprint-end closures on November 23: 10 / 30.</text><text x="30" y="276" font-size="16">A prepared report is not evidence that a meeting or demonstration happened.</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="340" viewBox="0 0 1080 340" role="img" aria-labelledby="title desc">
+  <title id="title">Sprint 2 dependency and acceptance path, December 10, 2026</title>
+  <desc id="desc">Step one: all 25 developer, DBA, QA and UI tasks are closed. Step two: five Scrum tasks require genuine team acceptance and independent approval of PRs 120 through 124. Step three: only if all five tasks are accepted and their PRs merged would the tracked backlog have zero remaining issues. That is not release sign-off. Ten issues closed by November 23; fifteen closed later.</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+  <rect width="1080" height="340" fill="#f8fafc"/>
+  <g font-family="Arial,sans-serif" fill="#0f172a">
+    <text x="30" y="40" font-size="24" font-weight="bold">Sprint 2: five Scrum tasks remain</text>
+    <text x="30" y="68" font-size="16">December 10, 2026 — repository checkpoint; no ceremony inferred</text>
+    <rect x="30" y="100" width="300" height="118" rx="8" fill="#ccfbf1" stroke="#0f766e"/>
+    <text x="48" y="130" font-size="19" font-weight="bold">1. Delivery tasks closed</text>
+    <text x="48" y="161" font-size="16">DEV 8/8 · DBA 6/6</text>
+    <text x="48" y="189" font-size="16">QA 6/6 · UI 5/5 = 25 closed</text>
+    <rect x="390" y="100" width="300" height="118" rx="8" fill="#fef3c7" stroke="#a16207"/>
+    <text x="408" y="130" font-size="19" font-weight="bold">2. Scrum acceptance pending</text>
+    <text x="408" y="161" font-size="16">#92–#96: team receipts + review</text>
+    <text x="408" y="189" font-size="16">PRs #120–#124: unmerged</text>
+    <rect x="750" y="100" width="300" height="118" rx="8" fill="#e0f2fe" stroke="#0369a1"/>
+    <text x="768" y="130" font-size="19" font-weight="bold">3. Conditional backlog close</text>
+    <text x="768" y="161" font-size="16">All five accepted + merged:</text>
+    <text x="768" y="189" font-size="16">30/30 closed; 0 remaining</text>
+    <path d="M330 159H378" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M690 159H738" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="30" y="270" font-size="17">November 23 boundary: 10/30 closed. December 10: 25/30 closed, including 15 late closures.</text>
+    <text x="30" y="306" font-size="17" font-weight="bold">Backlog closure does not establish release sign-off or a completed live demo.</text>
+  </g>
+</svg>
