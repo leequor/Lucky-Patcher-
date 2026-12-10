@@ -1,8 +1,22 @@
 # Sprint 3 throughput and Sprint 4 risk register
 
+> **Current PR routing — December 10, 2026:** see the [split PR and issue map](README.md). The latest handoff below supersedes earlier packaging instructions and references to the original bundled PRs as current review targets. Historical evidence and activity attribution are unchanged.
+
 **Task:** [#155 — S3-SM-04](https://github.com/leequor/Lucky-Patcher-/issues/155), plan day 8. **Owner:** `leequor`.
 **Recorded:** December 10, 2026; cutoff `2026-12-10T07:13:12.437Z`, main `e0a3e1f`.
-**Status:** Reproducible issue-count report ready for independent review.
+**Status:** Complete. The throughput/risk record is verified and its team reporting activity is confirmed finished by the project owner on December 10. [Completion confirmation](COMPLETION_CONFIRMATION.md) supersedes the earlier human-acceptance assumptions without changing the dated metrics.
+
+![Completed Scrum activity and review handoff](visuals/scrum-completion.svg)
+
+| Acceptance | Final Scrum record |
+|---|---|
+| Velocity/throughput update and Sprint 4 risk register | Reproducible issue-count reporting, actual boundary/current totals and risk responses delivered; sharing/follow-up complete per owner |
+| Verification | Offline check of 110 saved histories and generated JSON/CSV/SVG; no fabricated story points |
+| Sprint review documentation | [S3-SM-04 review entry](review-notes/S3-SM-04.md) |
+
+Technical risks in the earlier snapshot remain attributed historical observations; they do not turn the completed Scrum reporting task into unfinished technical work. No deployment authorization or new product test is claimed. Independent teammate review/merge remains separate from activity completion.
+
+## Historical reporting checkpoint — before owner confirmation
 
 ![Observed issue completion](visuals/2026-12-10-sprint-progress.svg)
 
@@ -50,3 +64,14 @@ node docs/scrum/refresh-metrics.mjs --check
 The dependency-free check validates complete saved histories, close/reopen/not-yet-created behavior and all generated JSON/CSV/SVG files. It makes no network call and does **not** refresh GitHub. Inputs: [saved snapshot](data/2026-12-10-snapshot.json). Outputs: [throughput](data/2026-12-10-throughput.json), [S2 CSV](data/2026-12-10-sprint-2-burndown.csv), [S3 CSV](data/2026-12-10-sprint-3-burndown.csv), linked charts. [Task review notes](review-notes/S3-SM-04.md) record the verification boundary.
 
 The [December 5 report](https://github.com/leequor/Lucky-Patcher-/blob/5b48ce8323845ff4f3867d91ba580e80b82751d0/docs/scrum/SPRINT_3_VELOCITY_RISKS.md) is retained as history. Current inputs were captured before this session publishes PRs; their PR metadata is a pre-publication checkpoint. No application/DB/QA implementation, actual ceremony or release approval is part of this task.
+
+## Current split PR handoff — December 10, 2026
+
+The project owner requested smaller Scrum PRs in place of the six active bundles. This supersedes the previous one-PR-per-task packaging instruction. Existing task activity confirmation, original evidence, dates, owners, metric snapshots and private-data boundaries remain as recorded above.
+
+Current review units associated with this record:
+
+- [#260](https://github.com/leequor/Lucky-Patcher-/pull/260) — record owner-confirmed activity completion; supporting artifact.
+- [#285](https://github.com/leequor/Lucky-Patcher-/pull/285) — S3-SM-04 sprint 3 throughput and sprint 4 risks and acceptance; final acceptance, closes #155 after its dependencies merge.
+
+**Issue workflow:** [#285](https://github.com/leequor/Lucky-Patcher-/pull/285) is the final closing PR for #155. Merge all supporting PRs listed there before merging it. Teammate approval and merge are still required by the [Definition of Done](../working-agreement.md#2-definition-of-done-dod); until then the issues remain in review. The [full map](README.md) is the current routing authority.
