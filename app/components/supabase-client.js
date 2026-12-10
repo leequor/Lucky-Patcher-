@@ -1,6 +1,7 @@
 "use client";
 
 import { createClient } from "@supabase/supabase-js";
+import { authStorage } from "../lib/auth-storage.mjs";
 
 let supabaseClient;
 
@@ -13,7 +14,13 @@ export function getSupabaseClient() {
   }
 
   if (!supabaseClient) {
-    supabaseClient = createClient(supabaseUrl, supabaseAnonKey);
+    try {
+      supabaseClient = createClient(supabaseUrl, supabaseAnonKey, {
+        auth: { storage: authStorage },
+      });
+    } catch {
+      return null;
+    }
   }
 
   return supabaseClient;

@@ -1,0 +1,238 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import test from "node:test";
+import { transform } from "next/dist/build/swc/index.js";
+import * as recovery from "../app/lib/recovery-link.mjs";
+
+const require = createRequire(import.meta.url);
+const components = Object.fromEntries(await Promise.all(["register", "reset-password"].map(async (name) => {
+  const filename = `${name}-form.js`;
+  const source = await readFile(new URL(`../app/components/${filename}`, import.meta.url), "utf8");
+  const { code } = await transform(source, { filename, jsc: { parser: { syntax: "ecmascript", jsx: true }, transform: { react: { runtime: "automatic" } }, target: "es2022" }, module: { type: "commonjs" } });
+  return [name, code];
+})));
+const recoveryHref = "https://erp.test/reset-password#type=recovery&access_token=recovery-session&refresh_token=recovery-refresh";
+const setupToken = "s".repeat(43);
+const setupHref = recoveryHref.replace("#", `?setup_token=${setupToken}#`);
+const registration = { "first-name": " Ada ", "last-name": " Lovelace ", email: " ada@example.test ", password: "ignored-password", "confirm-password": "ignored-password" };
+
+function nodes(node) {
+  if (Array.isArray(node)) return node.flatMap(nodes);
+  return node?.props ? [node, ...nodes(node.props.children)] : [];
+}
+function text(node) {
+  if (Array.isArray(node)) return node.map(text).join("");
+  return node?.props ? text(node.props.children) : typeof node === "string" || typeof node === "number" ? String(node) : "";
+}
+
+// Run the compiled component's real handlers and markup. Only hook scheduling,
+// browser globals and the external auth/HTTP boundary are supplied by the test.
+async function mount(name, options = {}) {
+  let cursor = 0, mounted = false, resets = 0;
+  const state = [], effects = [], requests = [], authCalls = [], redirects = [];
+  const session = { access_token: "recovery-session", user: { id: "user-1" } };
+  const auth = {
+    getSession: async () => ({ data: { session: options.session === undefined ? session : options.session }, error: null }),
+    getUser: async () => ({ data: { user: { id: "user-1" } }, error: null }),
+    signUp: async () => { authCalls.push("signUp"); return { data: { user: { identities: [{}] }, session: null }, error: null }; },
+    updateUser: async (input) => { authCalls.push(["updateUser", input]); return { error: null }; },
+    signOut: async () => { authCalls.push("signOut"); return { error: null }; },
+    ...options.auth,
+  };
+  const hooks = {
+    useState(initial) {
+      const index = cursor++;
+      if (!(index in state)) state[index] = typeof initial === "function" ? initial() : initial;
+      return [state[index], (value) => { state[index] = typeof value === "function" ? value(state[index]) : value; }];
+    },
+    useEffect(effect) { if (!mounted) effects.push(effect); },
+  };
+  const dependencies = {
+    react: hooks,
+    "next/link": "a",
+    "next/navigation": { useRouter: () => ({ replace: (url) => redirects.push(url), refresh() {} }) },
+    "./supabase-client": { getSupabaseClient: () => options.unconfigured ? null : { auth } },
+    "../lib/recovery-link.mjs": recovery,
+  };
+  const module = { exports: {} };
+  const fetch = async (url, init = {}) => {
+    requests.push([String(url), init]);
+    if (!options.fetch) throw new Error("Unexpected HTTP request");
+    return options.fetch(String(url), init);
+  };
+  class FormData { constructor(form) { this.fields = form.fields; } get(key) { return this.fields[key] ?? null; } }
+  const window = { location: { href: options.href || recoveryHref, assign: (url) => redirects.push(url) } };
+  new Function("require", "module", "exports", "fetch", "FormData", "window", components[name])(
+    (id) => Object.hasOwn(dependencies, id) ? dependencies[id] : require(id), module, module.exports, fetch, FormData, window,
+  );
+  const ui = {
+    requests, authCalls, redirects,
+    setHref(href) { window.location.href = href; },
+    get resets() { return resets; },
+    render() { cursor = 0; const tree = module.exports.default(); mounted = true; return tree; },
+    find(predicate) { return nodes(ui.render()).find(predicate); },
+    async submit(fields) {
+      const form = ui.find((node) => node.type === "form");
+      assert.ok(form, "A validated password link must render a form before submission");
+      await form.props.onSubmit({ preventDefault() {}, currentTarget: { fields, reset() { resets++; } } });
+    },
+  };
+  ui.render();
+  effects.forEach((effect) => effect());
+  await new Promise(setImmediate);
+  return ui;
+}
+
+test("registration collects names and email without asking for a password", async () => {
+  const ui = await mount("register");
+  const inputs = nodes(ui.render()).filter((node) => node.type === "input");
+  assert.deepEqual(inputs.map(({ props }) => props.name), ["first-name", "last-name", "email"]);
+  for (const input of inputs.slice(0, 2)) assert.equal(input.props.maxLength, 50);
+});
+
+test("registration posts only trimmed names and email and shows the neutral API message", async () => {
+  const message = "If the address can be registered, email verification instructions have been sent.";
+  const ui = await mount("register", { unconfigured: true, fetch: () => Response.json({ message }, { status: 202 }) });
+  await ui.submit(registration);
+  assert.equal(ui.requests.length, 1);
+  const [url, init] = ui.requests[0];
+  assert.equal(url, "/api/register");
+  assert.equal(init.method, "POST");
+  assert.equal(new Headers(init.headers).get("content-type"), "application/json");
+  assert.deepEqual(JSON.parse(init.body), { firstName: "Ada", lastName: "Lovelace", email: "ada@example.test" });
+  assert.equal(ui.find((node) => node.props.role === "status").props.children, message);
+  assert.deepEqual(ui.authCalls, []);
+  assert.equal(ui.resets, 1);
+});
+
+test("registration rejects blank and overlong names before sending and accepts the 50-character boundary", async () => {
+  for (const field of ["first-name", "last-name"]) {
+    for (const value of [" ", "a".repeat(51)]) {
+      const ui = await mount("register");
+      await ui.submit({ ...registration, [field]: value });
+      assert.equal(ui.requests.length, 0);
+      assert.deepEqual(ui.authCalls, []);
+      assert.match(text(ui.find((node) => node.props.role === "alert")), /50/);
+    }
+  }
+  const ui = await mount("register", { fetch: () => Response.json({ message: "Check your email." }, { status: 202 }) });
+  await ui.submit({ ...registration, "first-name": "a".repeat(50), "last-name": "b".repeat(50) });
+  assert.equal(ui.requests.length, 1);
+});
+
+test("registration preserves entered values and allows retry after API or network failure", async () => {
+  for (const fetch of [() => Response.json({ error: "Registration is temporarily unavailable." }, { status: 503 }), () => { throw new Error("offline"); }]) {
+    const ui = await mount("register", { fetch });
+    await ui.submit(registration);
+    assert.ok(ui.find((node) => node.props.role === "alert"));
+    assert.equal(ui.find((node) => node.type === "button" && node.props.type === "submit").props.disabled, false);
+    assert.equal(ui.resets, 0);
+  }
+});
+
+test("initial setup verifies the one-time token using the recovery bearer before showing the form", async () => {
+  const ui = await mount("reset-password", { href: setupHref, fetch: () => Response.json({ valid: true, passwordChanged: false }) });
+  assert.equal(ui.requests.length, 1);
+  const [url, init] = ui.requests[0];
+  assert.equal(url, `/api/users/setup/verify?token=${setupToken}`);
+  assert.equal(init.method || "GET", "GET");
+  assert.equal(new Headers(init.headers).get("authorization"), "Bearer recovery-session");
+  assert.equal(init.cache, "no-store");
+  assert.ok(ui.find((node) => node.type === "form"));
+  for (const input of nodes(ui.render()).filter((node) => node.props.autoComplete === "new-password")) {
+    assert.equal(input.props.minLength, 8);
+    assert.equal(input.props.maxLength, 128);
+  }
+});
+
+test("a rejected, unverifiable or empty setup token cannot open the password form", async () => {
+  for (const [href, fetch] of [
+    [setupHref, () => Response.json({ error: "This one-time setup link is invalid, expired, or already used." }, { status: 403 })],
+    [setupHref, () => Response.json({ valid: false })],
+    [setupHref, () => { throw new Error("offline"); }],
+    [setupHref.replace(setupToken, ""), () => Response.json({ error: "Invalid setup link." }, { status: 403 })],
+  ]) {
+    const ui = await mount("reset-password", { href, fetch });
+    assert.equal(ui.find((node) => node.type === "form"), undefined);
+    assert.ok(ui.find((node) => node.props.role === "alert"));
+    assert.deepEqual(ui.authCalls, []);
+  }
+});
+
+test("setup still rejects absent recovery credentials, stale sessions and mismatched verified users", async () => {
+  for (const options of [
+    { href: `https://erp.test/reset-password?setup_token=${setupToken}` },
+    { href: setupHref, session: { access_token: "older-session", user: { id: "user-1" } } },
+    { href: setupHref, auth: { getUser: async () => ({ data: { user: { id: "user-2" } }, error: null }) } },
+  ]) {
+    const ui = await mount("reset-password", options);
+    assert.equal(ui.find((node) => node.type === "form"), undefined);
+    assert.equal(ui.requests.length, 0);
+    assert.deepEqual(ui.authCalls, []);
+  }
+});
+
+test("setup enforces 8–128 passwords and confirmation before posting", async () => {
+  for (const [password, confirmation] of [["a".repeat(7), "a".repeat(7)], ["a".repeat(129), "a".repeat(129)], ["a".repeat(8), "different"]]) {
+    const ui = await mount("reset-password", { href: setupHref, fetch: () => Response.json({ valid: true, passwordChanged: false }) });
+    await ui.submit({ password, "confirm-password": confirmation });
+    assert.equal(ui.requests.some(([url]) => url === "/api/users/setup"), false);
+    assert.deepEqual(ui.authCalls, []);
+    assert.ok(ui.find((node) => node.props.role === "alert"));
+  }
+});
+
+test("setup posts its token and boundary passwords, then signs out and returns to login", async () => {
+  for (const length of [8, 128]) {
+    const ui = await mount("reset-password", { href: setupHref, fetch: (url) => url.includes("/verify")
+      ? Response.json({ valid: true, passwordChanged: false })
+      : Response.json({ profile: { account_status: "active" }, message: "Password set. Your account is active." }) });
+    const password = "a".repeat(length);
+    await ui.submit({ password, "confirm-password": password });
+    assert.equal(ui.requests.length, 2);
+    const [url, init] = ui.requests[1];
+    assert.equal(url, "/api/users/setup");
+    assert.equal(init.method, "POST");
+    assert.equal(new Headers(init.headers).get("authorization"), "Bearer recovery-session");
+    assert.equal(new Headers(init.headers).get("content-type"), "application/json");
+    assert.deepEqual(JSON.parse(init.body), { token: setupToken, password });
+    assert.deepEqual(ui.authCalls, ["signOut"]);
+    assert.ok(ui.redirects.includes("/login"));
+  }
+});
+
+test("setup POST failure never falls back to a direct password change or signs out", async () => {
+  const message = "This one-time setup link is invalid, expired, or already used.";
+  const ui = await mount("reset-password", { href: setupHref, fetch: (url) => url.includes("/verify")
+    ? Response.json({ valid: true, passwordChanged: false })
+    : Response.json({ error: message }, { status: 403 }) });
+  await ui.submit({ password: "new-password", "confirm-password": "new-password" });
+  assert.equal(text(ui.find((node) => node.props.role === "alert")), message);
+  assert.deepEqual(ui.authCalls, []);
+  assert.deepEqual(ui.redirects, []);
+});
+
+test("setup retains its verified bearer after Supabase consumes the recovery fragment", async () => {
+  const ui = await mount("reset-password", { href: setupHref, fetch: (url, init) => {
+    assert.equal(new Headers(init.headers).get("authorization"), "Bearer recovery-session");
+    return url.includes("/verify") ? Response.json({ valid: true }) : Response.json({ profile: { account_status: "active" } });
+  } });
+  ui.setHref(setupHref.split("#")[0]);
+  await ui.submit({ password: "new-password", "confirm-password": "new-password" });
+  assert.deepEqual(ui.authCalls, ["signOut"]);
+  assert.ok(ui.redirects.includes("/login"));
+});
+
+test("normal recovery keeps session validation and the direct update/sign-out flow", async () => {
+  const ui = await mount("reset-password");
+  await ui.submit({ password: "abcdef", "confirm-password": "abcdef" });
+  assert.deepEqual(ui.authCalls, [["updateUser", { password: "abcdef" }], "signOut"]);
+  assert.equal(ui.requests.length, 0);
+  assert.ok(ui.redirects.includes("/login"));
+  for (const href of ["https://erp.test/reset-password", recoveryHref.replace("type=recovery", "type=signup"), recoveryHref.replace("#", "?error=access_denied#")]) {
+    const invalid = await mount("reset-password", { href });
+    assert.equal(invalid.find((node) => node.type === "form"), undefined);
+    assert.deepEqual(invalid.authCalls, []);
+  }
+});

@@ -4,8 +4,17 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseClient } from "./supabase-client";
+import { isRecoveryLink, verifyRecoverySession } from "../lib/recovery-link.mjs";
 
 const minimumPasswordLength = 6;
+const setupMinimumPasswordLength = 8;
+const maximumSetupPasswordLength = 128;
+const invalidLinkMessage =
+  "This reset link is invalid, expired, or already used. Request a new one.";
+
+function getRecoveryAccessToken(href) {
+  return new URLSearchParams(new URL(href).hash.slice(1)).get("access_token");
+}
 
 export default function ResetPasswordForm() {
   const router = useRouter();
@@ -13,22 +22,20 @@ export default function ResetPasswordForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [linkIsValid, setLinkIsValid] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [setupToken, setSetupToken] = useState(null);
+  const [setupAccessToken, setSetupAccessToken] = useState(null);
 
   useEffect(() => {
     let active = true;
-    const currentUrl = new URL(window.location.href);
-    const hashParams = new URLSearchParams(currentUrl.hash.slice(1));
-    const hasAuthError =
-      currentUrl.searchParams.has("error") ||
-      currentUrl.searchParams.has("error_code") ||
-      hashParams.has("error") ||
-      hashParams.has("error_code");
-
-    if (hasAuthError) {
+    const recoveryUrl = window.location.href;
+    const recoveryUrlObject = new URL(recoveryUrl);
+    const hasSetupToken = recoveryUrlObject.searchParams.has("setup_token");
+    const token = recoveryUrlObject.searchParams.get("setup_token");
+    if (!isRecoveryLink(recoveryUrl)) {
       setNotice({
         type: "error",
-        message:
-          "This reset link is invalid, expired, or already used. Request a new one.",
+        message: invalidLinkMessage,
       });
       setIsCheckingLink(false);
       return () => {
@@ -42,7 +49,7 @@ export default function ResetPasswordForm() {
       setNotice({
         type: "error",
         message:
-          "Password reset is not configured. Add the Supabase URL and anon key.",
+          "Password reset is temporarily unavailable. Please contact your administrator.",
       });
       setIsCheckingLink(false);
       return () => {
@@ -50,22 +57,58 @@ export default function ResetPasswordForm() {
       };
     }
 
-    supabase.auth
-      .getSession()
-      .then(({ data, error }) => {
+    verifyRecoverySession(recoveryUrl, supabase.auth)
+      .then(async (valid) => {
         if (!active) {
           return;
         }
 
-        if (error || !data.session) {
+        if (!valid) {
           setNotice({
             type: "error",
-            message:
-              "This reset link is invalid, expired, or already used. Request a new one.",
+            message: invalidLinkMessage,
           });
-        } else {
-          setLinkIsValid(true);
+          setIsCheckingLink(false);
+          return;
         }
+
+        if (hasSetupToken) {
+          try {
+            const response = await fetch(
+              `/api/users/setup/verify?token=${encodeURIComponent(token || "")}`,
+              {
+                cache: "no-store",
+                headers: {
+                  Authorization: `Bearer ${getRecoveryAccessToken(recoveryUrl)}`,
+                },
+              },
+            );
+            const result = await response.json().catch(() => ({}));
+            if (!active) {
+              return;
+            }
+            if (!response.ok || !result.valid) {
+              setNotice({
+                type: "error",
+                message: result.error || invalidLinkMessage,
+              });
+              setIsCheckingLink(false);
+              return;
+            }
+            setSetupToken(token);
+            setSetupAccessToken(getRecoveryAccessToken(recoveryUrl));
+          } catch {
+            if (active) {
+              setNotice({
+                type: "error",
+                message: "We couldn't verify this reset link. Request a new one and try again.",
+              });
+              setIsCheckingLink(false);
+            }
+            return;
+          }
+        }
+        setLinkIsValid(true);
         setIsCheckingLink(false);
       })
       .catch(() => {
@@ -89,13 +132,17 @@ export default function ResetPasswordForm() {
     setNotice(null);
 
     const formData = new FormData(event.currentTarget);
-    const password = formData.get("password");
+    const password = String(formData.get("password") || "");
     const confirmation = formData.get("confirm-password");
+    const isSetup = setupToken !== null;
+    const minimumLength = isSetup ? setupMinimumPasswordLength : minimumPasswordLength;
 
-    if (password.length < minimumPasswordLength) {
+    if (password.length < minimumLength || (isSetup && password.length > maximumSetupPasswordLength)) {
       setNotice({
         type: "error",
-        message: `Choose a password with at least ${minimumPasswordLength} characters.`,
+        message: isSetup
+          ? `Choose an initial password with ${setupMinimumPasswordLength}–${maximumSetupPasswordLength} characters.`
+          : `Choose a password with at least ${minimumLength} characters.`,
       });
       return;
     }
@@ -110,7 +157,7 @@ export default function ResetPasswordForm() {
       setNotice({
         type: "error",
         message:
-          "Password reset is not configured. Add the Supabase URL and anon key.",
+            "Password reset is temporarily unavailable. Please contact your administrator.",
       });
       return;
     }
@@ -118,15 +165,34 @@ export default function ResetPasswordForm() {
     setIsSubmitting(true);
 
     try {
-      const { error } = await supabase.auth.updateUser({ password });
-
-      if (error) {
-        setNotice({
-          type: "error",
-          message:
-            "We couldn't update your password. The reset link may have expired; request a new one and try again.",
+      if (isSetup) {
+        const response = await fetch("/api/users/setup", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${setupAccessToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ token: setupToken, password }),
+          cache: "no-store",
         });
-        return;
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          setNotice({
+            type: "error",
+            message: result.error || "We couldn't set your password. Request a new setup link and try again.",
+          });
+          return;
+        }
+      } else {
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) {
+          setNotice({
+            type: "error",
+            message:
+              "We couldn't update your password. The reset link may have expired; request a new one and try again.",
+          });
+          return;
+        }
       }
 
       const { error: signOutError } = await supabase.auth.signOut();
@@ -148,12 +214,15 @@ export default function ResetPasswordForm() {
     } catch {
       setNotice({
         type: "error",
-        message: "We couldn't reach Supabase. Check your connection and try again.",
+        message: "We couldn't reach the sign-in service. Check your connection and try again.",
       });
     } finally {
       setIsSubmitting(false);
     }
   }
+
+  const isSetup = setupToken !== null;
+  const passwordMinimumLength = isSetup ? setupMinimumPasswordLength : minimumPasswordLength;
 
   if (isCheckingLink) {
     return (
@@ -198,11 +267,14 @@ export default function ResetPasswordForm() {
           autoComplete="new-password"
           className="mt-2 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
           id="reset-password"
-          minLength={minimumPasswordLength}
+          minLength={passwordMinimumLength}
+          maxLength={isSetup ? maximumSetupPasswordLength : undefined}
           name="password"
+          aria-describedby="reset-password-hint"
           required
-          type="password"
+          type={showPassword ? "text" : "password"}
         />
+        <p className="password-hint" id="reset-password-hint">{isSetup ? `Use ${setupMinimumPasswordLength}–${maximumSetupPasswordLength} characters.` : `Use at least ${minimumPasswordLength} characters.`}</p>
       </div>
 
       <div>
@@ -216,12 +288,15 @@ export default function ResetPasswordForm() {
           autoComplete="new-password"
           className="mt-2 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
           id="reset-password-confirmation"
-          minLength={minimumPasswordLength}
+          minLength={passwordMinimumLength}
+          maxLength={isSetup ? maximumSetupPasswordLength : undefined}
           name="confirm-password"
           required
-          type="password"
+          type={showPassword ? "text" : "password"}
         />
       </div>
+
+      <button type="button" className="password-toggle" aria-controls="reset-password reset-password-confirmation" aria-pressed={showPassword} onClick={() => setShowPassword((value) => !value)}>{showPassword ? "Hide passwords" : "Show passwords"}</button>
 
       {notice && (
         <p

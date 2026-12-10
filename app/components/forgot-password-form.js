@@ -20,7 +20,7 @@ export default function ForgotPasswordForm() {
       setNotice({
         type: "error",
         message:
-          "Password reset is not configured. Add the Supabase URL and anon key.",
+          "Password reset is temporarily unavailable. Please contact your administrator.",
       });
       return;
     }
@@ -49,7 +49,7 @@ export default function ForgotPasswordForm() {
     } catch {
       setNotice({
         type: "error",
-        message: "We couldn't reach Supabase. Check your connection and try again.",
+        message: "We couldn't reach the sign-in service. Check your connection and try again.",
       });
     } finally {
       setIsSubmitting(false);
@@ -70,7 +70,6 @@ export default function ForgotPasswordForm() {
           className="mt-2 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
           id="forgot-password-email"
           name="email"
-          placeholder="you@example.com"
           required
           type="email"
         />

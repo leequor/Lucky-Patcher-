@@ -2,29 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { getSupabaseClient } from "./supabase-client";
 
-const minimumPasswordLength = 6;
-
-function getSignupErrorMessage(error) {
-  const code = error.code?.toLowerCase();
-  const message = error.message?.toLowerCase() ?? "";
-
-  if (
-    code === "email_exists" ||
-    code === "user_already_exists" ||
-    message.includes("already registered") ||
-    message.includes("already exists")
-  ) {
-    return "An account with this email already exists. Try signing in instead.";
-  }
-
-  if (code === "weak_password" || message.includes("password")) {
-    return `Choose a password with at least ${minimumPasswordLength} characters.`;
-  }
-
-  return error.message || "We couldn't create your account. Please try again.";
-}
+const maximumNameLength = 50;
 
 export default function RegisterForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -36,56 +15,40 @@ export default function RegisterForm() {
 
     const form = event.currentTarget;
     const formData = new FormData(form);
-    const email = formData.get("email").trim();
-    const password = formData.get("password");
+    const email = String(formData.get("email") || "").trim();
+    const firstName = String(formData.get("first-name") || "").trim();
+    const lastName = String(formData.get("last-name") || "").trim();
 
-    if (password.length < minimumPasswordLength) {
-      setNotice({
-        type: "error",
-        message: `Choose a password with at least ${minimumPasswordLength} characters.`,
-      });
-      return;
-    }
-
-    const supabase = getSupabaseClient();
-
-    if (!supabase) {
-      setNotice({
-        type: "error",
-        message: "Registration is not configured. Add the Supabase URL and anon key.",
-      });
+    if (!firstName || !lastName || firstName.length > maximumNameLength || lastName.length > maximumNameLength) {
+      setNotice({ type: "error", message: `Enter your first and last name, up to ${maximumNameLength} characters each.` });
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      const { data, error } = await supabase.auth.signUp({ email, password });
+      const response = await fetch("/api/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ firstName, lastName, email }),
+        cache: "no-store",
+      });
+      const result = await response.json().catch(() => ({}));
 
-      if (error) {
-        setNotice({ type: "error", message: getSignupErrorMessage(error) });
-        return;
-      }
-
-      if (data.user?.identities?.length === 0) {
-        setNotice({
-          type: "error",
-          message: "An account with this email already exists. Try signing in instead.",
-        });
+      if (!response.ok) {
+        setNotice({ type: "error", message: result.error || "We couldn't create your account. Please try again." });
         return;
       }
 
       setNotice({
         type: "success",
-        message: data.session
-          ? "Your account has been created. You can now sign in."
-          : "Your account has been created. Check your email to confirm your address.",
+        message: result.message || "Check your email to confirm your address.",
       });
       form.reset();
     } catch {
       setNotice({
         type: "error",
-        message: "We couldn't reach Supabase. Check your connection and try again.",
+        message: "We couldn't reach the sign-in service. Check your connection and try again.",
       });
     } finally {
       setIsSubmitting(false);
@@ -94,6 +57,10 @@ export default function RegisterForm() {
 
   return (
     <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+      <div className="grid grid-cols-2 gap-4">
+        <div><label className="block text-sm font-medium text-slate-700" htmlFor="register-first-name">First name</label><input className="mt-2 block w-full rounded-lg border border-slate-300 px-3 py-2.5" id="register-first-name" name="first-name" autoComplete="given-name" required maxLength={maximumNameLength} /></div>
+        <div><label className="block text-sm font-medium text-slate-700" htmlFor="register-last-name">Last name</label><input className="mt-2 block w-full rounded-lg border border-slate-300 px-3 py-2.5" id="register-last-name" name="last-name" autoComplete="family-name" required maxLength={maximumNameLength} /></div>
+      </div>
       <div>
         <label
           className="block text-sm font-medium text-slate-700"
@@ -106,32 +73,9 @@ export default function RegisterForm() {
           className="mt-2 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
           id="register-email"
           name="email"
-          placeholder="you@example.com"
           required
           type="email"
         />
-      </div>
-
-      <div>
-        <label
-          className="block text-sm font-medium text-slate-700"
-          htmlFor="register-password"
-        >
-          Password
-        </label>
-        <input
-          autoComplete="new-password"
-          className="mt-2 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
-          id="register-password"
-          minLength={minimumPasswordLength}
-          name="password"
-          placeholder="At least 6 characters"
-          required
-          type="password"
-        />
-        <p className="mt-2 text-xs text-slate-500">
-          Use at least {minimumPasswordLength} characters.
-        </p>
       </div>
 
       {notice && (
