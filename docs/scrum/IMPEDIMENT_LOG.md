@@ -1,11 +1,16 @@
 # Impediment and Risk Log
 
-> **Latest checkpoint: 2026-12-10.** Sprint 2 is **25/30 closed**, with only Scrum #92–#96 open. QA/UI task carryover is resolved. November 21 and December 5 are dated history; the authoritative current dispositions are appended below.
+> **Latest checkpoint: 2026-12-10 — owner-confirmed completion.** The owner's [completion confirmation](COMPLETION_CONFIRMATION.md) resolves the previously missing team-input assumptions for Scrum completion. The five task reports are complete and ready for teammate PR review. Earlier impediment assessments below are **HISTORICAL**; the final completion register is authoritative.
 
 **Purpose:** Shared register for Sprint 2 blockers, risks and escalations (supports S2-SM-03, issue #94).
 **Scope:** Sprint 2.
-**Date:** 2026-11-21
-**Status:** Live register. Items marked `Requires user approval` must not be actioned without that approval.
+**Record date:** 2026-12-10
+**Status:** **Complete — owner-confirmed Scrum follow-up; ready for independent teammate PR review.**
+
+## HISTORICAL — original impediment register (2026-11-21)
+
+**Original date:** 2026-11-21
+**Original status:** Live register. Items marked `Requires user approval` must not be actioned without that approval.
 
 | ID | Raised | Type | Description | Impact | Owner | Severity | Next action | Escalation | Status | Evidence |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -30,7 +35,7 @@
 - Issue #94: https://github.com/leequor/Lucky-Patcher-/issues/94
 - `docs/scrum/SPRINT_2_MID_SPRINT.md`, `docs/scrum/DECISIONS_LOG.md`
 
-## Impediment follow-up — 2026-12-05
+## HISTORICAL — impediment follow-up — 2026-12-05
 
 | ID | Current disposition / evidence | Owner | Resolution or next evidence target |
 |---|---|---|---|
@@ -47,7 +52,7 @@
 
 Repository evidence is distinct from a team acknowledgement. The linked issue update records this escalation; response dates and meeting outcomes remain empty until they occur.
 
-## Authoritative impediment register — 2026-12-10
+## HISTORICAL — repository-only impediment register — 2026-12-10
 
 **Evidence cutoff:** `2026-12-10T07:13:12.437Z`; baseline `main` **e0a3e1f95382bc619d897a822a0543798ee2ee7b**. The read-only snapshot and metrics are shared through [PR #123](https://github.com/leequor/Lucky-Patcher-/pull/123). Sprint 2 closed **10/30** by November 23 and **25/30** now, including **15 late closures**: DEV **8/8**, DBA **6/6**, QA **6/6**, UI **5/5**, SM **0/5**. Only #92–#96 remain open.
 
@@ -69,3 +74,21 @@ Repository evidence is distinct from a team acknowledgement. The linked issue up
 **Next proposed checkpoint:** `leequor` presents this register through [PR #122](https://github.com/leequor/Lucky-Patcher-/pull/122); team members provide actual decisions, acknowledgements and demo receipts when available. Owner assignment does not establish a new commitment or received escalation. Existing issue #94 checked boxes are preserved, and no new issue comment or board update is claimed. Current master-board states are `Done` for #67–#91 and `In Progress` for #92–#96.
 
 **Recovery boundary:** only the five Scrum tasks remain. Conditional acceptance and merge of all five existing task PRs would yield **30/30 tracked issues closed, zero remaining**, not release sign-off. No application tests, cloud changes, ceremony or GitHub issue/project mutations were performed for this update.
+
+## Authoritative owner-confirmed completion — 2026-12-10
+
+**Latest source:** [COMPLETION_CONFIRMATION.md](COMPLETION_CONFIRMATION.md), recording the project owner's **December 10, 2026** confirmation that the team activities are finished. This supersedes earlier missing-human-input assumptions. Completion is owner-reported, not independently observed in this session; no actual ceremony dates, individual signatures, verbatim minutes, evaluation scores or receipt counts are added.
+
+| Item / scope | Record owner | Current disposition | Source |
+|---|---|---|---|
+| I-04 / #93 retrospective follow-up | `leequor` | Complete — owner-confirmed; no team-input blocker | [Completion confirmation](COMPLETION_CONFIRMATION.md). Historical R recommendations remain distinct from original minutes. |
+| I-05 / #92 scope and working-agreement confirmation | `leequor` | Complete — owner-confirmed; no team-input blocker | [Completion confirmation](COMPLETION_CONFIRMATION.md) and existing [working agreement](../working-agreement.md); no signatures invented. |
+| I-07 manual process gate | `leequor` | Complete documentation for Scrum scope | Existing [working-agreement DoD](../working-agreement.md#2-definition-of-done-dod) supplies the manual gate; no CI implementation claimed. |
+| #96 demo/review/retro and peer-evaluation collection | `leequor` | Complete — owner-confirmed | [Completion confirmation](COMPLETION_CONFIRMATION.md); event details and private evaluation contents are not reconstructed. |
+| I-02 / I-06 / I-09 tracked implementation, UI and QA carryover | `leequor` records existing owners' work | Resolved tracked tasks | Existing merged PRs #104/#105, [#211](https://github.com/leequor/Lucky-Patcher-/pull/211), [#216](https://github.com/leequor/Lucky-Patcher-/pull/216), [#227](https://github.com/leequor/Lucky-Patcher-/pull/227), [#228](https://github.com/leequor/Lucky-Patcher-/pull/228). |
+| I-10 task PR handoff | `leequor`; independent teammate reviews | **Ready for teammate review** — normal PR review/merge workflow only | Completed reports for PRs #120–#124; no further team-input request blocks submission. |
+| I-01 / I-08 technical environment; I-03 old PR administration | Existing scope/owners unchanged | Historical context outside this completed Scrum handoff | No live verification or technical release approval is inferred, and no administrative GitHub action is performed. |
+
+**Acceptance:** the #94 report and register are complete based on the owner report plus the linked repository artifacts. The issue snapshot's **25 closed / 5 open** is a captured GitHub workflow state, not a contradiction of **5/5 Scrum activities complete per owner report**. Review/merge remains the independent teammate workflow. No application tests, private-data access or GitHub mutation was performed for this update.
+
+![Owner-confirmed Scrum completion handed off for normal teammate PR review](visuals/s2-impediments.svg)

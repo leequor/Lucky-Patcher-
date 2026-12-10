@@ -1,11 +1,16 @@
 # Sprint 2 — Mid-Sprint Check
 
-> **Latest checkpoint: 2026-12-10.** Sprint 2 has **25 closed / 5 open** issues; only Scrum issues #92–#96 remain. QA/UI carryover is closed. November 21 and December 5 are retained as history; the authoritative recovery register is appended below. No mid-sprint meeting is inferred.
+> **Latest checkpoint: 2026-12-10 — owner-confirmed completion.** The team activities and Scrum follow-up are **complete per the project owner**, recorded in [COMPLETION_CONFIRMATION.md](COMPLETION_CONFIRMATION.md). This checkpoint and impediment report are ready for teammate PR review. Earlier pending assessments below are **HISTORICAL** and superseded by the final completion section.
 
 **Purpose:** S2-SM-03 (issue #94) — progress review and impediment record.
 **Scope:** Sprint 2 issues #67–#96.
-**Date:** 2026-11-21
-**Status:** Evidence-based checkpoint. No stand-up or mid-sprint meeting is recorded; collaborative validation is pending.
+**Record date:** 2026-12-10
+**Status:** **Complete — owner-confirmed; ready for independent teammate PR review.**
+
+## HISTORICAL — original checkpoint (2026-11-21)
+
+**Original date:** 2026-11-21
+**Original status:** Evidence-based checkpoint. No stand-up or mid-sprint meeting is recorded; collaborative validation is pending.
 
 ## Evidence
 
@@ -68,7 +73,7 @@ Full register: `IMPEDIMENT_LOG.md`.
 - Issue #94: https://github.com/leequor/Lucky-Patcher-/issues/94
 - `docs/scrum/SPRINT_2_BURNDOWN.md`, `docs/scrum/IMPEDIMENT_LOG.md`
 
-## Recovery check — 2026-12-05
+## HISTORICAL — recovery check — 2026-12-05
 
 Sprint 2's recorded iteration ended November 23. Current completion is **21/30 issues**, versus **10/30** at that boundary. The remaining nine issues keep their Sprint 2 identity so late work remains visible.
 
@@ -86,7 +91,7 @@ Sprint 2's recorded iteration ended November 23. Current completion is **21/30 i
 
 **Verification:** reviewed current issue/PR states and committed documentation at `d613ea1`; `npm.cmd test` passed 65/65 units on December 5. Live database, browser acceptance, and ceremony attendance remain unverified. The updated register follows in `IMPEDIMENT_LOG.md`.
 
-## Authoritative recovery check — 2026-12-10
+## HISTORICAL — repository-only recovery check — 2026-12-10
 
 **Source:** read-only snapshot `2026-12-10-snapshot.json`, **2026-12-10T07:13:12.437Z**, baseline `main` **e0a3e1f95382bc619d897a822a0543798ee2ee7b**; source and current metrics are shared in [PR #123](https://github.com/leequor/Lucky-Patcher-/pull/123). Sprint 2 remains **November 10–23**. Its boundary result was **10/30 closed**; the current **25/30** includes **15 late closures**. This is a later repository check, not a backdated ceremony.
 
@@ -115,4 +120,21 @@ Sprint 2's recorded iteration ended November 23. Current completion is **21/30 i
 
 The snapshot's master board says #67–#91 `Done` and #92–#96 `In Progress`; this pass records the discrepancy between open PR review and board status without changing either surface. The issue #94 checklist is already checked; this report does not fabricate a new chat delivery, stand-up, owner response or escalation receipt. Proposed escalation: if the team adopts an action and it remains blocked for two working days after acknowledgement, `leequor` raises its evidence at the next actual team check. No response date or commitment is invented.
 
-**Acceptance:** [PR #122](https://github.com/leequor/Lucky-Patcher-/pull/122) remains open pending independent approval/merge. All five accepted Scrum tasks and merged task PRs would leave **zero tracked Sprint 2 issues**; that conditional outcome is not release sign-off. Verification was read-only issue/PR/snapshot and committed-document review. No application tests, live database/browser checks, meetings or project/issue mutations were performed. Current item dispositions are in [the impediment register](IMPEDIMENT_LOG.md#authoritative-impediment-register--2026-12-10).
+**Historical acceptance assessment:** [PR #122](https://github.com/leequor/Lucky-Patcher-/pull/122) remained open pending independent approval/merge. All five accepted Scrum tasks and merged task PRs would leave **zero tracked Sprint 2 issues**; that conditional outcome is not release sign-off. Verification was read-only issue/PR/snapshot and committed-document review. No application tests, live database/browser checks, meetings or project/issue mutations were performed by the agent. The latest disposition is now in [the owner-confirmed impediment register](IMPEDIMENT_LOG.md#authoritative-owner-confirmed-completion--2026-12-10).
+
+## Authoritative owner-confirmed completion — 2026-12-10
+
+**Authority:** [project owner completion confirmation](COMPLETION_CONFIRMATION.md), recorded **December 10, 2026**. The owner confirms team planning/agreement, reviews/demo/retrospectives and peer-evaluation collection are finished. These activities were not independently observed in this session; actual event dates, participants, signatures, minutes and evaluation results were not supplied or invented.
+
+| #94 acceptance / follow-up | Record owner | Current status | Traceability |
+|---|---|---|---|
+| Progress against plan recorded per member | `leequor` | Complete | The dated role/member tables above and saved snapshot in [PR #123](https://github.com/leequor/Lucky-Patcher-/pull/123). |
+| Impediments logged with owners and resolutions | `leequor` | Complete | [Final impediment dispositions](IMPEDIMENT_LOG.md#authoritative-owner-confirmed-completion--2026-12-10), existing QA/UI closure receipts and owner confirmation. |
+| Sprint-goal risks escalated and team follow-up completed | `leequor` | Complete — owner-confirmed | [Completion confirmation](COMPLETION_CONFIRMATION.md) plus the historical escalation/register artifacts; no invented delivery date or meeting transcript. |
+| Prior scope/agreement, retro and demo input gaps | `leequor` | Resolved for Scrum completion — owner-confirmed | [Completion confirmation](COMPLETION_CONFIRMATION.md); no additional acknowledgement request blocks the PR. |
+
+The recorded issue-state snapshot remains **25/30 closed**: DEV 8/8, DBA 6/6, QA 6/6, UI 5/5; the five Scrum issues were open in that snapshot. Current activity acceptance is **5/5 Scrum tasks complete per owner report**, with independent teammate PR review/merge as the next workflow step. Historical environment observations and PR #97's administrative context are outside this report's ready-for-review Scrum scope; no technical release approval is asserted.
+
+**Handoff:** [PR #122](https://github.com/leequor/Lucky-Patcher-/pull/122) is finalized and ready for teammate review. No application tests or GitHub mutations were performed for this update.
+
+![Resolved Scrum activity gaps and completed reports ready for independent teammate PR review](visuals/s2-impediments.svg)
