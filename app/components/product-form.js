@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   PRODUCT_UNITS,
+  normalizeProductUnit,
   validateProductInput,
 } from "../lib/product-validation.mjs";
 
@@ -17,7 +18,7 @@ function getProductValues(product) {
     ? {
         code: product.code || "",
         description: product.description || "",
-        unit: product.unit || "",
+        unit: normalizeProductUnit(product.unit || ""),
       }
     : EMPTY_PRODUCT;
 }
@@ -127,6 +128,7 @@ export default function ProductForm({
             maxLength={20}
             name="code"
             onChange={updateField}
+            readOnly={mode === "edit"}
             required
             value={values.code}
           />

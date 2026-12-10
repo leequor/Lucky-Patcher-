@@ -40,6 +40,8 @@ export default function PriceHistory({
   const [isLoading, setIsLoading] = useState(true);
   const [isMutating, setIsMutating] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [status, setStatus] = useState("active");
+  const [counts, setCounts] = useState({ active: 0, deleted: 0, all: 0 });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -49,7 +51,7 @@ export default function PriceHistory({
       setLoadError("");
       try {
         const response = await fetch(
-          `/api/products/${encodeURIComponent(product.id)}/prices`,
+          `/api/products/${encodeURIComponent(product.id)}/prices?status=${status}`,
           {
             cache: "no-store",
             headers: { Authorization: `Bearer ${accessToken}` },
@@ -57,6 +59,7 @@ export default function PriceHistory({
           },
         );
         const result = await response.json();
+        if (controller.signal.aborted) return;
 
         if (response.status === 401) {
           onAuthExpired();
@@ -66,8 +69,9 @@ export default function PriceHistory({
           throw new Error(result.error || "Price history could not be loaded.");
         }
         setPrices(result.prices);
+        setCounts(result.counts);
       } catch (error) {
-        if (error.name !== "AbortError") {
+        if (!controller.signal.aborted && error.name !== "AbortError") {
           setLoadError(error.message || "Price history could not be loaded.");
         }
       } finally {
@@ -79,7 +83,7 @@ export default function PriceHistory({
 
     loadPrices();
     return () => controller.abort();
-  }, [accessToken, onAuthExpired, product.id, reloadKey]);
+  }, [accessToken, onAuthExpired, product.id, reloadKey, status]);
 
   function startAdd() {
     setIsFormOpen(true);
@@ -194,9 +198,31 @@ export default function PriceHistory({
     }
   }
 
+  async function restorePrice(price) {
+    setIsMutating(true);
+    setFormError("");
+    try {
+      const response = await fetch(`/api/products/${encodeURIComponent(product.id)}/prices/${encodeURIComponent(price.id)}`, {
+        method: "POST", headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      const result = await response.json();
+      if (response.status === 401) { onAuthExpired(); return; }
+      if (!response.ok) { setFormError(result.error || "Price could not be restored."); return; }
+      setNotice("Price restored.");
+      setReloadKey((current) => current + 1);
+      onPricesChanged();
+    } catch {
+      setFormError("We couldn't reach the server. Check your connection and try again.");
+    } finally {
+      setIsMutating(false);
+    }
+  }
+
   const inputClass =
     "mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
-  const showForm = isFormOpen && (rights.add || (editingPrice && rights.edit));
+  const showForm = isFormOpen && (editingPrice ? rights.edit : rights.add);
+  const showActions = rights.edit || rights.delete || rights.restore;
+  const columnCount = 2 + (rights.metadata ? 2 : 0) + (showActions ? 1 : 0);
 
   return (
     <section className="space-y-4 rounded-lg bg-slate-50 p-4 sm:p-5">
@@ -208,7 +234,16 @@ export default function PriceHistory({
             Current price as of today: {formatAmount(product.current_price)}
           </p>
         </div>
-        {rights.add && !isFormOpen && (
+        <div className="flex flex-wrap items-center gap-3">
+        {rights.metadata && <label className="text-sm font-medium">
+          Price status
+          <select className="ml-2 rounded-lg border border-slate-300 bg-white px-3 py-2" value={status} onChange={(event) => {
+            setStatus(event.target.value); setIsFormOpen(false); setPendingDelete(null);
+          }}>
+            <option value="active">Active ({counts.active})</option><option value="deleted">Deleted ({counts.deleted})</option><option value="all">All records ({counts.all})</option>
+          </select>
+        </label>}
+        {rights.add && !product.is_deleted && !isFormOpen && (
           <button
             className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-700"
             onClick={startAdd}
@@ -217,6 +252,7 @@ export default function PriceHistory({
             Add price
           </button>
         )}
+        </div>
       </div>
 
       {notice && (
@@ -240,6 +276,7 @@ export default function PriceHistory({
               className={inputClass}
               id={`price-amount-${product.id}`}
               inputMode="decimal"
+              maxLength={13}
               name="amount"
               onChange={(event) => {
                 setFormValues((current) => ({ ...current, amount: event.target.value }));
@@ -261,6 +298,8 @@ export default function PriceHistory({
               className={inputClass}
               id={`price-date-${product.id}`}
               name="effective_date"
+              min="0001-01-01"
+              max="9999-12-31"
               onChange={(event) => {
                 setFormValues((current) => ({ ...current, effective_date: event.target.value }));
                 setErrors((current) => ({ ...current, effective_date: "" }));
@@ -341,22 +380,27 @@ export default function PriceHistory({
             <tr>
               <th className="px-4 py-3 font-semibold" scope="col">Effective date</th>
               <th className="px-4 py-3 text-right font-semibold" scope="col">Amount</th>
-              {(rights.edit || rights.delete) && (
+              {rights.metadata && <><th className="px-4 py-3 font-semibold" scope="col">Status</th><th className="px-4 py-3 font-semibold" scope="col">Stamp</th></>}
+              {showActions && (
                 <th className="px-4 py-3 font-semibold" scope="col">Actions</th>
               )}
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {prices.map((price) => (
-              <tr key={price.id}>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-700">{price.effective_date}</td>
+              <tr key={price.id} className={price.is_deleted ? "bg-slate-100 text-slate-500" : ""}>
+                <td className="whitespace-nowrap px-4 py-3 text-slate-700">
+                  {price.effective_date}
+                  {price.scheduled && <span className="ml-2 rounded-full bg-blue-50 px-2 py-1 text-xs text-blue-700">Scheduled</span>}
+                </td>
                 <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-900">
                   {formatAmount(price.amount)}
                 </td>
-                {(rights.edit || rights.delete) && (
+                {rights.metadata && <><td className="px-4 py-3">{price.status}</td><td className="px-4 py-3 text-xs">{price.stamp || "—"}</td></>}
+                {showActions && (
                   <td className="px-4 py-3">
                     <div className="flex gap-3">
-                      {rights.edit && (
+                      {rights.edit && !price.is_deleted && (
                         <button
                           className="font-medium text-indigo-700 hover:text-indigo-900"
                           onClick={() => startEdit(price)}
@@ -365,7 +409,7 @@ export default function PriceHistory({
                           Edit
                         </button>
                       )}
-                      {rights.delete && (
+                      {rights.delete && !price.is_deleted && (
                         <button
                           className="font-medium text-rose-700 hover:text-rose-900"
                           onClick={() => setPendingDelete(price)}
@@ -374,6 +418,9 @@ export default function PriceHistory({
                           Delete
                         </button>
                       )}
+                      {rights.restore && price.is_deleted && <button
+                        className="font-medium text-emerald-700 disabled:opacity-50" disabled={isMutating}
+                        onClick={() => restorePrice(price)} type="button">Restore</button>}
                     </div>
                   </td>
                 )}
@@ -383,7 +430,7 @@ export default function PriceHistory({
               <tr>
                 <td
                   className="px-4 py-8 text-center text-slate-500"
-                  colSpan={rights.edit || rights.delete ? 3 : 2}
+                  colSpan={columnCount}
                 >
                   No prices have been recorded.
                 </td>
@@ -393,7 +440,7 @@ export default function PriceHistory({
               <tr>
                 <td
                   className="px-4 py-8 text-center text-slate-500"
-                  colSpan={rights.edit || rights.delete ? 3 : 2}
+                  colSpan={columnCount}
                 >
                   Loading price history...
                 </td>

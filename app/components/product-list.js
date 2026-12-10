@@ -36,6 +36,7 @@ export default function ProductList() {
   const [page, setPage] = useState(1);
   const [products, setProducts] = useState([]);
   const [total, setTotal] = useState(0);
+  const [counts, setCounts] = useState({ active: 0, deleted: 0, all: 0 });
   const [activeForm, setActiveForm] = useState(null);
   const [notice, setNotice] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
@@ -52,7 +53,7 @@ export default function ProductList() {
     if (!supabase) {
       setState({
         kind: "error",
-        message: "Product access is not configured. Add the Supabase URL and anon key.",
+        message: "Products are temporarily unavailable. Please try again later or contact your administrator.",
       });
       return () => {
         active = false;
@@ -118,11 +119,14 @@ export default function ProductList() {
           edit: result.canEditProducts,
           delete: result.canDeleteProducts,
           restore: result.canRestoreProducts,
+          metadata: result.canSeeDeleted === true,
           prices: {
             view: result.canViewProductPrices,
             add: result.canAddProductPrices,
             edit: result.canEditProductPrices,
             delete: result.canDeleteProductPrices,
+            restore: result.canRestoreProductPrices,
+            metadata: result.canSeeDeleted === true,
           },
         });
         if (result.canViewProducts !== true) {
@@ -169,6 +173,7 @@ export default function ProductList() {
           signal: controller.signal,
         });
         const result = await response.json();
+        if (controller.signal.aborted) return;
 
         if (response.status === 401) {
           router.replace("/login");
@@ -187,9 +192,13 @@ export default function ProductList() {
 
         setProducts(result.products);
         setTotal(result.total);
+        setCounts(result.counts);
+        const lastPage = Math.max(1, Math.ceil(result.total / DEFAULT_PAGE_SIZE));
+        if (page > lastPage) setPage(lastPage);
         setState({ kind: "ready", message: "" });
       } catch (error) {
-        if (error.name === "AbortError") return;
+        if (controller.signal.aborted || error.name === "AbortError") return;
+        setProducts([]);
         setState({
           kind: "error",
           message: error.message || "Products could not be loaded. Please try again.",
@@ -285,10 +294,11 @@ export default function ProductList() {
   const hasActionColumn = Boolean(
     rights?.edit || rights?.delete || rights?.restore || rights?.prices?.view,
   );
+  const columnCount = 4 + (rights?.metadata ? 2 : 0) + (hasActionColumn ? 1 : 0);
 
   return (
-    <main className="min-h-screen bg-slate-100 px-4 py-6 text-slate-800 sm:px-8 lg:px-12">
-      <div className="mx-auto max-w-7xl">
+    <main className="erp-page min-h-screen bg-slate-100 px-4 py-6 text-slate-800 sm:px-8 lg:px-12">
+      <div className="erp-page-content mx-auto max-w-7xl">
         <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
             <Link className="text-sm font-medium text-indigo-700 hover:text-indigo-900" href="/">
@@ -343,6 +353,7 @@ export default function ProductList() {
 
             {activeForm && (
               <ProductForm
+                key={activeForm.product?.id || "add"}
                 accessToken={accessToken}
                 product={activeForm.product}
                 mode={activeForm.mode}
@@ -366,7 +377,11 @@ export default function ProductList() {
                   autoComplete="off"
                   className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                   maxLength={100}
-                  onChange={(event) => setSearchInput(event.target.value)}
+                  onChange={(event) => {
+                    setSearchInput(event.target.value);
+                    setPage(1);
+                    setFilters((current) => ({ ...current, search: event.target.value.trim() }));
+                  }}
                   placeholder="Product code or description"
                   type="search"
                   value={searchInput}
@@ -384,18 +399,18 @@ export default function ProductList() {
                 />
               </label>
 
-              <label className="text-sm font-medium text-slate-700">
+              {rights?.metadata && <label className="text-sm font-medium text-slate-700">
                 Status
                 <select
                   className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                   onChange={(event) => setStatusInput(event.target.value)}
                   value={statusInput}
                 >
-                  <option value="active">Active</option>
-                  <option value="all">All statuses</option>
-                  {rights?.restore && <option value="deleted">Deleted</option>}
+                  <option value="active">Active ({counts.active})</option>
+                  <option value="all">All records ({counts.all})</option>
+                  <option value="deleted">Deleted ({counts.deleted})</option>
                 </select>
-              </label>
+              </label>}
 
               <button
                 className="self-end rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-4 focus:ring-slate-300"
@@ -474,7 +489,10 @@ export default function ProductList() {
                       <th className="px-5 py-3 font-semibold" scope="col">Description</th>
                       <th className="px-5 py-3 font-semibold" scope="col">Unit</th>
                       <th className="px-5 py-3 text-right font-semibold" scope="col">Current price</th>
-                      <th className="px-5 py-3 font-semibold" scope="col">Status</th>
+                       {rights?.metadata && <>
+                         <th className="px-5 py-3 font-semibold" scope="col">Status</th>
+                         <th className="px-5 py-3 font-semibold" scope="col">Stamp</th>
+                       </>}
                       {hasActionColumn && (
                         <th className="px-5 py-3 font-semibold" scope="col">Actions</th>
                       )}
@@ -483,16 +501,21 @@ export default function ProductList() {
                   <tbody className="divide-y divide-slate-100">
                     {products.map((product) => (
                       <Fragment key={product.id}>
-                      <tr className="hover:bg-slate-50">
+                       <tr className={product.is_deleted ? "bg-slate-100 text-slate-500" : "hover:bg-slate-50"}>
                         <td className="whitespace-nowrap px-5 py-4 font-medium text-slate-900">
                           {product.code}
                         </td>
-                        <td className="px-5 py-4 text-slate-800">{product.description}</td>
+                         <td className="px-5 py-4 text-slate-800">
+                           <details>
+                             <summary className="cursor-pointer font-medium">{product.description}</summary>
+                             <p className="mt-2">{product.code} · {product.unit} · {formatPrice(product.current_price)}</p>
+                           </details>
+                         </td>
                         <td className="whitespace-nowrap px-5 py-4 text-slate-600">{product.unit}</td>
                         <td className="whitespace-nowrap px-5 py-4 text-right tabular-nums text-slate-700">
                           {formatPrice(product.current_price)}
                         </td>
-                        <td className="px-5 py-4">
+                         {rights?.metadata && <><td className="px-5 py-4">
                           <span
                             className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
                               product.deleted_at
@@ -504,11 +527,11 @@ export default function ProductList() {
                           >
                             {product.deleted_at ? "Deleted" : product.status}
                           </span>
-                        </td>
+                         </td><td className="px-5 py-4 text-xs text-slate-500">{product.stamp || "—"}</td></>}
                         {hasActionColumn && (
                           <td className="px-5 py-4">
                             <div className="flex items-center gap-3">
-                              {rights?.edit && filters.status !== "deleted" && (
+                               {rights?.edit && !product.is_deleted && (
                                 <button
                                   className="font-medium text-indigo-700 hover:text-indigo-900"
                                   onClick={() => {
@@ -520,7 +543,7 @@ export default function ProductList() {
                                   Edit
                                 </button>
                               )}
-                              {rights?.delete && filters.status !== "deleted" && (
+                               {rights?.delete && !product.is_deleted && (
                                 <button
                                   className="font-medium text-rose-700 hover:text-rose-900"
                                   onClick={() => {
@@ -533,7 +556,7 @@ export default function ProductList() {
                                   Delete
                                 </button>
                               )}
-                              {rights?.restore && filters.status === "deleted" && (
+                               {rights?.restore && product.is_deleted && (
                                 <button
                                   className="font-medium text-emerald-700 hover:text-emerald-900 disabled:opacity-50"
                                   disabled={isMutating}
@@ -543,7 +566,7 @@ export default function ProductList() {
                                   Restore
                                 </button>
                               )}
-                              {rights?.prices?.view && filters.status !== "deleted" && (
+                               {rights?.prices?.view && !product.is_deleted && (
                                 <button
                                   className="font-medium text-indigo-700 hover:text-indigo-900"
                                   aria-expanded={expandedPriceProductId === product.id}
@@ -561,9 +584,9 @@ export default function ProductList() {
                           </td>
                         )}
                       </tr>
-                      {expandedPriceProductId === product.id && rights?.prices?.view && (
+                       {expandedPriceProductId === product.id && !product.is_deleted && rights?.prices?.view && (
                         <tr>
-                          <td className="px-4 py-4 sm:px-6" colSpan={hasActionColumn ? 6 : 5}>
+                           <td className="px-4 py-4 sm:px-6" colSpan={columnCount}>
                             <PriceHistory
                               accessToken={accessToken}
                               product={product}
@@ -580,7 +603,7 @@ export default function ProductList() {
                       <tr>
                         <td
                           className="px-5 py-12 text-center text-slate-500"
-                          colSpan={hasActionColumn ? 6 : 5}
+                           colSpan={columnCount}
                         >
                           No products match these filters.
                         </td>

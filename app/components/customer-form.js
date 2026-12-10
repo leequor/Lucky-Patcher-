@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   CUSTOMER_PAY_TERMS,
+  normalizeCustomerPayTerms,
   validateCustomerInput,
 } from "../lib/customer-validation.mjs";
 
@@ -19,7 +20,7 @@ function getCustomerValues(customer) {
         code: customer.code || "",
         name: customer.name || "",
         address: customer.address || "",
-        pay_terms: customer.pay_terms || "",
+        pay_terms: normalizeCustomerPayTerms(customer.pay_terms || ""),
       }
     : EMPTY_CUSTOMER;
 }
@@ -129,6 +130,7 @@ export default function CustomerForm({
             maxLength={10}
             name="code"
             onChange={updateField}
+            readOnly={mode === "edit"}
             required
             value={values.code}
           />
