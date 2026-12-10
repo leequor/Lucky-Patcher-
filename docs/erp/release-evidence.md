@@ -228,13 +228,84 @@ records the commands and limits. Production payments remain prohibited by
 the marked workflow helper. Local SQL/payment races and synthetic UI/handler
 checks do not substitute for this pending HTTP receipt.
 
+A fresh bounded check at **2026-12-11 06:36 +08:00** found **228.93 MiB free
+RAM**, 22.20 GiB free on the scratch drive and the Docker Linux engine still
+unavailable. Its image cache remains unknown. The
+[new readiness receipt](http://127.0.0.1:43179/open/eb86565b-71c0-4a84-acf5-914a09ce9cad/readiness-20261211-063618.json)
+preserves this observation separately from the earlier inspection. A unique,
+unlinked local configuration and 42 byte-identical migration copies are now
+prepared; the [isolated HTTP runbook](local-http.md) and [diagram](local-http.svg)
+describe execution and cleanup. Runner implementation and independent review
+were in progress at that inspection. No stack, build, fixture account or payment
+was started.
+
+Offline preparation subsequently completed. The coordinator independently
+matched all **202 source files**, both executable bindings, the saved
+configuration and **42 raw migration copies**. Regenerating the schema SQL
+produced the identical **655,446 bytes**, SHA-256
+`840e202a8ed81be67dea212efab1ebeed2021e5d2136ba531f3c56a1a644cc93`.
+The fresh full repository run reports **289 passes, zero failures and six
+explicit infrastructure skips (295 tests)**, with **14/14 focused offline
+tooling checks**. Five PowerShell runbook blocks parse without syntax errors;
+none was executed. The [offline verification receipt](http://127.0.0.1:43179/open/d41a627e-adc0-4055-a459-bdc29b9a2684/tooling-verification-20261211-070427.safe.json)
+retains `runtimeAcceptance: NOT_RUN`, SQL compatibility `UNEXECUTED` and the
+then-pending independent review. Review #516/#518 subsequently found one P2:
+Windows build timeout can leave forked Next workers alive while server-only
+cleanup reports success. The author confirmed the root and owns process-tree
+containment and its regression checks. The original prepared binding becomes
+stale when that correction changes source; it is preserved as historical proof.
+These results add tooling proof to the earlier
+274-pass application baseline; schema application, real transport, build and
+disposal remain unexecuted for this stack.
+
+The **07:08:50 +08:00** [bounded capacity recheck](http://127.0.0.1:43179/open/50556598-b95b-4f34-ad5b-8b74a1b78e70/readiness-20261211-070850.safe.json)
+measured **61.4 MiB free RAM**, 22.19 GiB disk, no Docker Linux pipe and no
+listeners on the four prepared ports. This recheck did not query Docker's server
+or image inventory. The complete local stack remains blocked.
+
+After correction, independent source review **#532** found no new defect and
+closed the build-cleanup P2 in source. The primary matched the reviewed runner
+hash `d1b495c7cbf26275a8532a828ce270377b9d48119aeb257c843b5aff4a080b1d`
+and tests hash `37da4f14a9add9c586e7f56942779c85936be614dea347fa70e9fc35abb8a719`.
+Fresh full [repository verification](http://127.0.0.1:43179/open/c6e6f9d2-3cb2-425f-97c5-0126dc948983/node-tooling-reviewed.log)
+records **291 passes, zero failures, six infrastructure skips and one native
+process-probe skip (298 tests)**, including 16 passing offline runner checks.
+The [reviewed tooling receipt](http://127.0.0.1:43179/open/19204b38-47c4-4835-b650-2bff8ccc62fa/tooling-verification-reviewed-20261211.safe.json)
+pins source/log/preparation hashes and the source-only review scope; SHA-256
+`6c51d15b2959a8fc4d959b444d1da5bb494e9a1c1ba085fdb004608bc74c4931`.
+The author's prior three synthetic process-tree scenarios were not repeated
+during the capacity hold and are not real Next or payment integration results.
+
+The original prepared files remain unchanged and stale-bound. A
+[fresh reviewed preparation](http://127.0.0.1:43179/open/1d8a25db-0c40-428a-8064-58c8c70df4f3/reviewed-preparation-20261211.safe.json)
+completed at **07:16:03 +08:00** for unique project
+`hope-erp-http-0d735d6b79444b039158e81c507d1914`, API/DB/shadow/Next ports
+**61521/61522/61520/61540**. Primary independently matched all 202 source files,
+42 raw migration copies, configuration and both executable bindings. The new
+SQL reproduces byte for byte, **655,446 bytes**, SHA-256
+`4afe63b094b6c4768831ccd7063e4d126a151b06116ed14bd105774b87b4b232`;
+prepared marker SHA-256
+`b2d952aa06978a73f8edbc492bd3662903377978ff626dd57ee5caba98ba3ea2`.
+No network, service, schema application, fixture actor or payment ran.
+Runtime **NOT_RUN** and SQL compatibility **UNEXECUTED** remain explicit. A
+07:14:54 memory-only read found 286.77 MiB free; it does not establish local
+stack readiness or supersede the recorded unavailable Docker pipe.
+
+The fresh **06:36:16 +08:00** read-only SMTP inspection again found custom SMTP
+disabled, with host, port, username and sender absent; password presence remains
+unobserved. At **06:38:02 +08:00**, the supported Vercel project readback returned
+no repository link or production branch. Account-level GitHub connection status
+remains unobserved behind authenticated account settings; the missing project
+link alone does not prove that the account connection is absent. These checks
+made no mail, provider-configuration, account or production database mutation.
+
 ## Remaining acceptance and owner actions
 
 | Area | Current boundary / concrete next action |
 |---|---|
 | Setup, confirmation and recovery mail | Custom SMTP is disabled in the recorded provider inspection. Configure the verified sender privately in [Supabase SMTP settings](https://supabase.com/dashboard/project/yzdkyfdbgjyzfupmsjbx/auth/smtp), then observe delivery and the normal register → confirm → approve → one-time setup → grant → login/recovery lifecycle. The reported John Wick setup email is not claimed delivered. |
 | Paid HTTP journey | Complete the isolated real Auth → Next → PostgREST → PostgreSQL partial/full payment, replay, paid-lock and report journey when the local engine/images/capacity are available. Keep production payment writes prohibited. |
-| Automatic Git deployment | The direct production deployment works. The account owner must add the Vercel GitHub Login Connection before the saved Git integration can be completed; see [deployment configuration](deployment-audit.md). |
+| Automatic Git deployment | The direct production deployment works. The earlier connect attempt required a Vercel GitHub Login Connection; current project readback has no repository link, and account connection/access remains unobserved behind authentication. Complete owner authentication/access and then verify saved repository/branch routing; see [deployment configuration](deployment-audit.md). |
 | Real team and release evidence | Independent teammate approval/merge, actual roster, ceremonies, private peer ratings, accountable demo/usability acceptance and 60+ rubric-qualified PR receipts require genuine human records. The owner’s refreshed personal browser access remains unobserved. |
 | Prototype scope | Google/unspecified Settings remain explicitly dispositioned prototype items; the revised task plan does not require an OAuth/settings implementation. Owner scope acknowledgment remains unrecorded. |
 | Shutdown | HOLD while the original complete objective has the unresolved acceptance items above. |

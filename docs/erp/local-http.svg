@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="390" viewBox="0 0 1100 390" role="img" aria-labelledby="title desc">
+  <title id="title">Disposable real HTTP payment acceptance</title>
+  <desc id="desc">An isolated local GoTrue login supplies a bearer to an owned Next build. Next calls real PostgREST and PostgreSQL. Independent read-only SQL checks the payment and report results. Reviewed offline tooling, configuration and source copies are prepared; runtime acceptance remains pending.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#405a4d"/></marker>
+  </defs>
+  <rect width="1100" height="390" rx="14" fill="#f5f6f1"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#21382c">
+    <text x="32" y="40" font-size="23" font-weight="650">Real transport, disposable data</text>
+    <text x="32" y="66" font-size="14">Unique local project · 42 pinned migration sources · production payments prohibited</text>
+    <rect x="32" y="96" width="1036" height="176" rx="12" fill="#e8eee6" stroke="#bdcdbd"/>
+    <g fill="#ffffff" stroke="#809986">
+      <rect x="54" y="126" width="208" height="108" rx="8"/>
+      <rect x="315" y="126" width="208" height="108" rx="8"/>
+      <rect x="576" y="126" width="208" height="108" rx="8"/>
+      <rect x="837" y="126" width="208" height="108" rx="8"/>
+    </g>
+    <g font-size="18" font-weight="650" text-anchor="middle">
+      <text x="158" y="157">GoTrue</text><text x="419" y="157">Owned Next build</text><text x="680" y="157">PostgREST</text><text x="941" y="157">PostgreSQL 17</text>
+    </g>
+    <g font-size="14" text-anchor="middle">
+      <text x="158" y="185">Genuine password login</text><text x="158" y="209">Isolated synthetic actor</text>
+      <text x="419" y="185">Local values at compile/start</text><text x="419" y="209">Real sale / payment routes</text>
+      <text x="680" y="185">Bearer and RPC transport</text><text x="680" y="209">No intercepted responses</text>
+      <text x="941" y="185">25.00 + 75.00 receipts</text><text x="941" y="209">Replay / locks / reports</text>
+    </g>
+    <g stroke="#405a4d" stroke-width="2" fill="none" marker-end="url(#arrow)">
+      <path d="M 264 180 H 307"/><path d="M 525 180 H 568"/><path d="M 786 180 H 829"/>
+      <path d="M 941 236 V 292 H 790" stroke-dasharray="5 4"/>
+    </g>
+    <text x="774" y="298" font-size="14" text-anchor="end">Independent read-only SQL reconciliation</text>
+    <rect x="32" y="322" width="1036" height="42" rx="7" fill="#fff0ce" stroke="#ddc489"/>
+    <text x="52" y="349" font-size="15">Runtime pending: engine, images and sufficient capacity → actual journey → scoped cleanup evidence</text>
+  </g>
+</svg>

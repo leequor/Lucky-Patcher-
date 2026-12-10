@@ -8,12 +8,20 @@ Complete the existing ERP in `leequor/Lucky-Patcher-` against the supplied HTML 
 ## Next Step
 The redesigned website is deployed at `https://patchwork-production.vercel.app`, application source `5d6dcc4f49fc6a311dbc26cd620acb41839f7ced`, deployment `dpl_9Qbnsg4HSmTrbJCFRDSCiyXkRRSx`. The database has 42 exact ERP migration sources / 54 total ledger entries and all 928 reference rows. The final read-only preservation receipt confirms all 137 original Patchwork rows, the active personal Superadmin, three active demos and four disabled/banned old QA identities.
 
-Recorded verification: 274 Node passes / six infrastructure skips; seven rollback SQL fixtures, rights matrix, import/replay and eight real PostgreSQL races; 78 fixture browser checks plus 12 focused mail-feedback scenarios. The final hosted demo run records 98 browser passes and one preserved offline PDF-verifier failure, separately closed by strict verification of all 15 unchanged PDFs. A marked unpaid workflow completed 47 operations including ten cleanup operations, with 52 actual Admin audits and zero payment writes. These are separate evidence scopes, not complete mail or paid HTTP acceptance.
+Recorded verification: the final tooling-inclusive Node suite has 291 passes / zero failures / six infrastructure skips plus one native-process skip (298 tests), including 16 passing offline runner checks; the deployed application's preceding baseline has 274 passes. Seven rollback SQL fixtures, rights matrix, import/replay and eight real PostgreSQL races retain their own receipts, as do 78 fixture browser checks plus 12 focused mail-feedback scenarios. The final hosted demo run records 98 browser passes and one preserved offline PDF-verifier failure, separately closed by strict verification of all 15 unchanged PDFs. A marked unpaid workflow completed 47 operations including ten cleanup operations, with 52 actual Admin audits and zero payment writes. These are separate evidence scopes, not complete mail or paid HTTP acceptance.
 
 Reconcile these summaries with [the release register](docs/erp/release-evidence.md), then resolve verified SMTP delivery, isolated real paid HTTP acceptance, the Vercel GitHub Login Connection and genuine human acceptance records. Draft PR #302 remains for teammate review. Personal browser refresh is distinct from completed owner activation. Full acceptance and shutdown remain HOLD.
 
 ## Current Phase
 Phase 5 — website/database deployed and checked; final evidence handoff and owner/human gates remain.
+
+### Current follow-up — 2026-12-11
+- [x] Recheck the authorized SMTP settings without sending mail: 06:36 +08:00 inspection still reports SMTP disabled and host/port/username/sender absent; password presence is unobserved.
+- [x] Initialize one unique, unlinked scratch Supabase configuration without starting services or copying private environment files.
+- [x] Independently verify offline preparation: 202 source bindings, both binaries, 42 migration copies and byte-identical generated SQL; retain unexecuted runtime/schema status.
+- [x] Prepare and independently review the isolated real HTTP payment runner; prove its production-target guards with offline tests. Windows build-tree correction is source-reviewed; the fresh preparation retains NOT_RUN/UNEXECUTED status.
+- [ ] Run the real isolated journey only after engine, images and capacity are verified; preparation does not close acceptance.
+- [ ] Reconcile fresh Git connection and local capacity observations, publish substantive tested tooling for teammate review, and retain all owner/human gates.
 
 ## Phases
 
@@ -40,7 +48,7 @@ Phase 5 — website/database deployed and checked; final evidence handoff and ow
 - **Status:** implementation complete; remaining acceptance evidence is explicit in release-evidence.md
 
 ### Phase 4: Testing & Verification
-- [x] Run existing and regression checks sequentially (latest recorded run: 274 Node passes, zero failures, six explicit infrastructure skips; SQL/browser/hosted checks have separate receipts).
+- [x] Run existing and regression checks sequentially (latest tooling-inclusive run: 291 Node passes, zero failures, six infrastructure skips plus one native-process skip; earlier application baseline 274 passes; SQL/browser/hosted checks have separate receipts).
 - [x] Verify all 42 migrations, seven rollback domain fixtures, 41-right matrix, import/replay, 13 baseline checks and eight real PostgreSQL ownership/concurrency schedules; retain the earlier populated public-schema upgrade's narrower scope.
 - [x] Verify the final Next 15.5.29 production build, 78 fixture browser checks and 12 focused mail-feedback scenarios; hosted journeys retain separate receipts and the actual mail-delivery gate stays open.
 - [x] Record scoped local/hosted evidence and remaining acceptance gaps in the release register.
