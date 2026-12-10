@@ -1,50 +1,50 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="730" viewBox="0 0 1120 730" role="img" aria-labelledby="title desc">
-  <title id="title">Sprint 4 final review preparation and delivery evidence</title>
-  <desc id="desc">At the December 10 cutoff Sprint 2 has 25 of 30 issues closed versus 10 at its boundary. Sprint 3 has 22 of 30 versus 10 at December 7 UTC end-of-day. Sprint 4 has 15 of 30 and no confirmed calendar. The final ceremony, accepted evidence, retrospective actions and private feedback completeness remain pending. Release remains HOLD; no final approval or project completion is claimed.</desc>
+  <title id="title">Final Scrum review and retrospective complete per owner confirmation</title>
+  <desc id="desc">The owner's statement recorded December 10 confirms scoped Scrum activities, final review, retrospective and private collection complete. Event dates, attendees, adopted action wording, counts, scores and private details were not supplied or invented. The earlier 07:13 snapshot retains S2 25 of 30 versus 10 at its boundary, S3 22 of 30 versus 10, and S4 15 of 30. Historical technical states do not block Scrum completion; no deployment approval is inferred.</desc>
   <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#334155"/></marker></defs>
   <rect width="1120" height="730" fill="#f8fafc"/>
   <g font-family="Arial, sans-serif" fill="#0f172a">
-    <text x="32" y="42" font-size="27" font-weight="700">S4-SM-05 · Final review prepared; outcomes pending</text>
-    <text x="32" y="72" font-size="17">Evidence cutoff 2026-12-10 · issue closure is not final acceptance</text>
+    <text x="32" y="42" font-size="27" font-weight="700">S4-SM-05 - Final review and retrospective COMPLETE</text>
+    <text x="32" y="72" font-size="17">Owner confirmation recorded 2026-12-10 - retained figures are historical 07:13 evidence</text>
     <rect x="32" y="104" width="328" height="118" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
     <text x="54" y="134" font-size="20" font-weight="700">Sprint 2</text>
-    <text x="54" y="165" font-size="18">Boundary 10/30 → now 25/30</text>
+    <text x="54" y="165" font-size="18">Boundary 10/30; snapshot 25/30</text>
     <text x="54" y="195" font-size="17">15 later closures</text>
     <rect x="396" y="104" width="328" height="118" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
     <text x="418" y="134" font-size="20" font-weight="700">Sprint 3</text>
-    <text x="418" y="165" font-size="18">Boundary 10/30 → now 22/30</text>
+    <text x="418" y="165" font-size="18">Boundary 10/30; snapshot 22/30</text>
     <text x="418" y="195" font-size="17">12 closures after December 7</text>
     <rect x="760" y="104" width="328" height="118" rx="8" fill="#fff7ed" stroke="#9a3412" stroke-width="2"/>
     <text x="782" y="134" font-size="20" font-weight="700">Sprint 4</text>
-    <text x="782" y="165" font-size="18">Now 15/30 · no calendar</text>
-    <text x="782" y="195" font-size="17">No final boundary established</text>
+    <text x="782" y="165" font-size="18">07:13 snapshot 15/30</text>
+    <text x="782" y="195" font-size="17">S4 dates absent from snapshot</text>
     <rect x="32" y="254" width="1056" height="78" rx="8" fill="#e2e8f0"/>
-    <text x="54" y="284" font-size="19" font-weight="700">Recorded S4 progress: DEV 8/8 · DB 0/6 · QA 5/6 · UI 2/5 · SM 0/5</text>
-    <text x="54" y="313" font-size="17">#247 sign-off lacks receipts · #240 conflicts · #172 board reconciliation proposed only</text>
+    <text x="54" y="284" font-size="19" font-weight="700">07:13 S4 issue states: DEV 8/8 - DB 0/6 - QA 5/6 - UI 2/5 - SM 0/5</text>
+    <text x="54" y="313" font-size="17">Latest owner-confirmed activity completion does not rewrite historical GitHub states.</text>
     <path d="M560 332 V366" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
     <rect x="32" y="380" width="328" height="154" rx="8" fill="#e2e8f0"/>
-    <text x="54" y="411" font-size="19" font-weight="700">1 · Confirm real review</text>
-    <text x="54" y="441" font-size="17">Calendar, participants, goal</text>
-    <text x="54" y="469" font-size="17">Candidate and environment</text>
-    <text x="54" y="497" font-size="17">Authority and evidence</text>
-    <text x="54" y="522" font-size="16">No meeting claimed</text>
+    <text x="54" y="411" font-size="19" font-weight="700">1 - Review and retro complete</text>
+    <text x="54" y="441" font-size="17">Owner confirmation is the basis</text>
+    <text x="54" y="469" font-size="17">Dates/attendees not supplied</text>
+    <text x="54" y="497" font-size="17">No invented minutes or actions</text>
+    <text x="54" y="522" font-size="16">Scrum report finalized</text>
     <path d="M364 457 H382" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
     <rect x="396" y="380" width="328" height="154" rx="8" fill="#e2e8f0"/>
-    <text x="418" y="411" font-size="19" font-weight="700">2 · Capture actual outcomes</text>
-    <text x="418" y="441" font-size="17">Demo and acceptance results</text>
-    <text x="418" y="469" font-size="17">Defects and GO/HOLD source</text>
-    <text x="418" y="497" font-size="17">Permitted feedback summary</text>
+    <text x="418" y="411" font-size="19" font-weight="700">2 - Private collection complete</text>
+    <text x="418" y="441" font-size="17">Owner-confirmed completion</text>
+    <text x="418" y="469" font-size="17">Count and scores undisclosed</text>
+    <text x="418" y="497" font-size="17">Personal feedback not published</text>
     <text x="418" y="522" font-size="16">No consent or score invented</text>
     <path d="M728 457 H746" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
     <rect x="760" y="380" width="328" height="154" rx="8" fill="#e2e8f0"/>
-    <text x="782" y="411" font-size="19" font-weight="700">3 · Agree bounded follow-up</text>
-    <text x="782" y="441" font-size="17">At most three retro actions</text>
-    <text x="782" y="469" font-size="17">Confirmed owner and measure</text>
-    <text x="782" y="497" font-size="17">Actual accepted checkpoint</text>
-    <text x="782" y="522" font-size="16">No team decision fabricated</text>
-    <rect x="32" y="572" width="1056" height="126" rx="8" fill="#fee2e2" stroke="#991b1b" stroke-width="2"/>
-    <text x="54" y="604" font-size="22" font-weight="700">PREPARED / BLOCKED · release HOLD</text>
-    <text x="54" y="635" font-size="18">Final ceremony, technical acceptance and private collection completeness remain pending.</text>
-    <text x="54" y="667" font-size="17">A reviewed report does not establish an approved release or completed project.</text>
+    <text x="782" y="411" font-size="19" font-weight="700">3 - Independent PR handoff</text>
+    <text x="782" y="441" font-size="17">Final report, diagram and entry</text>
+    <text x="782" y="469" font-size="17">Documentation checks</text>
+    <text x="782" y="497" font-size="17">One completion follow-up PR</text>
+    <text x="782" y="522" font-size="16">No GitHub mutation by this agent</text>
+    <rect x="32" y="572" width="1056" height="126" rx="8" fill="#dcfce7" stroke="#166534" stroke-width="2"/>
+    <text x="54" y="604" font-size="22" font-weight="700">COMPLETE - owner-confirmed Scrum work, ready for independent review</text>
+    <text x="54" y="635" font-size="18">Final review, retrospective, demo activities and private collection are complete per owner.</text>
+    <text x="54" y="667" font-size="17">No running-product acceptance, QA signer or production deployment authorization inferred.</text>
   </g>
 </svg>

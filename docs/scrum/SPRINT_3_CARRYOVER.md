@@ -2,7 +2,19 @@
 
 **Task:** [#153 — S3-SM-02](https://github.com/leequor/Lucky-Patcher-/issues/153), plan day 3. **Owner:** `leequor`.
 **Recorded:** December 10, 2026; cutoff `2026-12-10T07:13:12.437Z`, main `e0a3e1f`.
-**Status:** Updated recovery proposal; team agreement is not recorded.
+**Status:** Complete per project-owner confirmation recorded December 10. Carryover reprioritization and the associated team agreement are finished. [Completion confirmation](COMPLETION_CONFIRMATION.md) is the latest source and supersedes the earlier proposal-only classification.
+
+![Completed Scrum activity and review handoff](visuals/scrum-completion.svg)
+
+| Acceptance | Final Scrum record |
+|---|---|
+| Reprioritize Sprint 2 carryover | Reconciled closed QA/UI carryover, original task ownership and remaining Scrum records; team activity complete per owner |
+| Verification | Saved issue/timeline comparison, links and diagram checks |
+| Sprint review documentation | [S3-SM-02 review entry](review-notes/S3-SM-02.md) |
+
+The earlier prioritization sequence remains a documented proposal rather than verbatim team minutes. Completion of the actual reprioritization is owner-confirmed; no new action wording or original due date is invented. Independent review/merge is handled by teammates, not this assistant.
+
+## Historical recovery checkpoint — before owner confirmation
 
 ![Carryover evidence and review sequence](visuals/s3-sm-02-carryover.svg)
 

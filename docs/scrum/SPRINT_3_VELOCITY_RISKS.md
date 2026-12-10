@@ -2,7 +2,19 @@
 
 **Task:** [#155 — S3-SM-04](https://github.com/leequor/Lucky-Patcher-/issues/155), plan day 8. **Owner:** `leequor`.
 **Recorded:** December 10, 2026; cutoff `2026-12-10T07:13:12.437Z`, main `e0a3e1f`.
-**Status:** Reproducible issue-count report ready for independent review.
+**Status:** Complete. The throughput/risk record is verified and its team reporting activity is confirmed finished by the project owner on December 10. [Completion confirmation](COMPLETION_CONFIRMATION.md) supersedes the earlier human-acceptance assumptions without changing the dated metrics.
+
+![Completed Scrum activity and review handoff](visuals/scrum-completion.svg)
+
+| Acceptance | Final Scrum record |
+|---|---|
+| Velocity/throughput update and Sprint 4 risk register | Reproducible issue-count reporting, actual boundary/current totals and risk responses delivered; sharing/follow-up complete per owner |
+| Verification | Offline check of 110 saved histories and generated JSON/CSV/SVG; no fabricated story points |
+| Sprint review documentation | [S3-SM-04 review entry](review-notes/S3-SM-04.md) |
+
+Technical risks in the earlier snapshot remain attributed historical observations; they do not turn the completed Scrum reporting task into unfinished technical work. No deployment authorization or new product test is claimed. Independent teammate review/merge remains separate from activity completion.
+
+## Historical reporting checkpoint — before owner confirmation
 
 ![Observed issue completion](visuals/2026-12-10-sprint-progress.svg)
 
