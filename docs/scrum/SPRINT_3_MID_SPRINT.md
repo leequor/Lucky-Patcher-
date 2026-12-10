@@ -1,8 +1,22 @@
 # Sprint 3 checkpoint and impediment log
 
+> **Current PR routing — December 10, 2026:** see the [split PR and issue map](README.md). The latest handoff below supersedes earlier packaging instructions and references to the original bundled PRs as current review targets. Historical evidence and activity attribution are unchanged.
+
 **Task:** [#154 — S3-SM-03](https://github.com/leequor/Lucky-Patcher-/issues/154), plan day 5. **Owner:** `leequor`.
 **Recorded:** December 10, 2026; cutoff `2026-12-10T07:13:12.437Z`, main `e0a3e1f`.
-**Status:** Post-sprint recovery checkpoint; not evidence of a mid-sprint ceremony.
+**Status:** Complete per project-owner confirmation recorded December 10. The progress check, impediment handling and team activity are finished. [Completion confirmation](COMPLETION_CONFIRMATION.md) supersedes the earlier missing-response assumptions.
+
+![Completed Scrum activity and review handoff](visuals/scrum-completion.svg)
+
+| Acceptance | Final Scrum record |
+|---|---|
+| Mid-sprint check and impediment log | Per-member progress and impediment register delivered; activity completion confirmed by owner |
+| Verification | Saved role totals/board readback, local links, SVG and whitespace checks |
+| Sprint review documentation | [S3-SM-03 review entry](review-notes/S3-SM-03.md) |
+
+The observation times below remain historical repository observations. Actual contact dates and original response wording were not supplied and are not fabricated. They are no longer an outstanding Scrum activity dependency. Technical issue dispositions stay with their original owners; teammate PR review/merge remains separate.
+
+## Historical repository checkpoint — before owner confirmation
 
 ![Evidence, response and escalation path](visuals/s3-sm-03-impediments.svg)
 
@@ -41,3 +55,15 @@ The December 5 report's blanket “no DBA/TST/UI closure” is historical. #135�
 At the next actual check, `leequor` records `owner · response time · evidence link · disposition · next checkpoint` for each open item. None of those contacts has been made by this report. An acknowledged blocker unresolved for two working days is escalated to the team lead/instructor with its impact and evidence; critical release/recovery gaps remain visible before any release decision.
 
 Verification covers the 30-issue role totals, current board discrepancy, scoped links and diagram. See the [task review record](review-notes/S3-SM-03.md), [saved snapshot](https://github.com/leequor/Lucky-Patcher-/blob/docs/s3-sm-04-velocity-risks/docs/scrum/data/2026-12-10-snapshot.json), and [December 5 history](https://github.com/leequor/Lucky-Patcher-/blob/5b48ce8323845ff4f3867d91ba580e80b82751d0/docs/scrum/SPRINT_3_MID_SPRINT.md). No issue state, board status, other member's deliverable or shared database was changed.
+
+## Current split PR handoff — December 10, 2026
+
+The project owner requested smaller Scrum PRs in place of the six active bundles. This supersedes the previous one-PR-per-task packaging instruction. Existing task activity confirmation, original evidence, dates, owners, metric snapshots and private-data boundaries remain as recorded above.
+
+Current review units associated with this record:
+
+- [#260](https://github.com/leequor/Lucky-Patcher-/pull/260) — record owner-confirmed activity completion; supporting artifact.
+- [#270](https://github.com/leequor/Lucky-Patcher-/pull/270) — S3-SM-03 sprint 3 checkpoint and impediments diagram; supporting artifact.
+- [#284](https://github.com/leequor/Lucky-Patcher-/pull/284) — S3-SM-03 sprint 3 checkpoint and impediments and acceptance; final acceptance, closes #154 after its dependencies merge.
+
+**Issue workflow:** [#284](https://github.com/leequor/Lucky-Patcher-/pull/284) is the final closing PR for #154. Merge all supporting PRs listed there before merging it. Teammate approval and merge are still required by the [Definition of Done](../working-agreement.md#2-definition-of-done-dod); until then the issues remain in review. The [full map](README.md) is the current routing authority.
