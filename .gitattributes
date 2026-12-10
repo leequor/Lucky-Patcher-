@@ -1,0 +1,3 @@
+# Migration receipts bind the original bytes, including historical mixed line endings.
+# Disable checkout/index normalization so a fresh clone reproduces those hashes.
+supabase/migrations/*.sql -text
