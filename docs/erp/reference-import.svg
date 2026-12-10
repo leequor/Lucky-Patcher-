@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="260" viewBox="0 0 1040 260" role="img" aria-labelledby="title desc">
+  <title id="title">Hope reference preservation and staging</title>
+  <desc id="desc">The hashed original passes through literal-only extraction into private staging. An approved owner import preserves every canonical record, records explicit legacy values and anomalies, and verifies replay and audit provenance.</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#45556b"/></marker></defs>
+  <rect width="1040" height="260" fill="#f8fafc"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#172b46">
+    <text x="28" y="34" font-size="19" font-weight="700">Preserve source facts before canonical application</text>
+    <g fill="#fff" stroke="#bac7d7" stroke-width="1.5">
+      <rect x="28" y="64" width="210" height="108" rx="8"/>
+      <rect x="284" y="64" width="210" height="108" rx="8"/>
+      <rect x="540" y="64" width="210" height="108" rx="8"/>
+      <rect x="796" y="64" width="216" height="108" rx="8" fill="#effaf4" stroke="#43816a"/>
+    </g>
+    <g font-size="17" font-weight="600">
+      <text x="44" y="94">Original sample</text><text x="300" y="94">Literal parser</text>
+      <text x="556" y="94">Owner-private stage</text><text x="812" y="94">Owner import</text>
+    </g>
+    <g font-size="14">
+      <text x="44" y="121">Pinned SHA-256</text><text x="44" y="146">Dates and keys unchanged</text>
+      <text x="300" y="121">10 allow-listed tables</text><text x="300" y="146">No source code executed</text>
+      <text x="556" y="121">928 rows + exact issues</text><text x="556" y="146">Replay equality checks</text>
+      <text x="812" y="121" fill="#285c46">928 canonical records</text><text x="812" y="146" fill="#285c46">Replay + import audit</text>
+    </g>
+    <g stroke="#45556b" stroke-width="2" marker-end="url(#arrow)"><path d="M244 118H276"/><path d="M500 118H532"/><path d="M756 118H788"/></g>
+    <text x="28" y="214" font-size="14">Original values remain immutable. Derived prices and technical UUIDs carry explicit provenance.</text>
+    <text x="28" y="238" font-size="14">Unspecified facts use legacy; absent historical metadata stays null. Normal RPC validation remains strict.</text>
+  </g>
+</svg>
