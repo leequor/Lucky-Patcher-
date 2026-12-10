@@ -1,5 +1,7 @@
 # Sprint 4 planning notes and board — S4-SM-01
 
+> **Current PR routing — December 10, 2026:** see the [split PR and issue map](README.md). The latest handoff below supersedes earlier packaging instructions and references to the original bundled PRs as current review targets. Historical evidence and activity attribution are unchanged.
+
 **Status: COMPLETE - owner-confirmed on December 10, 2026; ready for independent PR review.**
 
 | Record | Value |
@@ -61,3 +63,15 @@ The [canonical confirmation](COMPLETION_CONFIRMATION.md) supplies the latest act
 **Workflow remaining:** independent PR review and merge under the existing [Definition of Done](../working-agreement.md). Scrum work is complete and ready for review. This local edit performs no commit, push, merge, issue closure or GitHub mutation.
 
 Related task packages are on independent branches: [readiness and impediments](https://github.com/leequor/Lucky-Patcher-/blob/docs/s4-sm-02-impediments/docs/scrum/SPRINT_4_MID_SPRINT.md), [release/demo](https://github.com/leequor/Lucky-Patcher-/blob/docs/s4-sm-03-release-demo/docs/scrum/SPRINT_4_RELEASE_DEMO.md), [private evaluations](https://github.com/leequor/Lucky-Patcher-/blob/docs/s4-sm-04-peer-evaluations/docs/scrum/FINAL_PEER_EVALUATIONS.md) and [final review](https://github.com/leequor/Lucky-Patcher-/blob/docs/s4-sm-05-project-review/docs/scrum/FINAL_PROJECT_REVIEW.md).
+
+## Current split PR handoff — December 10, 2026
+
+The project owner requested smaller Scrum PRs in place of the six active bundles. This supersedes the previous one-PR-per-task packaging instruction. Existing task activity confirmation, original evidence, dates, owners, metric snapshots and private-data boundaries remain as recorded above.
+
+Current review units associated with this record:
+
+- [#260](https://github.com/leequor/Lucky-Patcher-/pull/260) — record owner-confirmed activity completion; supporting artifact.
+- [#272](https://github.com/leequor/Lucky-Patcher-/pull/272) — S4-SM-01 sprint 4 planning and board diagram; supporting artifact.
+- [#287](https://github.com/leequor/Lucky-Patcher-/pull/287) — S4-SM-01 sprint 4 planning and board and acceptance; final acceptance, closes #182 after its dependencies merge.
+
+**Issue workflow:** [#287](https://github.com/leequor/Lucky-Patcher-/pull/287) is the final closing PR for #182. Merge all supporting PRs listed there before merging it. Teammate approval and merge are still required by the [Definition of Done](../working-agreement.md#2-definition-of-done-dod); until then the issues remain in review. The [full map](README.md) is the current routing authority.
