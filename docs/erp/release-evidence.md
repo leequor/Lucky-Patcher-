@@ -19,7 +19,7 @@ Production **https://patchwork-production.vercel.app** now serves source **`5d6d
 | REF-OP | Actual incremental operator on **PostgreSQL 17.12: 19/19 checks**, including ten committed drift cases, rollback restoration, 52→53 apply, already-applied detection and repeat-write denial. All 35 table fingerprints, Auth/legacy rows, original catalog/security objects and target routine identities/contracts retained. | Byte-identical operator/SQL through the real `main` with local psql; only the artifact directory is redirected. Hosted CLI transport remains a separate boundary. |
 | REF-HOST | Default fixed-target operator: fresh `reference-upgrade-QIgBpp` rollback rehearsal followed immediately by exact-receipt apply `reference-upgrade-T1Es6F`, **committed-verified / 53 entries** at `2026-12-10T19:42:19Z`. Coordinator independently checked receipt SHA-256 and ran a new `--preflight`: **already-applied / 53**. All 41 source entries match. | All 35 full row fingerprints and preserved catalogue/permission sections match; exactly six target bodies changed with routine identities/contracts retained. Fresh live additions remain intact. Receipt SHA-256 `5fcdc65b6d316244865eb438ad39fc096a26eaaa6764e17335652bfc656575ed`; [verified receipt](http://127.0.0.1:43179/open/6f3c6e65-ee62-4e20-9917-cc798658e6b2/receipt.json). |
 
-The additive migration closes required customer fields at the database boundary, search-scoped elevated counts, elevated-only payment stamps and edits that retain existing imported history actions. Salesperson numbers and labelled metadata disclosures are integrated. Source facts, financial snapshots, the personal owner and disabled QA identities remain preservation requirements. Current local logs are under `hope-erp-reference-final`; production role/PDF/workflow receipts will be recorded after the final deployment.
+The additive migration closes required customer fields at the database boundary, search-scoped elevated counts, elevated-only payment stamps and edits that retain existing imported history actions. Salesperson numbers and labelled metadata disclosures are integrated. Source facts, financial snapshots, the personal owner and disabled QA identities remain preservation requirements. Current local logs are under `hope-erp-reference-final`; the later production role/PDF/workflow receipts are recorded in their corresponding sections below.
 
 The reported initial-setup `Bearer null` finding describes an older revision. The current form captures the verified recovery bearer in state before SDK URL cleanup and submits that state. The existing compiled-handler regression consumes the fragment before calling the real submit handler; both focused Auth files passed all 14 tests. The final browser run separately observed the installed SDK's actual fragment removal and successful setup POST in all six size/theme combinations.
 
@@ -218,12 +218,15 @@ does not establish a full Auth/Storage disaster-recovery rehearsal.
 ## Isolated paid HTTP acceptance prerequisite
 
 The isolated paid HTTP journey has a concrete local Supabase→Next execution
-path, but Docker's Linux engine is stopped and native GoTrue/PostgREST were
-not found in the checked locations. Supported Docker startup was inspected;
-only about 429 MiB of free physical memory was observed. No engine, image
-download, isolated account or payment write was started. Production payments
-remain prohibited by the marked workflow helper. Local SQL/payment races and
-synthetic UI/handler checks do not substitute for this pending HTTP receipt.
+path. A bounded inspection at **2026-12-11 06:00:30 +08:00** measured **415 MiB
+free physical memory**, with Docker's Linux engine/service and both WSL
+distributions stopped. Native GoTrue/PostgREST and a usable local Auth/REST
+stack were not found in the checked paths/ports. The image cache remains
+unknown because the engine is unavailable. No engine, image download,
+isolated account or payment write was started. The [feasibility receipt](http://127.0.0.1:43179/open/536928a4-a36a-4809-b005-d0eeae492641/current-feasibility.json)
+records the commands and limits. Production payments remain prohibited by
+the marked workflow helper. Local SQL/payment races and synthetic UI/handler
+checks do not substitute for this pending HTTP receipt.
 
 ## Remaining acceptance and owner actions
 

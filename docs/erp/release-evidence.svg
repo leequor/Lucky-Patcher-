@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="550" viewBox="0 0 1120 550" role="img" aria-labelledby="title desc">
   <title id="title">Hope ERP release evidence boundaries</title>
-  <desc id="desc">The unchanged audit has eighty-three product assertions and eight grading rules plus one hundred twenty task cells. Local domain, restore, ownership and eight races pass. The deployed ERP has fifty-two ledger entries and nine hundred twenty-eight reference rows. One hundred thirty-six hosted API checks and twenty-seven live browser checks pass. All one hundred thirty-seven original rows remain and temporary QA access is disabled. The selected owner is an active Superadmin after reported recovery. Git connection and remaining workflow and human evidence keep full acceptance on hold.</desc>
+  <desc id="desc">The unchanged audit has eighty-three product assertions and eight grading rules plus one hundred twenty task cells. Recorded local checks include two hundred seventy-four Node passes, six infrastructure skips, forty-two migration sources, seven rollback fixtures and eight real PostgreSQL races. The deployed ERP has fifty-four ledger entries and nine hundred twenty-eight imported reference rows. The final hosted demo run has ninety-eight browser passes and one preserved offline verifier failure, separately closed by verification of fifteen unchanged PDFs. Forty-seven unpaid workflow operations include ten cleanup operations and zero payment writes. All one hundred thirty-seven original rows remain, the personal owner and three demos are active, and old QA access is disabled. SMTP, isolated paid HTTP, Git connection and genuine human records keep full acceptance on hold.</desc>
   <defs>
     <style>
       text{font-family:Segoe UI,Arial,sans-serif;fill:#193742}.title{font-size:27px;font-weight:700}.label{font-size:19px;font-weight:700}.body{font-size:16px}.small{font-size:14px}.box{fill:#fff;stroke:#b0c7ca;stroke-width:1.5}.arrow{fill:none;stroke:#53747b;stroke-width:2;marker-end:url(#arrowhead)}
@@ -20,19 +20,19 @@
   <text class="label" x="415" y="134">Integrated source + Node</text>
   <text class="body" x="415" y="166">Actual handlers and source contracts</text>
   <text class="body" x="415" y="194">External boundaries supplied in tests</text>
-  <text class="small" x="415" y="239">Next 15.5.29 · 248 pass / 5 skips</text>
+   <text class="small" x="415" y="239">Next 15.5.29 · 274 pass / 6 skips</text>
   <path class="arrow" d="M715 185H750"/>
   <rect class="box" x="762" y="102" width="326" height="165" rx="9"/>
   <text class="label" x="780" y="134">Bounded local runtime</text>
   <text class="body" x="780" y="166">SQL + two real PostgreSQL backends</text>
-  <text class="body" x="780" y="194">82 browser checks + 14 saved PDFs</text>
-  <text class="small" x="780" y="239">40-file domain / restore / 8 races pass</text>
+   <text class="body" x="780" y="194">78 browser + 12 mail-feedback checks</text>
+   <text class="small" x="780" y="239">42 sources · 7 SQL fixtures · 8 races</text>
   <path class="arrow" d="M923 278V301H552V319"/>
   <rect x="32" y="332" width="510" height="153" rx="9" fill="#fff3dc" stroke="#aa7c28" stroke-width="1.5"/>
    <text class="label" x="50" y="364">Hosted website + data verified</text>
-  <text class="body" x="50" y="394">52 ledger entries; 928 rows imported + replayed</text>
-   <text class="body" x="50" y="422">136 API + 27 live browser checks pass</text>
-   <text class="small" x="50" y="461">Owner active · QA disabled · Git connection needed</text>
+   <text class="body" x="50" y="394">54 ledger entries · 928 reference rows imported</text>
+    <text class="body" x="50" y="422">98 browser passes · 15 PDFs verified offline</text>
+    <text class="small" x="50" y="461">47 workflow ops · 0 payments · owner active · QA disabled</text>
   <rect x="568" y="332" width="520" height="153" rx="9" fill="#fff" stroke="#b0c7ca" stroke-width="1.5"/>
   <text class="label" x="586" y="364">Human process: separate records</text>
   <text class="body" x="586" y="394">Real roster, reviews, demo and ceremonies</text>

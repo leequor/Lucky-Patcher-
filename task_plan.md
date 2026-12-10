@@ -6,7 +6,11 @@ Complete the existing ERP in `leequor/Lucky-Patcher-` against the supplied HTML 
 ![Release verification and delivery boundaries](docs/erp/release-evidence.svg)
 
 ## Next Step
-Website and database are deployed. Recorded verification: 40 ERP migrations/52 total ledger entries, all928 reference rows/import replay, all137 original Patchwork rows retained,248 Node checks,136 hosted Auth/API/REST/RPC checks,27 live browser checks and eight real PostgreSQL concurrency schedules. All four temporary QA identities are disabled/banned with stale-token and password-login denial. After owner-reported recovery and a signed-in screenshot, the selected personal Superadmin was activated; independent committed-profile/database-permission checks passed without changing Auth. Draft PR302 is published for teammate review. Complete final evidence/docs integration, then resolve the Vercel account's GitHub Login Connection, full mail/business-write journeys and real human acceptance records. Personal browser refresh is distinct from activation proof. Shutdown remains blocked until the full objective is verified.
+The redesigned website is deployed at `https://patchwork-production.vercel.app`, application source `5d6dcc4f49fc6a311dbc26cd620acb41839f7ced`, deployment `dpl_9Qbnsg4HSmTrbJCFRDSCiyXkRRSx`. The database has 42 exact ERP migration sources / 54 total ledger entries and all 928 reference rows. The final read-only preservation receipt confirms all 137 original Patchwork rows, the active personal Superadmin, three active demos and four disabled/banned old QA identities.
+
+Recorded verification: 274 Node passes / six infrastructure skips; seven rollback SQL fixtures, rights matrix, import/replay and eight real PostgreSQL races; 78 fixture browser checks plus 12 focused mail-feedback scenarios. The final hosted demo run records 98 browser passes and one preserved offline PDF-verifier failure, separately closed by strict verification of all 15 unchanged PDFs. A marked unpaid workflow completed 47 operations including ten cleanup operations, with 52 actual Admin audits and zero payment writes. These are separate evidence scopes, not complete mail or paid HTTP acceptance.
+
+Reconcile these summaries with [the release register](docs/erp/release-evidence.md), then resolve verified SMTP delivery, isolated real paid HTTP acceptance, the Vercel GitHub Login Connection and genuine human acceptance records. Draft PR #302 remains for teammate review. Personal browser refresh is distinct from completed owner activation. Full acceptance and shutdown remain HOLD.
 
 ## Current Phase
 Phase 5 — website/database deployed and checked; final evidence handoff and owner/human gates remain.
@@ -28,7 +32,7 @@ Phase 5 — website/database deployed and checked; final evidence handoff and ow
 - **Status:** in_progress
 
 ### Phase 3: Implementation
-- [x] Apply the existing design direction: labelled navigation, clearer tables, restrained teal actions, consistent forms, light/dark themes.
+- [x] Apply the verified `editorial-greeting` design: sage surfaces, self-hosted Instrument typography, labelled navigation/disclosures, readable tables and light/dark themes.
 - [x] Implement user approval/blocking, action/report rights and module switches; full hosted journeys tracked separately.
 - [x] Verify customer/product lifecycle and effective-date pricing in the domain fixtures.
 - [x] Verify HR separation, current jobs, salary and employment history in the domain fixtures.
@@ -36,9 +40,9 @@ Phase 5 — website/database deployed and checked; final evidence handoff and ow
 - **Status:** implementation complete; remaining acceptance evidence is explicit in release-evidence.md
 
 ### Phase 4: Testing & Verification
-- [x] Run existing and regression checks sequentially (248 Node passes, zero failures, five explicit infrastructure skips after the health regression; heavy SQL/browser/hosted checks have separate receipts).
-- [x] Verify all 40 migrations, five domain fixtures, 41-right matrix, populated upgrade and eight real PostgreSQL ownership/concurrency schedules.
-- [x] Verify final Next 15.5.29 production build and 82 bounded synthetic browser checks at desktop, tablet and mobile widths; hosted journeys remain separate.
+- [x] Run existing and regression checks sequentially (latest recorded run: 274 Node passes, zero failures, six explicit infrastructure skips; SQL/browser/hosted checks have separate receipts).
+- [x] Verify all 42 migrations, seven rollback domain fixtures, 41-right matrix, import/replay, 13 baseline checks and eight real PostgreSQL ownership/concurrency schedules; retain the earlier populated public-schema upgrade's narrower scope.
+- [x] Verify the final Next 15.5.29 production build, 78 fixture browser checks and 12 focused mail-feedback scenarios; hosted journeys retain separate receipts and the actual mail-delivery gate stays open.
 - [x] Record scoped local/hosted evidence and remaining acceptance gaps in the release register.
 - **Status:** in_progress
 
@@ -49,9 +53,10 @@ Phase 5 — website/database deployed and checked; final evidence handoff and ow
 - [x] Apply authorized database/Vercel updates after verification; confirm production identity, page/health responses, headers and a real Auth session.
 - [x] Complete the bounded production permission/browser checks and selected-owner activation, preserving Auth and audit/guard state.
 - [ ] Complete full mail/business-write journeys, personal browser confirmation, persistent automatic Git routing and human acceptance gates.
-- [x] Apply/reconcile all 40 ERP migrations on the authorized hosted target and preserve the 12 original entries plus nine original table fingerprints.
+- [x] Apply/reconcile all 42 ERP migration sources / 54 ledger entries on the authorized hosted target, preserving original migration bytes and all 137 original rows across nine tables.
 - [x] Import all 928 authoritative rows and verify identical replay, source totals and restored trigger modes.
-- [x] Complete 136 real hosted Auth/API/REST/RPC checks and 27 real production browser checks; verify the live product PDF contains all 57 source codes once.
+- [x] Verify three real demo-role logins and report exports in the final 98-pass hosted browser run; preserve its offline verifier failure and separately verify all 15 unchanged PDFs / 49 pages / 712 record occurrences.
+- [x] Complete the reviewed 47-operation unpaid production workflow and cleanup; reconcile 52 actual Admin audits, ten retained tombstones, zero payment writes and unchanged financial totals.
 - [x] Disable the four temporary QA identities, revoke grants/modules, verify stale JWT denial and persisted provider bans with denied password logins.
 - **Status:** in_progress
 
@@ -73,3 +78,6 @@ Phase 5 — website/database deployed and checked; final evidence handoff and ow
 | Six initial agent launches failed `EUNKNOWN: unknown error, uv_spawn` | Retried the same six sessions/worktrees at the user's request; acceptance audit subsequently returned verified documents. |
 | Auth story wrapped into four lines at tablet width | Move the single-column auth breakpoint from 760px to 960px; rerender required. |
 | Prior specialist sessions could not be reattached after the server/session restart (`Session ... is not a child of the current session`) | Kept all existing worktrees intact and started one replacement worker scoped to those same isolated worktrees; no worktree was removed or reset. |
+| Saved deployment hash assertion used a mistyped expected digest | Rechecked the independently recorded deployment receipt SHA-256 `4b58af9c2a20d080741683b0b468c383de2d9d7d1686068771567945b58f32fe`; saved receipts are unchanged. |
+| Re-adding an existing swarm worker with a different brief was rejected | Reused the existing named sessions through explicit board handoffs; no duplicate workers were created. |
+| Native planning validator rejects the established plan's legacy phase/status syntax | Reported in progress.md; preserved the existing plan instead of initializing or replacing it. This is a planning-format limitation, not a product test result. |
