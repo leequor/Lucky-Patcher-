@@ -16,12 +16,14 @@ Reconcile these summaries with [the release register](docs/erp/release-evidence.
 Phase 5 — website/database deployed and checked; final evidence handoff and owner/human gates remain.
 
 ### Current follow-up — 2026-12-11
-- [x] Recheck the authorized SMTP settings without sending mail: 06:36 +08:00 inspection still reports SMTP disabled and host/port/username/sender absent; password presence is unobserved.
+- [x] Recheck the authorized SMTP settings without sending mail: latest 07:40:57 +08:00 inspection still reports SMTP disabled and host/port/username/sender absent; password presence is unobserved.
 - [x] Initialize one unique, unlinked scratch Supabase configuration without starting services or copying private environment files.
 - [x] Independently verify offline preparation: 202 source bindings, both binaries, 42 migration copies and byte-identical generated SQL; retain unexecuted runtime/schema status.
 - [x] Prepare and independently review the isolated real HTTP payment runner; prove its production-target guards with offline tests. Windows build-tree correction is source-reviewed; the fresh preparation retains NOT_RUN/UNEXECUTED status.
 - [ ] Run the real isolated journey only after engine, images and capacity are verified; preparation does not close acceptance.
 - [x] Reconcile fresh Git connection and local capacity observations, publish substantive tested tooling for teammate review, and retain all owner/human gates. Tooling commit `339686d` is published in open draft PR #302 with review required and auto-merge off.
+- [x] Reconcile delayed database review #309 against its existing corrections and separate revision-bound receipts; focused offline regression passes. Fresh 07:41:24 provider/alias/public verification confirms the same READY deployment and connected health. Local paid HTTP execution remains blocked by 277.78 MiB free RAM and the unavailable Docker Linux pipe at 07:40:46.
+- [x] Recheck Vercel Git routing: GitHub CLI can read the repository and feature branch, but the Vercel project still lacks saved repository/production-branch settings; Login Connection and GitHub App access remain unobserved. No routing mutation was made.
 
 ## Phases
 

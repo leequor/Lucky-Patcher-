@@ -1,5 +1,13 @@
 # Findings & Decisions
 
+## Remaining prerequisites rechecked — 2026-12-11 07:46 +08:00
+
+- Current production deployment/source and alias remain READY: six expected runtime responses, connected Supabase health, four configured security headers and all 16 referenced assets verified at 07:41:24 +08:00. This public/provider check does not repeat authenticated workflows or data-preservation queries.
+- At 07:40:57 +08:00 custom SMTP remains disabled and required nonsecret sender settings absent. Password presence is unobserved; no verified-sender or delivery claim is possible. The reported John Wick setup email remains unverified, with account and reservations untouched.
+- At 07:40:46 +08:00 free physical memory is 277.78 MiB, free disk 22.18 GiB and Docker's Linux pipe unavailable; prepared ports have no listeners. Cached images remain unknown. The isolated paid HTTP stack remains unstarted, and production payments remain prohibited.
+- The 07:44:25 +08:00 Vercel/Git readback confirms CLI access to the expected `leequor` Vercel account and GitHub repository/target branch, but no saved project Git link or production branch. Login Connection status and Vercel GitHub App access remain unobserved; the owner must inspect account Authentication settings, grant repo access, connect the project and set/read back the branch. No deploy/connect/update/push/merge/approval ran. Receipt SHA-256 `011018e1140e1f8ff67eb7bfa4243e08730775e27ece28a83875c4a758617337`.
+- Historical #309 is already source-closed. Fresh focused offline regression passes one test / zero failures / zero skips; current operator/cutover/test match deployed `5d6dcc4`. The saved 19-check PostgreSQL run pins the earlier operator/helper bytes. Only explicit-C ordering differs: in-memory reversal exactly matches both recorded hashes and the preserved operator source, with all 41 migration sources unchanged. Later corrected hosted rehearsal/apply is separate evidence; no new database execution occurred. Reconciliation receipt SHA-256 `7efde57b8d3a3d47a2ff19ea812948d34b045c7637b850664978bd5f2261b3be`.
+
 ## Reviewed payment-runner preparation — 2026-12-11 07:16 +08:00
 
 - Independent source review #532 found no remaining defect in the Windows build-tree correction. The build starts suspended inside a kill-on-close Job Object and requires observed zero active processes; aggregate cleanup also requires captured server exit. Primary matched runner SHA-256 `d1b495c7cbf26275a8532a828ce270377b9d48119aeb257c843b5aff4a080b1d` and test SHA-256 `37da4f14a9add9c586e7f56942779c85936be614dea347fa70e9fc35abb8a719` to the reviewed source.

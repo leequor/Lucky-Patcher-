@@ -21,6 +21,16 @@ Production **https://patchwork-production.vercel.app** now serves source **`5d6d
 
 The additive migration closes required customer fields at the database boundary, search-scoped elevated counts, elevated-only payment stamps and edits that retain existing imported history actions. Salesperson numbers and labelled metadata disclosures are integrated. Source facts, financial snapshots, the personal owner and disabled QA identities remain preservation requirements. Current local logs are under `hope-erp-reference-final`; the later production role/PDF/workflow receipts are recorded in their corresponding sections below.
 
+Delayed review #309 was reconciled again on December 11. Its two findings are
+already corrected; the focused offline regression passed one test with zero
+failures/skips. The preserved REF-OP run pins the operator/helper before the
+subsequent explicit-C ordering correction. Reversing only that ordering delta
+in memory reproduces both exact recorded hashes and the preserved operator
+source; all 41 migration sources still match. The later corrected REF-HOST
+rehearsal/apply retains separate execution proof. No database command was
+replayed. The [reconciliation receipt](http://127.0.0.1:43179/open/3b445fd1-f0a8-4179-8236-f5c0fac6f767/review309-reconciliation-20261211.safe.json)
+has SHA-256 `7efde57b8d3a3d47a2ff19ea812948d34b045c7637b850664978bd5f2261b3be`.
+
 The reported initial-setup `Bearer null` finding describes an older revision. The current form captures the verified recovery bearer in state before SDK URL cleanup and submits that state. The existing compiled-handler regression consumes the fragment before calling the real submit handler; both focused Auth files passed all 14 tests. The final browser run separately observed the installed SDK's actual fragment removal and successful setup POST in all six size/theme combinations.
 
 ## Password-setup release verification
@@ -307,13 +317,55 @@ remains unobserved behind authenticated account settings; the missing project
 link alone does not prove that the account connection is absent. These checks
 made no mail, provider-configuration, account or production database mutation.
 
+The fresh **07:44:25 +08:00** Git readiness check confirms GitHub CLI access to
+`leequor/Lucky-Patcher-` and read access to `feat/erp-design-20261210`. Vercel's
+authenticated CLI user matches `leequor`, but its project readback still has no
+saved Git repository or production branch. Login Connection presence/usability
+remains **unobserved**; the Git namespace request failed without a classified
+response. No connect/update/deploy/push/merge or approval operation ran. The
+[safe readiness receipt](http://127.0.0.1:43179/open/0cabdc5f-2b40-4238-ab2c-03b6d18a4b72/git-readiness-2026-12-11T07-44-25-214%2B08-00.safe.json)
+has SHA-256 `011018e1140e1f8ff67eb7bfa4243e08730775e27ece28a83875c4a758617337`.
+The owner must inspect [Vercel Authentication settings](https://vercel.com/account/settings/authentication),
+connect/repair GitHub if needed, grant the Vercel GitHub App access to this
+repository, then connect the project and set/read back
+`feat/erp-design-20261210` as Production Branch.
+
+Fresh provider/alias and public verification at **07:41:24 +08:00** confirms the
+same READY production deployment/source, six expected runtime responses,
+connected database health, all four security headers and **16 static assets**.
+The [current deployment receipt](http://127.0.0.1:43179/open/1ab56c65-1829-45fe-8950-6d04c86e0f6e/deployment-verified.json)
+has SHA-256 `a1dfc4a7008acdec02062352a979352d3cdf654158ca7f655d349c6f29a12a14`.
+No new deployment, authenticated workflow or preservation query ran.
+
+The **07:40:46 +08:00** [capacity check](http://127.0.0.1:43179/open/4cd91095-1f09-4823-afcc-8d3b7cabed8a/readiness-20261211-074046.safe.json)
+found **277.78 MiB free RAM**, 22.18 GiB free disk, no Docker Linux pipe and no
+listeners on the prepared ports; image cache remains unknown. No stack, build,
+schema application, fixture actor or payment started. A separate **07:40:57
++08:00** [SMTP inspection](http://127.0.0.1:43179/open/879e74e4-2b79-4b88-9109-1393c888ee18/smtp-readiness-20261210T234055141Z.safe.json)
+again found custom SMTP disabled and host/port/username/sender absent; password
+presence is unobserved. It sent no mail and left John Wick's account and setup
+reservations untouched. Runtime, delivery and human acceptance remain open.
+
+A separate **07:44:25 +08:00** [Vercel Git-readiness receipt](http://127.0.0.1:43179/open/0cabdc5f-2b40-4238-ab2c-03b6d18a4b72/git-readiness-2026-12-11T07-44-25-214%2B08-00.safe.json)
+confirms GitHub CLI can read `leequor/Lucky-Patcher-` and
+`feat/erp-design-20261210`. Vercel's authenticated CLI user matches `leequor`,
+but the project still has no saved Git repository or production branch. Login
+Connection presence/usability and Vercel GitHub App access remain **unobserved**;
+the namespace request failed without a classified response. No connect, project
+update, deploy, push, merge or approval ran. Receipt SHA-256
+`011018e1140e1f8ff67eb7bfa4243e08730775e27ece28a83875c4a758617337`. The owner
+must inspect [Vercel Authentication settings](https://vercel.com/account/settings/authentication),
+connect/repair GitHub if needed, grant the GitHub App access to this repository,
+connect the project and set/read back `feat/erp-design-20261210` as Production
+Branch before relying on automatic deployments.
+
 ## Remaining acceptance and owner actions
 
 | Area | Current boundary / concrete next action |
 |---|---|
 | Setup, confirmation and recovery mail | Custom SMTP is disabled in the recorded provider inspection. Configure the verified sender privately in [Supabase SMTP settings](https://supabase.com/dashboard/project/yzdkyfdbgjyzfupmsjbx/auth/smtp), then observe delivery and the normal register → confirm → approve → one-time setup → grant → login/recovery lifecycle. The reported John Wick setup email is not claimed delivered. |
 | Paid HTTP journey | Complete the isolated real Auth → Next → PostgREST → PostgreSQL partial/full payment, replay, paid-lock and report journey when the local engine/images/capacity are available. Keep production payment writes prohibited. |
-| Automatic Git deployment | The direct production deployment works. The earlier connect attempt required a Vercel GitHub Login Connection; current project readback has no repository link, and account connection/access remains unobserved behind authentication. Complete owner authentication/access and then verify saved repository/branch routing; see [deployment configuration](deployment-audit.md). |
+| Automatic Git deployment | Direct production deployment works and GitHub CLI can read the repository/target branch. The latest Vercel project readback has no saved repository/production branch; Login Connection and Vercel GitHub App access remain unobserved. The owner must inspect Vercel Authentication settings, connect/repair GitHub if needed, grant repo access, connect the project and set/read back the Production Branch; see [deployment configuration](deployment-audit.md) and the dated readiness receipt above. |
 | Real team and release evidence | Independent teammate approval/merge, actual roster, ceremonies, private peer ratings, accountable demo/usability acceptance and 60+ rubric-qualified PR receipts require genuine human records. The owner’s refreshed personal browser access remains unobserved. |
 | Prototype scope | Google/unspecified Settings remain explicitly dispositioned prototype items; the revised task plan does not require an OAuth/settings implementation. Owner scope acknowledgment remains unrecorded. |
 | Shutdown | HOLD while the original complete objective has the unresolved acceptance items above. |
