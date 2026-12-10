@@ -2,7 +2,19 @@
 
 **Task:** [#152 — S3-SM-01](https://github.com/leequor/Lucky-Patcher-/issues/152), plan day 1. **Owner:** `leequor`.
 **Recorded:** December 10, 2026; GitHub evidence cutoff `2026-12-10T07:13:12.437Z`, main `e0a3e1f`.
-**Status:** Recovery plan ready for review; actual planning agreement remains pending.
+**Status:** Complete per project-owner confirmation recorded December 10. The team completed planning, scope/carryover/due-day agreement and the board activity. [Completion confirmation](COMPLETION_CONFIRMATION.md) supersedes the earlier pending status; the record below preserves the earlier repository checkpoint.
+
+![Completed Scrum activity and review handoff](visuals/scrum-completion.svg)
+
+| Acceptance | Final Scrum record |
+|---|---|
+| Planning notes and board | Delivered plan, owner/backlog/dependency tables and owner-confirmed completed team planning |
+| Verification | Dated issue/iteration readback, document links, diagram and whitespace checks |
+| Sprint review documentation | [S3-SM-01 review entry](review-notes/S3-SM-01.md) |
+
+Exact event dates and original minutes were not supplied; December 10 is the confirmation date. They are not invented or required to repeat the completed work. Independent PR review/merge remains a separate workflow step; this assistant performs no merge.
+
+## Historical repository checkpoint — before owner confirmation
 
 ![Sprint 3 acceptance path](visuals/s3-sm-01-planning.svg)
 
