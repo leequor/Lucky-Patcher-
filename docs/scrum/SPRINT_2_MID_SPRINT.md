@@ -1,5 +1,7 @@
 # Sprint 2 — Mid-Sprint Check
 
+> **Current PR routing — December 10, 2026:** see the [split PR and issue map](README.md). The latest handoff below supersedes earlier packaging instructions and references to the original bundled PRs as current review targets. Historical evidence and activity attribution are unchanged.
+
 > **Latest checkpoint: 2026-12-10 — owner-confirmed completion.** The team activities and Scrum follow-up are **complete per the project owner**, recorded in [COMPLETION_CONFIRMATION.md](COMPLETION_CONFIRMATION.md). This checkpoint and impediment report are ready for teammate PR review. Earlier pending assessments below are **HISTORICAL** and superseded by the final completion section.
 
 **Purpose:** S2-SM-03 (issue #94) — progress review and impediment record.
@@ -138,3 +140,16 @@ The recorded issue-state snapshot remains **25/30 closed**: DEV 8/8, DBA 6/6, QA
 **Handoff:** [PR #122](https://github.com/leequor/Lucky-Patcher-/pull/122) is finalized and ready for teammate review. No application tests or GitHub mutations were performed for this update.
 
 ![Resolved Scrum activity gaps and completed reports ready for independent teammate PR review](visuals/s2-impediments.svg)
+
+## Current split PR handoff — December 10, 2026
+
+The project owner requested smaller Scrum PRs in place of the six active bundles. This supersedes the previous one-PR-per-task packaging instruction. Existing task activity confirmation, original evidence, dates, owners, metric snapshots and private-data boundaries remain as recorded above.
+
+Current review units associated with this record:
+
+- [#260](https://github.com/leequor/Lucky-Patcher-/pull/260) — record owner-confirmed activity completion; supporting artifact.
+- [#263](https://github.com/leequor/Lucky-Patcher-/pull/263) — record Sprint 2 impediment dispositions; supporting artifact.
+- [#266](https://github.com/leequor/Lucky-Patcher-/pull/266) — S2-SM-03 sprint 2 checkpoint and impediments diagram; supporting artifact.
+- [#279](https://github.com/leequor/Lucky-Patcher-/pull/279) — S2-SM-03 sprint 2 checkpoint and impediments and acceptance; final acceptance, closes #94 after its dependencies merge.
+
+**Issue workflow:** [#279](https://github.com/leequor/Lucky-Patcher-/pull/279) is the final closing PR for #94. Merge all supporting PRs listed there before merging it. Teammate approval and merge are still required by the [Definition of Done](../working-agreement.md#2-definition-of-done-dod); until then the issues remain in review. The [full map](README.md) is the current routing authority.
