@@ -132,7 +132,7 @@ $$;
 CREATE OR REPLACE FUNCTION public.has_right(p_code text) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$ SELECT public.erp_has_right(p_code); $$;
 
-CREATE OR REPLACE FUNCTION public.handle_new_user() RETURNS trigger
+CREATE OR REPLACE FUNCTION public.erp_handle_new_user() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 BEGIN
   INSERT INTO public.users (id,role,name,email,account_status,password_setup_required)
@@ -182,7 +182,7 @@ SELECT id,name,email,role,created_at,is_deleted,separation_date,access_version,a
   CASE WHEN is_deleted THEN 'deleted' WHEN separation_date <= CURRENT_DATE THEN 'separated' ELSE account_status END AS account_status
 FROM public.users;
 GRANT SELECT ON public.erp_user_accounts TO authenticated;
-REVOKE ALL ON FUNCTION public.erp_canonical_right(text), public.erp_has_right(text), public.has_right(text), public.handle_new_user() FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.erp_canonical_right(text), public.erp_has_right(text), public.has_right(text), public.erp_handle_new_user() FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.erp_has_right(text),public.has_right(text) TO authenticated;
 
 COMMIT;

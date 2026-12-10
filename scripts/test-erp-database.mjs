@@ -69,17 +69,28 @@ async function main() {
     assert.equal(profiles[0]?.role, "user");
     check("the original signup trigger creates the account profile");
 
+    if (database.migrations.includes("20261210170000_identity_access.sql")) {
+      // The disposable harness needs an enabled actor for protected catalogue checks.
+      // This owner-only bootstrap creates no production credential or hosted user.
+      await db.exec(`ALTER TABLE public.users DISABLE TRIGGER erp_guard_identity_update;
+        UPDATE public.users SET role='superadmin', account_status='active', approved_at=now(), approved_by=id,
+          password_setup_required=false, password_setup_completed_at=now() WHERE id='${actor}';
+        ALTER TABLE public.users ENABLE TRIGGER erp_guard_identity_update;`);
+      check("disposable integration actor is enabled after the signup-state assertion");
+    }
+
     await asService(async (tx) => {
       await tx.query("insert into public.customer(custno,custname,payterm) values ('B-C','Baseline buyer','COD')");
       await tx.query("insert into public.product(prodcode,description,unit) values ('B-P','Baseline item','box')");
       await tx.query(`insert into public.pricehist(prodcode,effdate,unitprice) values
         ('B-P','2020-01-01',12.50),('B-P','2021-01-01',15.00),('B-P','2099-01-01',99.00)`);
-      await tx.query("insert into public.employee(empno,firstname,lastname,gender,hiredate) values ('B-E','Test','Employee','F','2020-01-01')");
+      await tx.query("insert into public.employee(empno,firstname,lastname,gender,birthdate,hiredate) values ('B-E','Test','Employee','F','1980-01-01','2020-01-01')");
       await tx.query("update public.users set empno='B-E' where id=$1", [actor]);
       await tx.query("insert into public.department(deptcode,deptname) values ('B-D','Baseline department')");
       await tx.query("insert into public.job(jobcode,jobtitle) values ('B-J','Baseline job')");
       await tx.query("insert into public.products(id,current_price) values ('30000000-0000-4000-8000-000000000001',7.25)");
-      await tx.query("insert into public.user_rights(user_id,right_code) values ($1,'customers.view')", [actor]);
+      await tx.query(`insert into public.user_rights(user_id,right_code) values
+        ($1,'customers.view'),($1,'customers.add'),($1,'products.view'),($1,'products.add'),($1,'products.price.add')`, [actor]);
     }, actor);
 
     const rejectCode = (operation, code) => assert.rejects(operation, (error) => error.code === code);
@@ -124,9 +135,13 @@ async function main() {
     check("failed request rolls back data and resets role/JWT state");
 
     await rejectCode(() => asUser(null, (tx) => tx.query("select * from auth.users")), "42501");
-    const { rows: hiddenRows } = await asUser(null, (tx) => tx.query("select * from public.customer"));
-    assert.equal(hiddenRows.length, 0);
-    check("platform auth table remains private and new baseline business tables default to RLS denial");
+    if (database.migrations.includes("20261210172200_catalogue_api_privileges.sql")) {
+      await rejectCode(() => asUser(null, (tx) => tx.query("select * from public.customer")), "42501");
+    } else {
+      const { rows } = await asUser(null, (tx) => tx.query("select * from public.customer"));
+      assert.equal(rows.length, 0);
+    }
+    check("platform auth and business tables deny anonymous data at the selected migration cutoff");
 
     const snapshotSql = `select
       (select jsonb_agg(to_jsonb(c)) from public.customer c) as customers,

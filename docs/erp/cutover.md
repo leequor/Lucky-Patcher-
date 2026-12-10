@@ -1,0 +1,105 @@
+# Exact-target ERP schema cutover
+
+Prepared for Supabase project `yzdkyfdbgjyzfupmsjbx`, database/owner `postgres`, PostgreSQL **17.12**, and the **40** current 14-digit ERP migrations. This document and its Node checks are preparation evidence. They do **not** establish that hosted SQL ran.
+
+![One transaction, two explicit endings](cutover.svg)
+
+## Review and run
+
+Run from this checkout. Offline preparation reads every migration and writes SQL plus a SHA-256 manifest without invoking the CLI:
+
+```powershell
+node --test --test-concurrency=1 tests/erp-cutover.test.mjs tests/erp-signup-ownership.test.mjs tests/public-upgrade-contract.test.mjs
+node scripts/erp-cutover.mjs --prepare
+```
+
+Artifacts stay under `C:\Users\nekoc\AppData\Local\Temp\opencode\hope-erp-cutover\run-*`. There is no arbitrary output, host, DSN, project-ref or migration-directory argument. SQL files contain repository migration source, not business rows or credentials. Files use exclusive creation and restrictive create modes; on Windows, access ultimately follows the task temp directory's NTFS ACLs. Nothing opens automatically.
+
+Before execution, the coordinator must independently review the generated SQL/manifest, the populated snapshot preservation result, and the session's authorization. The intended checkout's normal Supabase link must match: `supabase/config.toml` declares `hope-inc-erp`, and the installed CLI 2.122 stores the fixed ref in `supabase/.temp/linked-project.json` under `ref`. Older `supabase/.temp/project-ref` metadata is also accepted. At least one format must exist; when both exist, both must match the fixed ref. Malformed JSON, a missing JSON ref, or conflicting/stale legacy metadata stops execution. The script reads only this nonsecret link metadata; it never reads `.env`, password files or API keys. The existing CLI handles its established authentication. The coordinator confirmed the current JSON link already matches; no relinking is required.
+
+The read-only preflight command is:
+
+```powershell
+node scripts/erp-cutover.mjs --preflight
+```
+
+The default performs the full DDL rehearsal and **rolls it back**:
+
+```powershell
+node scripts/erp-cutover.mjs --dry-run
+# Equivalent default:
+node scripts/erp-cutover.mjs
+```
+
+Only after that run returns `rolled-back-verified`, use its exact private receipt for the explicit apply:
+
+```powershell
+node scripts/erp-cutover.mjs --apply --receipt 'C:\Users\nekoc\AppData\Local\Temp\opencode\hope-erp-cutover\run-<dry-run>\receipt.private.json'
+```
+
+`--apply --prepare --receipt <receipt>` prepares a reviewable COMMIT artifact without executing it. The coordinator should execute through the script so link, source, preflight, and independent post-transaction checks all run. The generated SQL is not portable to another target: every CLI invocation uses the installed wrapper with this exact command contract:
+
+```powershell
+node node_modules/supabase/dist/supabase.js db query --linked `
+  --project-ref yzdkyfdbgjyzfupmsjbx --file '<generated.sql>' `
+  --output-format json --agent yes --log-level none
+```
+
+`--prepare` prints argv arrays for review; arrays are not shell strings. Do not concatenate or evaluate them as commands.
+
+## Transaction and reconciliation
+
+Preflight uses `REPEATABLE READ READ ONLY` and `ROLLBACK`. It returns schema identities and hashes, original table counts/MD5s, exact ledger-row hashes, and ERP source hashes only. The first run requires exactly these legacy versions, with no ERP ledger or canonical tables yet:
+
+```text
+202610260001
+202610270001 .. 202610270008
+202611231300
+202611231400
+202612100001
+```
+
+The initial public table inventory must be exactly `customers`, `devices`, `invoices`, `part_price_events`, `parts`, `profiles`, `ticket_events`, `ticket_parts`, and `tickets`. Original `public.handle_new_user()` and `auth.users/on_auth_user_created` must exist. A complete repeated cutover instead requires all 40 exact ERP ledger entries, all 22 ERP public tables, the three reference-staging tables, and the original private preservation receipt. Partial/unknown ledgers and canonical-table collisions fail closed; the tool never attempts ledger repair.
+
+Hosted `auth.users` belongs to `supabase_auth_admin`; migration role `postgres` has TRIGGER privilege without ownership or membership in that role. ERP therefore creates `public.erp_handle_new_user()` and `auth.users/erp_on_auth_user_created` under those separate names from the initial migration. The three handler definitions and final privilege revocation all target the ERP function. The original Patchwork function and trigger keep their names, OIDs, definitions and privileges throughout. Both signup paths continue to run for new Auth users.
+
+The five signup migration filenames remain in the 40-file chain. The early `preserve_patchwork_signup` file is now a read-only reserved-ERP-name guard; `restore_patchwork_signup` contains only the pending-User backfill and disabled-module insert. No migration renames, replaces, drops or alters the original signup objects. These source edits are valid for this target's verified unapplied ERP chain. The upstream payment-balance view is retained under unique version `20261211110000_payment_balance_compatibility.sql`, keeping cent-rounded canonical totals and direct application access revoked. Earlier generated SQL, source manifests and dry-run receipts are superseded; prepare and rehearse the current hashes again before apply. Existing Auth identities receive role `user`, status `pending`, password setup required and all five modules disabled, with no automatic legacy-role carryover.
+
+The mutation SQL uses one transaction as database owner `postgres`, `READ COMMITTED`, transaction advisory lock `721904732`, `lock_timeout=5s`, `statement_timeout=120s`, and `idle_in_transaction_session_timeout=180s`. It locks `auth.users`, the nine original tables, and the migration ledger before taking its preservation baseline. `READ COMMITTED` avoids pinning a stale snapshot before those locks are obtained; the held table locks prevent original-table writes during the comparison. Lock contention can stop the command. Auth signups and original application writes may briefly wait, so the coordinator owns scheduling the operation.
+
+Every original table's sorted PostgreSQL JSON text contributes to a row count and MD5 fingerprint. Original table metadata, columns/defaults/grants, constraints, indexes, policies and trigger inventories are hashed; public nonextension routines and their OIDs, definitions, owners and ACLs are hashed; original triggers, public-schema grants and applicable default ACLs are compared by identity/hash. The first baseline survives in the private receipt. Later runs compare original object identities against that baseline rather than accidentally treating new ERP routines as legacy.
+
+Migration parsing consumes quoted identifiers, normal/escape strings, dollar bodies, line comments, and nested block comments before recognizing statement boundaries. Only a paired, bare top-level `BEGIN; ... COMMIT;` wrapper is removed. Inner function `BEGIN/END`, comments, and strings remain intact. Other transaction controls, procedure creation/calls, unsupported routine languages, psql commands, malformed quoting, concurrent indexes, and nonreviewed extensions are rejected. This is a deliberately bounded lexer for the reviewed chain, not a general SQL/security parser; arbitrary new dynamic SQL needs independent review.
+
+Each pending migration executes its original statements in order. The same transaction inserts its `version`, filename-derived `name`, and a one-element `statements` array containing the **entire original UTF-8 file**, including comments, line endings and any wrapper. Receipts record the original bytes' SHA-256 and size. PostgreSQL independently hashes the ledger source for exact repeat detection. Altered bytes, changed names, missing bodies, or a different statements-array shape are mismatches. All 12 legacy ledger rows remain byte-for-byte represented by the same full-row JSON hashes before and after.
+
+Before ending, SQL checks original fingerprints and object identities, all 52 ledger rows and 40 source hashes, final table inventories, the preserved legacy signup identity, the separate ERP signup routine, and the 41-right catalogue. The default ends in `ROLLBACK`; only explicit apply ends in `COMMIT`. The script then performs another read-only preflight to confirm persistent ledger/source hashes and original catalog identities. Only a successful confirmation produces `receipt.private.json` and a verified status. No raw row, Auth identity, routine body, ledger statement, provider error, stdout or stderr dump is written to a receipt or printed.
+
+Row preservation is proved by the transaction's matching `before_fingerprints` and `after_fingerprints` while it still holds the original-table locks. After COMMIT or ROLLBACK releases those locks, normal application traffic may change rows before the independent read. Receipts retain the locked comparison unchanged and store that later observation under `confirmation_fingerprints`, with `rows_changed_after_transaction`; stdout reports `rowsChangedAfterTransaction` and the current counts/hashes. Later row changes do not invalidate a successful cutover. Ledger/source/catalog mismatches or a missing/mismatched locked preservation result still fail verification.
+
+## Repeats and uncertain transport outcomes
+
+With the private receipt, repeat preflight validates existing source bytes and preserved objects:
+
+```powershell
+node scripts/erp-cutover.mjs --preflight --receipt '<verified-receipt.private.json>'
+```
+
+A full exact match returns `already-applied`. A subsequent dry run/apply with that receipt reconciles existing state and skips all 40 migrations; it does not rewrite their ledger entries. Business rows may legitimately change between separate executions; each transaction compares its own before/after rows, while original object identities and legacy ledger hashes remain anchored to the first receipt.
+
+If a CLI request times out, loses its response, or post-transaction confirmation fails, the outcome is **unknown**, not failed/rolled back by assertion. Keep the run directory and verified dry-run receipt. Use the read-only command with that receipt to distinguish 12 legacy entries from 52 exact entries before deciding what to do. Never rerun a write merely because a response was lost. The pre-dispatch `prepared.json` and SQL hash remain evidence, but a prepared record is not a verified receipt and cannot authorize apply. A committed receipt does not supply an automatic destructive reverse migration; post-COMMIT recovery requires a separately reviewed restoration/forward repair plan and the existing backup.
+
+Failures after artifact creation report the retained run directory. CLI failures expose only allowlisted PostgreSQL SQLSTATE codes and known `CUTOVER_*` markers from structured JSON error fields, plus an exact current migration filename when supplied in a structured filename field. Bare logs, unknown tokens, paths, SQL bodies, message/detail text, stdout/stderr dumps and credentials stay withheld. If the CLI supplies no recognized structured diagnostic, the error remains generic; absence of diagnostics does not establish rollback. Query and main accept injectable boundaries for local regression tests, while normal commands always use the installed fixed-target runner. No failure triggers an automatic retry.
+
+## Scope and limits
+
+- The 12 hosted legacy migrations have no matching local migration files. This tool preserves that ledger and adds 40 source-backed entries. Stock `db push`/`migration repair` is **not** interchangeable with this cutover; do not mark the old versions reverted, skip history, or run `--include-all` to silence the discrepancy.
+- This is schema/ledger work. It does not import Hope reference business data, choose/bootstrap an ERP owner, promote Patchwork administrators, change Auth settings/passwords, send email, deploy the application, or verify hosted app permissions. The backfill creates pending ERP profiles as specified by the reviewed migration.
+- Catalog/row hashes do not prove application runtime behavior, full Supabase recovery, platform role configuration, Storage, Realtime, extension internals or external effects. Sequence counters, Auth data, and complete ERP catalog drift are not backed up by these receipts. PostgreSQL sequence operations and external effects are not generally transactional; the reviewed source must remain free of such calls against legacy data.
+- Local Node tests exercise real migration parsing/assembly, the distinct signup-name contract and synthetic preflight/receipt guards. They do not parse SQL with PostgreSQL or execute the generated owner transaction. The existing disposable PostgreSQL 17.12 concurrency harness owns the separate nonowner Auth regression and negative control: legacy `ALTER TRIGGER` must fail with `42501` while the ERP chain succeeds. Its runtime result must be reported separately. The coordinator owns independent review, target-version rehearsal, dry run, apply and confirmation.
+
+## Verified local ownership evidence
+
+The separate concurrency worker completed the PostgreSQL **17.12** ownership fixture on 2026-12-11 at 01:25 +08:00. Its [saved result](http://127.0.0.1:43179/open/dd5e539f-b870-4a1e-be14-8b06323c44f8/result.json) has SHA-256 `ec950951a01262f6cf884df54a26f8ccfb2aabc26f0b9848682bb1c6c63ef7f1`. The cutover worker independently reread that receipt and matched all **40** migration filenames/hashes against the current sources.
+
+All migrations succeeded as actual session/current role `postgres`, with superuser and BYPASSRLS disabled, no Auth-owner membership, and ordinary TRIGGER/REFERENCES privileges. Renaming the legacy Auth trigger failed with `42501`; original function OID `16421`, trigger OID `16422`, definitions, owner, ACL and enabled state matched before/after. The existing synthetic Auth row, including a nonempty opaque password hash, retained its complete row hash. New signup with hostile metadata created both the legacy profile and a pending ERP User requiring setup, no approval and five disabled modules; the existing Auth identity backfilled pending. The ERP function/trigger coexisted under their separate names. All eight concurrency schedules passed with seven observed lock barriers, and the temporary cluster was stopped and removed. This is local synthetic ownership/concurrency evidence; populated-snapshot preservation and hosted cutover execution have separate receipts and remain coordinator-owned.
