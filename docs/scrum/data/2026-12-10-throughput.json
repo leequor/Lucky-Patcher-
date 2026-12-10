@@ -1,0 +1,883 @@
+{
+  "capturedAt": "2026-12-10T07:13:12.437Z",
+  "repository": "leequor/Lucky-Patcher-",
+  "baseCommit": "e0a3e1f95382bc619d897a822a0543798ee2ee7b",
+  "unit": "closed issues; not story points",
+  "method": "UTC end-of-day issue states from complete close/reopen histories; final day is partial. Original sprint-start commitments are unavailable.",
+  "limitations": [
+    "Closures are workflow evidence, not live acceptance or equal effort.",
+    "Sprint 1 tracks 20 issues; Sprints 2-4 track 30 each. No comparable story-point estimates exist.",
+    "Sprint 3 ended December 7. Sprint 4 has no confirmed calendar.",
+    "No ceremony attendance, peer scores, health score or probabilistic completion forecast is inferred."
+  ],
+  "sprints": [
+    {
+      "number": 1,
+      "start": "2026-10-19",
+      "end": "2026-11-09",
+      "total": 20,
+      "currentClosed": 20,
+      "currentOpen": 0,
+      "boundary": "2026-11-09",
+      "closedByBoundary": 20,
+      "netClosedAfterBoundary": 0,
+      "roles": [
+        {
+          "role": "DBA",
+          "total": 4,
+          "closed": 4
+        },
+        {
+          "role": "DEV",
+          "total": 5,
+          "closed": 5
+        },
+        {
+          "role": "SM",
+          "total": 3,
+          "closed": 3
+        },
+        {
+          "role": "TST",
+          "total": 4,
+          "closed": 4
+        },
+        {
+          "role": "UIX",
+          "total": 4,
+          "closed": 4
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-19",
+          "created": 19,
+          "closed": 0,
+          "remaining": 19
+        },
+        {
+          "date": "2026-10-20",
+          "created": 19,
+          "closed": 0,
+          "remaining": 19
+        },
+        {
+          "date": "2026-10-21",
+          "created": 19,
+          "closed": 0,
+          "remaining": 19
+        },
+        {
+          "date": "2026-10-22",
+          "created": 19,
+          "closed": 0,
+          "remaining": 19
+        },
+        {
+          "date": "2026-10-23",
+          "created": 19,
+          "closed": 0,
+          "remaining": 19
+        },
+        {
+          "date": "2026-10-24",
+          "created": 19,
+          "closed": 0,
+          "remaining": 19
+        },
+        {
+          "date": "2026-10-25",
+          "created": 19,
+          "closed": 0,
+          "remaining": 19
+        },
+        {
+          "date": "2026-10-26",
+          "created": 19,
+          "closed": 2,
+          "remaining": 17
+        },
+        {
+          "date": "2026-10-27",
+          "created": 19,
+          "closed": 2,
+          "remaining": 17
+        },
+        {
+          "date": "2026-10-28",
+          "created": 19,
+          "closed": 2,
+          "remaining": 17
+        },
+        {
+          "date": "2026-10-29",
+          "created": 19,
+          "closed": 2,
+          "remaining": 17
+        },
+        {
+          "date": "2026-10-30",
+          "created": 19,
+          "closed": 2,
+          "remaining": 17
+        },
+        {
+          "date": "2026-10-31",
+          "created": 19,
+          "closed": 2,
+          "remaining": 17
+        },
+        {
+          "date": "2026-11-01",
+          "created": 19,
+          "closed": 2,
+          "remaining": 17
+        },
+        {
+          "date": "2026-11-02",
+          "created": 19,
+          "closed": 2,
+          "remaining": 17
+        },
+        {
+          "date": "2026-11-03",
+          "created": 19,
+          "closed": 6,
+          "remaining": 13
+        },
+        {
+          "date": "2026-11-04",
+          "created": 19,
+          "closed": 6,
+          "remaining": 13
+        },
+        {
+          "date": "2026-11-05",
+          "created": 19,
+          "closed": 8,
+          "remaining": 11
+        },
+        {
+          "date": "2026-11-06",
+          "created": 19,
+          "closed": 11,
+          "remaining": 8
+        },
+        {
+          "date": "2026-11-07",
+          "created": 19,
+          "closed": 12,
+          "remaining": 7
+        },
+        {
+          "date": "2026-11-08",
+          "created": 20,
+          "closed": 18,
+          "remaining": 2
+        },
+        {
+          "date": "2026-11-09",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-10",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-11",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-12",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-13",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-14",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-15",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-16",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-17",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-18",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-19",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-20",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-21",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-22",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-23",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-24",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-25",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-26",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-27",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-28",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-29",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-30",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-12-01",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-12-02",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-12-03",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-12-04",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-12-05",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-12-06",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-12-07",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-12-08",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-12-09",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        },
+        {
+          "date": "2026-12-10",
+          "created": 20,
+          "closed": 20,
+          "remaining": 0
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "start": "2026-11-10",
+      "end": "2026-11-23",
+      "total": 30,
+      "currentClosed": 25,
+      "currentOpen": 5,
+      "boundary": "2026-11-23",
+      "closedByBoundary": 10,
+      "netClosedAfterBoundary": 15,
+      "roles": [
+        {
+          "role": "DBA",
+          "total": 6,
+          "closed": 6
+        },
+        {
+          "role": "DEV",
+          "total": 8,
+          "closed": 8
+        },
+        {
+          "role": "SM",
+          "total": 5,
+          "closed": 0
+        },
+        {
+          "role": "TST",
+          "total": 6,
+          "closed": 6
+        },
+        {
+          "role": "UIX",
+          "total": 5,
+          "closed": 5
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-11-10",
+          "created": 0,
+          "closed": 0,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-11",
+          "created": 0,
+          "closed": 0,
+          "remaining": 0
+        },
+        {
+          "date": "2026-11-12",
+          "created": 30,
+          "closed": 0,
+          "remaining": 30
+        },
+        {
+          "date": "2026-11-13",
+          "created": 30,
+          "closed": 2,
+          "remaining": 28
+        },
+        {
+          "date": "2026-11-14",
+          "created": 30,
+          "closed": 2,
+          "remaining": 28
+        },
+        {
+          "date": "2026-11-15",
+          "created": 30,
+          "closed": 2,
+          "remaining": 28
+        },
+        {
+          "date": "2026-11-16",
+          "created": 30,
+          "closed": 2,
+          "remaining": 28
+        },
+        {
+          "date": "2026-11-17",
+          "created": 30,
+          "closed": 6,
+          "remaining": 24
+        },
+        {
+          "date": "2026-11-18",
+          "created": 30,
+          "closed": 6,
+          "remaining": 24
+        },
+        {
+          "date": "2026-11-19",
+          "created": 30,
+          "closed": 6,
+          "remaining": 24
+        },
+        {
+          "date": "2026-11-20",
+          "created": 30,
+          "closed": 6,
+          "remaining": 24
+        },
+        {
+          "date": "2026-11-21",
+          "created": 30,
+          "closed": 6,
+          "remaining": 24
+        },
+        {
+          "date": "2026-11-22",
+          "created": 30,
+          "closed": 8,
+          "remaining": 22
+        },
+        {
+          "date": "2026-11-23",
+          "created": 30,
+          "closed": 10,
+          "remaining": 20
+        },
+        {
+          "date": "2026-11-24",
+          "created": 30,
+          "closed": 12,
+          "remaining": 18
+        },
+        {
+          "date": "2026-11-25",
+          "created": 30,
+          "closed": 12,
+          "remaining": 18
+        },
+        {
+          "date": "2026-11-26",
+          "created": 30,
+          "closed": 14,
+          "remaining": 16
+        },
+        {
+          "date": "2026-11-27",
+          "created": 30,
+          "closed": 15,
+          "remaining": 15
+        },
+        {
+          "date": "2026-11-28",
+          "created": 30,
+          "closed": 15,
+          "remaining": 15
+        },
+        {
+          "date": "2026-11-29",
+          "created": 30,
+          "closed": 20,
+          "remaining": 10
+        },
+        {
+          "date": "2026-11-30",
+          "created": 30,
+          "closed": 21,
+          "remaining": 9
+        },
+        {
+          "date": "2026-12-01",
+          "created": 30,
+          "closed": 21,
+          "remaining": 9
+        },
+        {
+          "date": "2026-12-02",
+          "created": 30,
+          "closed": 21,
+          "remaining": 9
+        },
+        {
+          "date": "2026-12-03",
+          "created": 30,
+          "closed": 21,
+          "remaining": 9
+        },
+        {
+          "date": "2026-12-04",
+          "created": 30,
+          "closed": 21,
+          "remaining": 9
+        },
+        {
+          "date": "2026-12-05",
+          "created": 30,
+          "closed": 21,
+          "remaining": 9
+        },
+        {
+          "date": "2026-12-06",
+          "created": 30,
+          "closed": 23,
+          "remaining": 7
+        },
+        {
+          "date": "2026-12-07",
+          "created": 30,
+          "closed": 23,
+          "remaining": 7
+        },
+        {
+          "date": "2026-12-08",
+          "created": 30,
+          "closed": 23,
+          "remaining": 7
+        },
+        {
+          "date": "2026-12-09",
+          "created": 30,
+          "closed": 25,
+          "remaining": 5
+        },
+        {
+          "date": "2026-12-10",
+          "created": 30,
+          "closed": 25,
+          "remaining": 5
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "start": "2026-11-24",
+      "end": "2026-12-07",
+      "total": 30,
+      "currentClosed": 22,
+      "currentOpen": 8,
+      "boundary": "2026-12-07",
+      "closedByBoundary": 10,
+      "netClosedAfterBoundary": 12,
+      "roles": [
+        {
+          "role": "DBA",
+          "total": 6,
+          "closed": 3
+        },
+        {
+          "role": "DEV",
+          "total": 8,
+          "closed": 8
+        },
+        {
+          "role": "SM",
+          "total": 5,
+          "closed": 0
+        },
+        {
+          "role": "TST",
+          "total": 6,
+          "closed": 6
+        },
+        {
+          "role": "UIX",
+          "total": 5,
+          "closed": 5
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-11-24",
+          "created": 30,
+          "closed": 0,
+          "remaining": 30
+        },
+        {
+          "date": "2026-11-25",
+          "created": 30,
+          "closed": 0,
+          "remaining": 30
+        },
+        {
+          "date": "2026-11-26",
+          "created": 30,
+          "closed": 2,
+          "remaining": 28
+        },
+        {
+          "date": "2026-11-27",
+          "created": 30,
+          "closed": 2,
+          "remaining": 28
+        },
+        {
+          "date": "2026-11-28",
+          "created": 30,
+          "closed": 2,
+          "remaining": 28
+        },
+        {
+          "date": "2026-11-29",
+          "created": 30,
+          "closed": 2,
+          "remaining": 28
+        },
+        {
+          "date": "2026-11-30",
+          "created": 30,
+          "closed": 2,
+          "remaining": 28
+        },
+        {
+          "date": "2026-12-01",
+          "created": 30,
+          "closed": 2,
+          "remaining": 28
+        },
+        {
+          "date": "2026-12-02",
+          "created": 30,
+          "closed": 8,
+          "remaining": 22
+        },
+        {
+          "date": "2026-12-03",
+          "created": 30,
+          "closed": 8,
+          "remaining": 22
+        },
+        {
+          "date": "2026-12-04",
+          "created": 30,
+          "closed": 8,
+          "remaining": 22
+        },
+        {
+          "date": "2026-12-05",
+          "created": 30,
+          "closed": 8,
+          "remaining": 22
+        },
+        {
+          "date": "2026-12-06",
+          "created": 30,
+          "closed": 10,
+          "remaining": 20
+        },
+        {
+          "date": "2026-12-07",
+          "created": 30,
+          "closed": 10,
+          "remaining": 20
+        },
+        {
+          "date": "2026-12-08",
+          "created": 30,
+          "closed": 14,
+          "remaining": 16
+        },
+        {
+          "date": "2026-12-09",
+          "created": 30,
+          "closed": 20,
+          "remaining": 10
+        },
+        {
+          "date": "2026-12-10",
+          "created": 30,
+          "closed": 22,
+          "remaining": 8
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "start": null,
+      "end": null,
+      "total": 30,
+      "currentClosed": 15,
+      "currentOpen": 15,
+      "boundary": "2026-12-10",
+      "closedByBoundary": 15,
+      "netClosedAfterBoundary": 0,
+      "roles": [
+        {
+          "role": "DBA",
+          "total": 6,
+          "closed": 0
+        },
+        {
+          "role": "DEV",
+          "total": 8,
+          "closed": 8
+        },
+        {
+          "role": "SM",
+          "total": 5,
+          "closed": 0
+        },
+        {
+          "role": "TST",
+          "total": 6,
+          "closed": 5
+        },
+        {
+          "role": "UIX",
+          "total": 5,
+          "closed": 2
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-11-24",
+          "created": 30,
+          "closed": 0,
+          "remaining": 30
+        },
+        {
+          "date": "2026-11-25",
+          "created": 30,
+          "closed": 0,
+          "remaining": 30
+        },
+        {
+          "date": "2026-11-26",
+          "created": 30,
+          "closed": 0,
+          "remaining": 30
+        },
+        {
+          "date": "2026-11-27",
+          "created": 30,
+          "closed": 0,
+          "remaining": 30
+        },
+        {
+          "date": "2026-11-28",
+          "created": 30,
+          "closed": 0,
+          "remaining": 30
+        },
+        {
+          "date": "2026-11-29",
+          "created": 30,
+          "closed": 0,
+          "remaining": 30
+        },
+        {
+          "date": "2026-11-30",
+          "created": 30,
+          "closed": 0,
+          "remaining": 30
+        },
+        {
+          "date": "2026-12-01",
+          "created": 30,
+          "closed": 0,
+          "remaining": 30
+        },
+        {
+          "date": "2026-12-02",
+          "created": 30,
+          "closed": 0,
+          "remaining": 30
+        },
+        {
+          "date": "2026-12-03",
+          "created": 30,
+          "closed": 0,
+          "remaining": 30
+        },
+        {
+          "date": "2026-12-04",
+          "created": 30,
+          "closed": 1,
+          "remaining": 29
+        },
+        {
+          "date": "2026-12-05",
+          "created": 30,
+          "closed": 1,
+          "remaining": 29
+        },
+        {
+          "date": "2026-12-06",
+          "created": 30,
+          "closed": 8,
+          "remaining": 22
+        },
+        {
+          "date": "2026-12-07",
+          "created": 30,
+          "closed": 8,
+          "remaining": 22
+        },
+        {
+          "date": "2026-12-08",
+          "created": 30,
+          "closed": 8,
+          "remaining": 22
+        },
+        {
+          "date": "2026-12-09",
+          "created": 30,
+          "closed": 8,
+          "remaining": 22
+        },
+        {
+          "date": "2026-12-10",
+          "created": 30,
+          "closed": 15,
+          "remaining": 15
+        }
+      ]
+    }
+  ]
+}
