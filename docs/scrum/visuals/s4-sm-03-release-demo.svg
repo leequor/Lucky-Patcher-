@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="740" viewBox="0 0 1120 740" role="img" aria-labelledby="title desc">
+  <title id="title">Sprint 4 release checklist and unrehearsed demo gates</title>
+  <desc id="desc">Release is HOLD at the December 10 cutoff. All eight development issues are closed, but database issues 165 through 170, final QA 176 and UI issues 179 through 181 remain open. Gate zero confirms scope and candidate, then feature review, database, QA and UI evidence precede rehearsal and an authorized decision. PR 247 approval wording lacks receipts; PR 240 conflicts. No rehearsal or release approval is claimed.</desc>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#334155"/></marker></defs>
+  <rect width="1120" height="740" fill="#f8fafc"/>
+  <g font-family="Arial, sans-serif" fill="#0f172a">
+    <text x="32" y="42" font-size="27" font-weight="700">S4-SM-03 · Release gates and proposed demo</text>
+    <text x="32" y="72" font-size="17">2026-12-10 · checklist prepared · no candidate, rehearsal or approval established</text>
+    <rect x="32" y="102" width="1056" height="76" rx="8" fill="#e2e8f0"/>
+    <text x="54" y="131" font-size="19" font-weight="700">G0 · Confirm scope, calendar, exact candidate and authorized approver</text>
+    <text x="54" y="158" font-size="17">Baseline e0a3e1f is evidence context; it is not automatically the release candidate.</text>
+    <path d="M560 178 V208" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="32" y="222" width="510" height="104" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
+    <text x="54" y="252" font-size="19" font-weight="700">G1 · Features and review history</text>
+    <text x="54" y="281" font-size="17">DEV 8/8 issues closed</text>
+    <text x="54" y="307" font-size="17">Confirm candidate acceptance and approval evidence.</text>
+    <rect x="578" y="222" width="510" height="104" rx="8" fill="#fff7ed" stroke="#9a3412" stroke-width="2"/>
+    <text x="600" y="252" font-size="19" font-weight="700">G2 · Database and recovery</text>
+    <text x="600" y="281" font-size="17">eoh-navi · #165–#170 open</text>
+    <text x="600" y="307" font-size="17">Query, rebuild, backup and restore receipts pending.</text>
+    <rect x="32" y="354" width="510" height="104" rx="8" fill="#fff7ed" stroke="#9a3412" stroke-width="2"/>
+    <text x="54" y="384" font-size="19" font-weight="700">G3 · QA and final sign-off</text>
+    <text x="54" y="413" font-size="17">Jaymark-DG · #176 / PR #247 open</text>
+    <text x="54" y="439" font-size="17">Approval wording needs executed results and owner.</text>
+    <rect x="578" y="354" width="510" height="104" rx="8" fill="#fff7ed" stroke="#9a3412" stroke-width="2"/>
+    <text x="600" y="384" font-size="19" font-weight="700">G4 · Final UI acceptance</text>
+    <text x="600" y="413" font-size="17">takt-axl · #179–#181 open</text>
+    <text x="600" y="439" font-size="17">PR #240 conflict requires owner follow-up.</text>
+    <path d="M560 476 V504" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="32" y="518" width="1056" height="82" rx="8" fill="#e2e8f0"/>
+    <text x="54" y="549" font-size="19" font-weight="700">G5 · Review gates → rehearse six-minute test demo → record actual decision</text>
+    <text x="54" y="578" font-size="17">Presenters, candidate, environment and recovery owner must be confirmed first.</text>
+    <rect x="32" y="632" width="1056" height="76" rx="8" fill="#fee2e2" stroke="#991b1b" stroke-width="2"/>
+    <text x="54" y="662" font-size="22" font-weight="700">HOLD · missing accepted evidence keeps release pending</text>
+    <text x="54" y="690" font-size="17">A prepared script or fallback recording is not a rehearsal, live acceptance or authorization.</text>
+  </g>
+</svg>
