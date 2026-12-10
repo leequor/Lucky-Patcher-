@@ -185,9 +185,21 @@ test("SQL source keeps private projections, independent child sums and salary ga
   assert.match(sql, /e\.empno = COALESCE\(s\.salesperson_empno, u\.empno\) AND e\.is_deleted = false/);
   assert.match(sql, /erp_has_right\('employees.history.view'\)/);
   assert.match(sql, /CASE WHEN v_salary_visible THEN jsonb_build_object\('salary', p\.salary::text\) ELSE '\{\}'::jsonb END/);
-  assert.match(sql, /SUM\(d\.quantity::numeric \* d\.unitprice\)/);
+  assert.match(sql, /SUM\(ROUND\(d\.quantity::numeric \* d\.unitprice, 2\)\) AS total/);
+  assert.match(sql, /SUM\(ROUND\(d\.quantity::numeric \* d\.unitprice, 2\)\) AS revenue/);
   assert.match(sql, /SUM\(p\.amount\) AS paid/);
   assert.match(sql, /ph\.is_deleted = false AND ph\.effdate <= CURRENT_DATE/);
   assert.match(sql, /s\.saledate >= p_start_date/);
   assert.match(sql, /s\.saledate <= p_end_date/);
+
+  const priceSql = await readFile(new URL("../supabase/migrations/20261210172100_catalogue_read_and_write.sql", import.meta.url), "utf8");
+  assert.equal((priceSql.match(/public\.erp_has_right\('reports\.view'\)\s+AND\s+public\.erp_has_right\('reports\.productMaster'\)/g) || []).length, 2);
+
+  const hrSql = await readFile(new URL("../supabase/migrations/20261210174000_hr_employment_history_guards.sql", import.meta.url), "utf8");
+  for (const right of ["activeEmployees", "allEmployees", "empJobHistory"]) {
+    assert.equal((hrSql.match(new RegExp(`public\\.erp_has_right\\('reports\\.view'\\)\\s+AND\\s+public\\.erp_has_right\\('reports\\.${right}'\\)`, "g")) || []).length, 2, right);
+  }
+
+  const dashboardSql = await readFile(new URL("../supabase/migrations/20261210185000_dashboard_summary.sql", import.meta.url), "utf8");
+  assert.match(dashboardSql, /sum\(ROUND\(quantity::NUMERIC \* unitprice, 2\)\) AS total/i);
 });

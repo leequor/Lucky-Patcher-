@@ -38,7 +38,7 @@ SELECT s.saleno, s.custno, s.salesperson_id, s.salesperson_empno, s.saledate,
     COALESCE(lines.total, 0::numeric) - COALESCE(payments.paid, 0::numeric) AS balance
 FROM public.sale AS s
 LEFT JOIN (
-    SELECT d.saleno, SUM(d.quantity::numeric * d.unitprice) AS total
+    SELECT d.saleno, SUM(ROUND(d.quantity::numeric * d.unitprice, 2)) AS total
     FROM public.sale_detail AS d WHERE d.is_deleted = false GROUP BY d.saleno
 ) AS lines ON lines.saleno = s.saleno
 LEFT JOIN (
@@ -215,7 +215,7 @@ BEGIN
     ELSIF p_report = 'top-products' THEN
         WITH ranked AS (
             SELECT p.prodcode, p.description, SUM(d.quantity::numeric) AS quantity,
-                SUM(d.quantity::numeric * d.unitprice) AS revenue
+                SUM(ROUND(d.quantity::numeric * d.unitprice, 2)) AS revenue
             FROM public.sale AS s
             JOIN public.sale_detail AS d ON d.saleno = s.saleno AND d.is_deleted = false
             JOIN public.product AS p ON p.prodcode = d.prodcode AND p.is_deleted = false
