@@ -1,6 +1,6 @@
 # Sprint 1 Velocity and Sprint 2 Burndown
 
-> **Latest checkpoint: 2026-12-05.** The November 21 analysis is historical. Updated actuals, chart and forecast follow below. Sprint 2 had 10 closures within its configured window and 11 later closures.
+> **Latest checkpoint: 2026-12-10.** Sprint 2 has **25/30 closed**, including **10 by November 23** and **15 later closures**. Only Scrum #92–#96 remain open. November 21 and December 5 are dated history; the authoritative actuals and five-task recovery scenario are appended below.
 
 **Purpose:** S2-SM-04 (issue #95) — velocity and burndown from verified data.
 **Scope:** Milestone `Nov 9 Demo` (Sprint 1) and milestone `Sprint 2`.
@@ -105,3 +105,45 @@ There is no remaining Sprint 2 calendar capacity to forecast: that configured wi
 Two completed configured sprint windows are insufficient for the skill's minimum three-sprint velocity analysis, and story-point estimates are absent. No Monte Carlo forecast, health score, ceremony participation, or confidence interval is fabricated. Issue size differs, so 20 versus 10 closures must not be treated as a productivity comparison between people.
 
 **Reproducibility:** [daily CSV](data/2026-12-05-sprint-2-burndown.csv). The complete saved issue/timeline inputs and a dependency-free `node docs/scrum/refresh-metrics.mjs --check` command are included in the companion Sprint 3–4 Scrum evidence PR. These artifacts are documentation analytics; application code is unchanged.
+
+## Authoritative actuals and recovery forecast — 2026-12-10
+
+**Evidence:** read-only `2026-12-10-snapshot.json`, captured **2026-12-10T07:13:12.437Z**, baseline `main` **e0a3e1f95382bc619d897a822a0543798ee2ee7b**. It retains 110 scoped non-PR issues, all close/reopen event pages, PR metadata and master-board statuses. The current source snapshot, `refresh-metrics.mjs`, [daily CSV](data/2026-12-10-sprint-2-burndown.csv) and chart belong to this existing [PR #123](https://github.com/leequor/Lucky-Patcher-/pull/123). Other task PRs should cite that PR or the `docs/s2-sm-04-burndown` branch, rather than assume these files exist in their worktrees.
+
+![Sprint 2 issue-count burndown refreshed at the December 10 snapshot, with sprint-end and later closures separated](visuals/2026-12-10-sprint-2-burndown.svg)
+
+| Scope | Configured window | Tracked | Closed at configured end | Closed at December 10 cutoff | Open now |
+|---|---|---:|---:|---:|---:|
+| Sprint 1 | October 19–November 9 | 20 | 20 | 20 | 0 |
+| **Sprint 2** | **November 10–23** | **30** | **10** | **25** | **5** |
+| Sprint 3 — context only | November 24–December 7 | 30 | 10 | 22 | 8 |
+| Sprint 4 — context only | **Unset** | 30 | No configured boundary | 15 | 15 |
+
+Sprint 1 remains **20 closed milestone issues**, including **17** traceable unique planned task IDs; this is issue-count throughput, not story-point velocity. Sprint 3's current 22/30 includes twelve closures after its December 7 boundary of 10/30. The shared analytics retain that context; Sprint 3/4 task reports are reviewed through separate PRs. No new schedule or capacity commitment is introduced here.
+
+### Sprint 2 authoritative issue-state register
+
+| UTC checkpoint | Created scope | Closed | Remaining | Interpretation |
+|---|---:|---:|---:|---|
+| November 10 | 0 | 0 | 0 | Recorded iteration start; issues not yet created. |
+| November 12 | 30 | 0 | 30 | All Sprint 2 issues created. |
+| **November 23 — end of configured sprint** | **30** | **10** | **20** | **Historical sprint-end result; retained unchanged.** |
+| November 30 / December 5 checkpoint | 30 | 21 | 9 | Prior checkpoint, including 11 late closures. |
+| December 6 | 30 | 23 | 7 | #89/#91 UI tasks closed, with PRs [#211](https://github.com/leequor/Lucky-Patcher-/pull/211) / [#216](https://github.com/leequor/Lucky-Patcher-/pull/216) merged. |
+| December 9 | 30 | 25 | 5 | #84/#86 QA tasks closed; PRs [#227](https://github.com/leequor/Lucky-Patcher-/pull/227) / [#228](https://github.com/leequor/Lucky-Patcher-/pull/228) merged later that day. |
+| **December 10 — partial day at 07:13:12.437Z** | **30** | **25** | **5** | **15 closures after November 23; only #92–#96 open.** |
+
+All 25 non-Scrum tasks #67–#91 are closed: DEV **8/8**, DBA **6/6**, QA **6/6**, UI **5/5**. SM is **0/5** closed. The December 5 QA/UI carryover is resolved as tracked task work, and the remaining denominator is five Scrum issues, not nine. Issue states and event times drive burndown; merged PR timestamps are corroborating evidence, not substitute issue-closure times. Current closures are **25/30 (83.3%)**; in-window closures remain **10/30 (33.3%)**.
+
+### Conditional recovery scenario and acceptance
+
+| Scenario / next action | Owner | Evidence required / outcome |
+|---|---|---|
+| Current state | `leequor`, assigned #92–#96 | Five existing PRs #120–#124 are open, unmerged and `REVIEW_REQUIRED`. No remaining DEV/DBA/QA/UI task is counted as open. |
+| Resolve task-specific acceptance at the next actual team check | `leequor` facilitates; team provides actual decisions/receipts | #92 scope/carryover/due-day agreement; #93 original retro actions or real decision about absent source; working-agreement sign-off; #96 actual demo and agreed retro actions remain unrecorded. |
+| All five tasks accepted and their PRs independently approved and merged | Independent teammate reviewer / team; document owner `leequor` | **30/30 tracked Sprint 2 issues would be closed; zero remaining.** Conditional backlog closure is not release sign-off. |
+| Present this updated forecast through the existing PR | `leequor` | Refreshed report and reproducible metrics in [PR #123](https://github.com/leequor/Lucky-Patcher-/pull/123); no new team discussion, acknowledgement or issue/project update is claimed. |
+
+The sprint calendar has ended; no numerical delivery date or remaining calendar capacity is inferred. Team adoption and original retro decisions are missing, and task sizes differ. No Monte Carlo result, story points, health score, actual ceremony or new owner commitment is invented. Original day 8 is retained as the historical task target; any relative next-check target is a proposal until accepted.
+
+**Verification boundary:** this document update uses saved issue/PR/board evidence and committed source documents. The issue #95 checklist is already checked, but its task PR still awaits independent approval/merge. `node docs/scrum/refresh-metrics.mjs --check` is the analytics verification command for the source and assets supplied in this PR; it is not an application test. No fresh application, browser or database tests were performed, and the historical November 21/December 5 test results are not presented as current execution.
