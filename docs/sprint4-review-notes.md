@@ -25,3 +25,11 @@
 - `npm.cmd test` — 69 tests.
 - `npm.cmd run build` — passed.
 - No live Supabase migration or browser screenshot was captured for this review.
+
+## S4-DBA-01: Sales totals and line amounts
+
+- Added read-only SQL queries in `supabase/sales-totals-and-line-amounts.sql`.
+- Query 1 calculates individual sale line amounts using `quantity * unitprice`.
+- Historical unit prices are selected from `pricehist_active` using the latest effective date on or before the sale date.
+- Query 2 calculates the total amount per transaction.
+- Both queries were executed successfully in Supabase SQL Editor.
