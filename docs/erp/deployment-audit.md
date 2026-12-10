@@ -20,6 +20,7 @@ This audit read only the requested known configuration locations, GitHub metadat
 | Worktree `supabase/.temp/project-ref` | Absent. | No linked hosted Supabase project receipt in this checkout. |
 | Worktree `.github/workflows` | Absent. `.github` contains issue/PR templates and agent guidance. | No workflow file here demonstrates CI deployment or DB migration. Provider-side Git deployment is still possible. |
 | Original `C:\Users\nekoc\Lucky-Patcher-` at the same paths | `.vercel/project.json`, `.env*`, `supabase/config.toml`, `supabase/.temp/project-ref`, `.github/workflows` absent. README contains only member names and an image (`:1–12`). | Original local directory does not resolve ERP deployment identity either. Only these requested paths were inspected. |
+| Exact original env recheck, 17:00:25 +08:00 | `C:\Users\nekoc\Lucky-Patcher-\.env` **absent**; `C:\Users\nekoc\Lucky-Patcher-\.env.local` **absent**. Neither file supplies any public client key names. | These exact original-repo files cannot supply `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` to the integration worktree. No values emitted or files copied. Target-verified team configuration is still needed. |
 | CLI discovery | `gh.exe`, `node.exe`, `uv.exe` found by `Get-Command`; `vercel` and `supabase` not found on PATH. Worktree `node_modules/.bin/{vercel,supabase}.cmd` absent. | Read-only GitHub metadata tools available. No installation attempted and no global Vercel/Supabase login state inspected. `supabase` remains declared as a dev dependency. |
 | Current process env | Zero keys matching `^(VERCEL\|SUPABASE\|NEXT_PUBLIC_SUPABASE\|PG\|DATABASE_URL)`. | This process has no matching env entries. Says nothing about provider dashboards, encrypted stores or other processes. |
 | GitHub deployments API | `GET repos/leequor/Lucky-Patcher-/deployments?per_page=100` returned `[]` / count 0. | No deployment records visible via this authorized API call. This cannot prove Vercel has never deployed the repo. |
@@ -27,6 +28,8 @@ This audit read only the requested known configuration locations, GitHub metadat
 | GitHub Pages API | `GET …/pages` returned HTTP 404. | No Pages metadata visible through this call. It does not identify Vercel or prove universal deployment absence. |
 
 **ERP target vs Patchwork:** the only verified ERP target identity is the source repository above. The two Patchwork archive names are preservation evidence for a separate product; their filenames/manifest do not establish the current Patchwork domain, Vercel IDs, database or an ERP destination. Do not reuse a Patchwork project, domain, environment variables or database merely because its UI is the redesign reference. Neither product's hosted configuration was changed.
+
+Integration follow-up: the primary agent reported that its shell build passed with public env unset. That is a reported build result, not evidence of a live Auth connection, working mail, the hosted DB target or a Vercel deployment. **No verified ERP Vercel hostname or linked project was found by this audit.** Obtain that identity before applying authorized hosted updates; primary integration owns any later local copy of verified public settings. This audit copies none.
 
 ## Backup preservation receipts
 
