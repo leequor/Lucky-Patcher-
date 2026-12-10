@@ -14,9 +14,10 @@ ALTER TABLE public.product DROP CONSTRAINT IF EXISTS product_unit_check;
 ALTER TABLE public.product ADD CONSTRAINT catalogue_product_unit_check CHECK (
   unit IN ('each','piece','box','pack','set','pair','kg','g','liter','meter','roll','pc','ea','mtr','pkg','ltr','metre','litre')
 ) NOT VALID;
--- The HTML and existing API allow zero; source unitP_ck required >0. Preserve
+-- The HTML and existing API allow zero; source/fresh-schema checks required >0. Preserve
 -- zero-price behavior and existing data, enforcing the supported bound on writes.
 ALTER TABLE public.pricehist DROP CONSTRAINT IF EXISTS unitp_ck;
+ALTER TABLE public.pricehist DROP CONSTRAINT IF EXISTS pricehist_unitprice_check;
 ALTER TABLE public.pricehist ADD CONSTRAINT catalogue_price_amount_check CHECK (
   unitprice IS NOT NULL AND unitprice BETWEEN 0 AND 9999999999.99
 ) NOT VALID;
@@ -200,11 +201,50 @@ END;
 $$;
 REVOKE ALL ON FUNCTION public.erp_catalogue_parent_guard() FROM PUBLIC, anon, authenticated;
 
+-- Table names are not ownership: Patchwork also has public.customers. Only the
+-- standalone, typed ERP shapes qualify for optional plural-table hardening.
+CREATE OR REPLACE FUNCTION public.erp_catalogue_compatible(p_table text)
+RETURNS boolean LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
+DECLARE v_table regclass := to_regclass(format('public.%I',p_table)); v_names text[]; v_types text[];
+BEGIN
+  IF v_table IS NULL OR NOT EXISTS (SELECT 1 FROM pg_catalog.pg_class WHERE oid=v_table AND relkind IN ('r','p')) THEN RETURN false; END IF;
+  IF p_table IN ('customer','product','pricehist') THEN RETURN true; END IF;
+  IF EXISTS (SELECT 1 FROM pg_catalog.pg_attribute WHERE attrelid=v_table AND NOT attisdropped
+    AND attname IN ('workspace_id','tenant_id')) THEN RETURN false; END IF;
+  CASE p_table
+    WHEN 'customers' THEN
+      v_names:=ARRAY['id','code','name','address','pay_terms','deleted_at'];
+      v_types:=ARRAY['uuid','string','string','string','string','timestamptz'];
+    WHEN 'products' THEN
+      v_names:=ARRAY['id','code','description','unit','deleted_at'];
+      v_types:=ARRAY['uuid','string','string','string','timestamptz'];
+    WHEN 'product_prices' THEN
+      IF NOT public.erp_catalogue_compatible('products') THEN RETURN false; END IF;
+      v_names:=ARRAY['id','product_id','amount','effective_date','created_at'];
+      v_types:=ARRAY['uuid','uuid','numeric','date','timestamptz'];
+      IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint fk
+        JOIN pg_catalog.pg_attribute child ON child.attrelid=fk.conrelid AND child.attname='product_id'
+        JOIN pg_catalog.pg_attribute parent ON parent.attrelid=fk.confrelid AND parent.attname='id'
+        WHERE fk.contype='f' AND fk.conrelid=v_table AND fk.confrelid=to_regclass('public.products')
+          AND fk.conkey=ARRAY[child.attnum] AND fk.confkey=ARRAY[parent.attnum]) THEN RETURN false; END IF;
+    ELSE RETURN false;
+  END CASE;
+  RETURN NOT EXISTS (SELECT 1 FROM unnest(v_names,v_types) required(name,kind)
+    WHERE NOT EXISTS (SELECT 1 FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_type t ON t.oid=a.atttypid
+      WHERE a.attrelid=v_table AND a.attname=required.name AND NOT a.attisdropped
+        AND CASE required.kind WHEN 'string' THEN t.typcategory='S' ELSE t.typname=required.kind END))
+    AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_attribute a WHERE a.attrelid=v_table AND NOT a.attisdropped
+      AND ((a.attname='is_deleted' AND a.atttypid<>'boolean'::regtype)
+        OR (a.attname='stamp' AND a.atttypid NOT IN ('text'::regtype,'varchar'::regtype,'timestamp'::regtype,'timestamptz'::regtype))));
+END;
+$$;
+REVOKE ALL ON FUNCTION public.erp_catalogue_compatible(text) FROM PUBLIC,anon,authenticated;
+
 DO $$
 DECLARE v_table text; v_right text; v_key text; v_fk record;
 BEGIN
   FOREACH v_table IN ARRAY ARRAY['customer','product','pricehist','customers','products','product_prices'] LOOP
-    IF to_regclass('public.' || v_table) IS NULL THEN CONTINUE; END IF;
+    IF NOT public.erp_catalogue_compatible(v_table) THEN CONTINUE; END IF;
     v_right := CASE v_table WHEN 'customer' THEN 'customers' WHEN 'customers' THEN 'customers'
       WHEN 'product' THEN 'products' WHEN 'products' THEN 'products' ELSE 'products.price' END;
     v_key := CASE v_table WHEN 'customer' THEN 'custno' WHEN 'product' THEN 'prodcode'
@@ -221,6 +261,7 @@ BEGIN
     JOIN pg_catalog.pg_namespace ns ON ns.oid = child.relnamespace
     WHERE fk.contype = 'f' AND pns.nspname = 'public'
       AND parent.relname IN ('customer','product','customers','products')
+      AND public.erp_catalogue_compatible(parent.relname)
   LOOP
     EXECUTE format('DROP TRIGGER IF EXISTS %I ON %I.%I', 'zz_catalogue_parent_' || v_fk.oid, v_fk.nspname, v_fk.relname);
     EXECUTE format('CREATE TRIGGER %I BEFORE INSERT OR UPDATE ON %I.%I FOR EACH ROW EXECUTE FUNCTION public.erp_catalogue_parent_guard(%L,%L,%L)',

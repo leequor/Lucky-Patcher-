@@ -12,6 +12,9 @@ BEGIN
   IF NOT public.erp_catalogue_can_manage_deleted('products.view') THEN
     RAISE EXCEPTION 'Supply an active administrator test identity.';
   END IF;
+  ASSERT NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint
+    WHERE conrelid = 'public.pricehist'::regclass AND conname IN ('unitp_ck','pricehist_unitprice_check')),
+    'Positive-only price constraints must be replaced.';
   IF EXISTS (SELECT 1 FROM public.product WHERE prodcode = 'CATQA1')
      OR EXISTS (SELECT 1 FROM public.customer WHERE custno = 'CATQA00001') THEN
     RAISE EXCEPTION 'Reserved disposable fixture codes are already present.';
@@ -25,8 +28,10 @@ BEGIN
   ASSERT (v_result->'counts'->>'active')::integer = 1;
   ASSERT (v_result->'counts'->>'deleted')::integer = 0;
   ASSERT jsonb_array_length(v_result->'records') = 1;
+  -- A missing price has no row; a stored zero is a real current price (R02).
   ASSERT (SELECT count(*) = 0 FROM public.get_product_price_as_of('CATQA1',CURRENT_DATE));
   PERFORM public.erp_catalogue_price_write('add','CATQA1',NULL,'0',(CURRENT_DATE - 10)::text);
+  ASSERT (SELECT unitprice = 0 FROM public.product_current_price WHERE prodcode = 'CATQA1');
   PERFORM public.erp_catalogue_price_write('add','CATQA1',NULL,'12.50',v_date);
   PERFORM public.erp_catalogue_price_write('add','CATQA1',NULL,'9999999999.99',(CURRENT_DATE + 10)::text);
   ASSERT (SELECT unitprice = 12.50 FROM public.get_product_price_as_of('CATQA1',CURRENT_DATE));

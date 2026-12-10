@@ -230,7 +230,8 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
     AND (public.erp_has_right('products.view') OR public.erp_has_right('products.price.view')
       OR public.erp_has_right('sales.view') OR public.erp_has_right('sales.add')
       OR public.erp_has_right('sales.detailView') OR public.erp_has_right('sales.detailAdd') OR public.erp_has_right('sales.detailEdit')
-      OR (p_as_of_date = CURRENT_DATE AND public.erp_has_right('reports.productMaster')))
+      OR (p_as_of_date = CURRENT_DATE AND public.erp_has_right('reports.view')
+        AND public.erp_has_right('reports.productMaster')))
   ORDER BY ph.effdate DESC LIMIT 1;
 $$;
 REVOKE ALL ON FUNCTION public.get_product_price_as_of(varchar,date) FROM PUBLIC,anon;
@@ -243,7 +244,7 @@ CREATE OR REPLACE VIEW public.product_current_price WITH (security_invoker = fal
     AND (public.erp_has_right('products.view') OR public.erp_has_right('products.price.view')
       OR public.erp_has_right('sales.view') OR public.erp_has_right('sales.add')
       OR public.erp_has_right('sales.detailView') OR public.erp_has_right('sales.detailAdd') OR public.erp_has_right('sales.detailEdit')
-      OR public.erp_has_right('reports.productMaster'))
+      OR (public.erp_has_right('reports.view') AND public.erp_has_right('reports.productMaster')))
   ORDER BY ph.prodcode,ph.effdate DESC;
 REVOKE ALL ON public.product_current_price FROM PUBLIC,anon,authenticated;
 GRANT SELECT ON public.product_current_price TO authenticated;

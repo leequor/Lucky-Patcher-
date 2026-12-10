@@ -6,7 +6,7 @@ GRANT EXECUTE ON FUNCTION public.erp_catalogue_row_active(jsonb) TO authenticate
 -- Optional plural tables remain independent. Give price history a reversible
 -- lifecycle rather than physically deleting dated financial history.
 DO $$ BEGIN
-  IF to_regclass('public.product_prices') IS NOT NULL THEN
+  IF public.erp_catalogue_compatible('product_prices') THEN
     ALTER TABLE public.product_prices ADD COLUMN IF NOT EXISTS is_deleted boolean NOT NULL DEFAULT false;
     ALTER TABLE public.product_prices ADD COLUMN IF NOT EXISTS stamp timestamptz NOT NULL DEFAULT now();
   END IF;
@@ -33,10 +33,14 @@ $$;
 REVOKE ALL ON FUNCTION public.erp_catalogue_audit() FROM PUBLIC,anon,authenticated;
 
 CREATE OR REPLACE FUNCTION public.erp_catalogue_price_parent_active(p_id uuid)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
-  SELECT public.erp_has_right('products.view') AND EXISTS (
-    SELECT 1 FROM public.products WHERE id = p_id AND deleted_at IS NULL
-  );
+RETURNS boolean LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
+DECLARE v_active boolean;
+BEGIN
+  IF NOT public.erp_has_right('products.view') OR NOT public.erp_catalogue_compatible('products') THEN RETURN false; END IF;
+  EXECUTE 'SELECT EXISTS (SELECT 1 FROM public.products p WHERE id=$1 AND public.erp_catalogue_row_active(to_jsonb(p)))'
+    INTO v_active USING p_id;
+  RETURN v_active;
+END;
 $$;
 REVOKE ALL ON FUNCTION public.erp_catalogue_price_parent_active(uuid) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.erp_catalogue_price_parent_active(uuid) TO authenticated;
@@ -45,7 +49,7 @@ DO $$
 DECLARE v_table text; v_policy record; v_prefix text; v_active text; v_cols text; v_view record;
 BEGIN
   FOREACH v_table IN ARRAY ARRAY['customer','product','pricehist','customers','products','product_prices'] LOOP
-    IF to_regclass('public.' || v_table) IS NULL THEN CONTINUE; END IF;
+    IF NOT public.erp_catalogue_compatible(v_table) THEN CONTINUE; END IF;
     v_prefix := CASE WHEN v_table IN ('customer','customers') THEN 'customers'
       WHEN v_table IN ('product','products') THEN 'products' ELSE 'products.price' END;
     IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = v_table AND column_name = 'is_deleted') THEN
@@ -89,7 +93,8 @@ BEGIN
     JOIN pg_catalog.pg_class views ON views.oid = rule.ev_class AND views.relkind = 'v'
     JOIN pg_catalog.pg_namespace ns ON ns.oid = views.relnamespace
     WHERE dep.refobjid IN (SELECT oid FROM pg_catalog.pg_class WHERE relnamespace = 'public'::regnamespace
-      AND relname IN ('customer','product','pricehist','customers','products','product_prices'))
+      AND relname IN ('customer','product','pricehist','customers','products','product_prices')
+      AND public.erp_catalogue_compatible(relname))
   LOOP
     SELECT string_agg(quote_ident(attname),',') INTO v_cols FROM pg_catalog.pg_attribute
       WHERE attrelid = v_view.oid AND attnum > 0 AND NOT attisdropped
@@ -146,7 +151,7 @@ END $$;
 -- Keep any existing plural data usable via an explicitly dated read projection;
 -- the old products.current_price snapshot is not an authority and is not granted.
 DO $$ BEGIN
-  IF to_regclass('public.products') IS NOT NULL AND to_regclass('public.product_prices') IS NOT NULL THEN
+  IF public.erp_catalogue_compatible('products') AND public.erp_catalogue_compatible('product_prices') THEN
     DROP TRIGGER IF EXISTS product_prices_write_audit ON public.product_prices;
     GRANT SELECT(id,code,description,unit),INSERT(code,description,unit),UPDATE(description,unit) ON public.products TO authenticated;
     GRANT SELECT(id,product_id,amount,effective_date,created_at) ON public.product_prices TO authenticated;
@@ -163,7 +168,7 @@ DO $$ BEGIN
     -- for a caller who only has a price-edit right. Historical rows are retained.
     DROP TRIGGER IF EXISTS product_prices_sync_current_price ON public.product_prices;
   END IF;
-  IF to_regclass('public.customers') IS NOT NULL THEN
+  IF public.erp_catalogue_compatible('customers') THEN
     GRANT SELECT(id,code,name,address,pay_terms),INSERT(code,name,address,pay_terms),UPDATE(name,address,pay_terms) ON public.customers TO authenticated;
   END IF;
 END $$;
