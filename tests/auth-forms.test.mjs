@@ -6,7 +6,7 @@ import { transform } from "next/dist/build/swc/index.js";
 import * as recovery from "../app/lib/recovery-link.mjs";
 
 const require = createRequire(import.meta.url);
-const components = Object.fromEntries(await Promise.all(["register", "reset-password"].map(async (name) => {
+const components = Object.fromEntries(await Promise.all(["register", "login", "reset-password"].map(async (name) => {
   const filename = `${name}-form.js`;
   const source = await readFile(new URL(`../app/components/${filename}`, import.meta.url), "utf8");
   const { code } = await transform(source, { filename, jsc: { parser: { syntax: "ecmascript", jsx: true }, transform: { react: { runtime: "automatic" } }, target: "es2022" }, module: { type: "commonjs" } });
@@ -36,6 +36,7 @@ async function mount(name, options = {}) {
     getSession: async () => ({ data: { session: options.session === undefined ? session : options.session }, error: null }),
     getUser: async () => ({ data: { user: { id: "user-1" } }, error: null }),
     signUp: async () => { authCalls.push("signUp"); return { data: { user: { identities: [{}] }, session: null }, error: null }; },
+    signInWithPassword: async (input) => { authCalls.push(["signInWithPassword", input]); return { error: null }; },
     updateUser: async (input) => { authCalls.push(["updateUser", input]); return { error: null }; },
     signOut: async () => { authCalls.push("signOut"); return { error: null }; },
     ...options.auth,
@@ -54,6 +55,7 @@ async function mount(name, options = {}) {
     "next/navigation": { useRouter: () => ({ replace: (url) => redirects.push(url), refresh() {} }) },
     "./supabase-client": { getSupabaseClient: () => options.unconfigured ? null : { auth } },
     "../lib/recovery-link.mjs": recovery,
+    "../lib/auth-storage.mjs": { rememberSession: (value) => authCalls.push(["rememberSession", value]) },
   };
   const module = { exports: {} };
   const fetch = async (url, init = {}) => {
@@ -89,6 +91,39 @@ test("registration collects names and email without asking for a password", asyn
   const inputs = nodes(ui.render()).filter((node) => node.type === "input");
   assert.deepEqual(inputs.map(({ props }) => props.name), ["first-name", "last-name", "email"]);
   for (const input of inputs.slice(0, 2)) assert.equal(input.props.maxLength, 50);
+});
+
+test("registration explains confirmation, approval, initial setup and later sign-in before its fields", async () => {
+  const ui = await mount("register");
+  const markup = nodes(ui.render());
+  const guidance = markup.find((node) => node.type === "p" && /password here/.test(text(node)));
+  assert.ok(guidance, "Explain why there is no registration password");
+  assert.ok(markup.indexOf(guidance) < markup.findIndex((node) => node.type === "input"), "Setup guidance precedes registration fields");
+  assert.match(text(guidance), /confirm your email.*Superadmin approval.*password setup email.*choose your password.*same email and password after signing out/s);
+  assert.deepEqual(ui.requests, []);
+  assert.deepEqual(ui.authCalls, []);
+});
+
+test("login directs users without an initial password to their Superadmin and keeps normal recovery available", async () => {
+  const ui = await mount("login");
+  const markup = nodes(ui.render());
+  const guidance = markup.find((node) => node.type === "p" && /haven.t set a password/.test(text(node)));
+  assert.ok(guidance, "New users need initial-setup guidance");
+  assert.ok(markup.indexOf(guidance) < markup.findIndex((node) => node.type === "input"));
+  assert.match(text(guidance), /Superadmin.*password setup email/s);
+  assert.match(text(guidance), /same email and password after signing out/);
+  assert.equal(nodes(guidance).some((node) => node.type === "a"), false, "Initial setup does not direct users to Forgot password");
+  assert.ok(ui.find((node) => node.type === "a" && node.props.href === "/forgot-password"), "Existing password recovery remains available");
+  assert.deepEqual(ui.requests, []);
+  assert.deepEqual(ui.authCalls, []);
+});
+
+test("existing login still submits the chosen password, remembers the device and routes home", async () => {
+  const ui = await mount("login");
+  await ui.submit({ email: " ada@example.test ", password: "existing-password" });
+  assert.deepEqual(ui.authCalls, [["rememberSession", true], ["signInWithPassword", { email: "ada@example.test", password: "existing-password" }]]);
+  assert.deepEqual(ui.redirects, ["/"]);
+  assert.deepEqual(ui.requests, []);
 });
 
 test("registration posts only trimmed names and email and shows the neutral API message", async () => {

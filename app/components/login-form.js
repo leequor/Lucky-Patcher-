@@ -53,6 +53,9 @@ export default function LoginForm() {
 
   return (
     <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+      <p className="text-sm leading-6 text-slate-600">
+        If you haven’t set a password, ask your Superadmin to approve your account and send or resend the password setup email. After setup, use the same email and password after signing out.
+      </p>
       <div>
         <label
           className="block text-sm font-medium text-slate-700"

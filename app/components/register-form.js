@@ -57,6 +57,9 @@ export default function RegisterForm() {
 
   return (
     <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+      <p className="text-sm leading-6 text-slate-600">
+        You won’t choose a password here. After registering, confirm your email, then wait for Superadmin approval and a one-time password setup email. Use that link to choose your password, then use the same email and password after signing out.
+      </p>
       <div className="grid grid-cols-2 gap-4">
         <div><label className="block text-sm font-medium text-slate-700" htmlFor="register-first-name">First name</label><input className="mt-2 block w-full rounded-lg border border-slate-300 px-3 py-2.5" id="register-first-name" name="first-name" autoComplete="given-name" required maxLength={maximumNameLength} /></div>
         <div><label className="block text-sm font-medium text-slate-700" htmlFor="register-last-name">Last name</label><input className="mt-2 block w-full rounded-lg border border-slate-300 px-3 py-2.5" id="register-last-name" name="last-name" autoComplete="family-name" required maxLength={maximumNameLength} /></div>

@@ -34,12 +34,16 @@ globalThis.__erpApiAccess = async () => options.denied
 globalThis.__erpSignup = () => ({ auth: { async signUp(input) {
   calls.push(["signup", { email: input.email, options: input.options }]);
   return options.signup || { data: { user: { id, identities: [{ id }] } }, error: null };
+}, async resetPasswordForEmail(email, input) {
+  calls.push(["setup-email", email, input]);
+  return { error: options.emailError || null };
 } } });
 async function route(relative) {
   const file = new URL(relative, import.meta.url);
   let source = await readFile(file, "utf8");
   source = source.replace(/import \{ getUserRights \} from "[^"]+";/, "const getUserRights = (...args) => globalThis.__erpApiAccess(...args);")
     .replace('import { createClient } from "@supabase/supabase-js";', "const createClient = (...args) => globalThis.__erpSignup(...args);")
+    .replace('const { createClient } = await import("@supabase/supabase-js");', "const createClient = (...args) => globalThis.__erpSignup(...args);")
     .replace(/from "(\.\.[^"]+\.mjs)"/g, (_match, path) => `from ${JSON.stringify(new URL(path, file).href)}`);
   return import(`data:text/javascript;base64,${Buffer.from(source).toString("base64")}`);
 }
@@ -132,4 +136,43 @@ test("pending accounts require superadmin approval and incomplete RPC results fa
   assert.equal(calls.some(([method]) => method === "rpc"), false);
   setup({ emptyRpc: true });
   assert.equal((await item.PATCH(request("PATCH", { name: "Changed", expectedVersion: 3 }), context)).status, 502);
+});
+
+test("setup resend reports sender configuration and rate limits without exposing provider errors", async () => {
+  const before = { ...process.env };
+  Object.assign(process.env, { NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co", NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-anon-key", APP_URL: "https://erp.test" });
+  try {
+    for (const [code, status, message] of [
+      ["email_address_not_authorized", 503, /custom SMTP/],
+      ["over_email_send_rate_limit", 429, /email limit/],
+      ["over_request_rate_limit", 429, /email limit/],
+      ["unexpected_failure", 502, /mail provider/],
+    ]) {
+      setup({ actor: { ...actor, role: "superadmin" }, target: { ...target, approved_at: "2026-12-10T00:00:00Z", password_setup_required: true }, emailError: { code, status: status === 429 ? 429 : 500, message: "private-provider-details" } });
+      const response = await item.PUT(request("PUT", { action: "resend", expectedVersion: 3 }), context);
+      assert.equal(response.status, status);
+      const body = await response.json();
+      assert.equal(body.approved, true);
+      assert.equal(body.setupLinkSent, false);
+      assert.match(body.error, message);
+      assert.ok(!JSON.stringify(body).includes("private-provider-details"));
+      assert.equal(calls.filter(([method]) => method === "setup-email").length, 1);
+    }
+    setup({ actor: { ...actor, role: "superadmin" }, target: { ...target, approved_at: "2026-12-10T00:00:00Z", password_setup_required: true } });
+    const response = await item.PUT(request("PUT", { action: "resend", expectedVersion: 3 }), context);
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.setupEmailStatus, "accepted");
+    assert.match(body.message, /accepted.*delivery.*not confirmed/i);
+    assert.doesNotMatch(body.message, /was emailed/);
+    const redirect = new URL(calls.find(([method]) => method === "setup-email")[2].redirectTo);
+    assert.equal(redirect.origin, "https://erp.test");
+    assert.equal(redirect.pathname, "/reset-password");
+    assert.match(redirect.searchParams.get("setup_token"), /^[A-Za-z0-9_-]{43}$/);
+    assert.equal(calls.find(([method, name]) => method === "rpc" && name === "erp_issue_password_setup")[2].p_token_hash.length, 64);
+  } finally {
+    for (const key of ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "APP_URL"]) {
+      if (before[key] === undefined) delete process.env[key]; else process.env[key] = before[key];
+    }
+  }
 });

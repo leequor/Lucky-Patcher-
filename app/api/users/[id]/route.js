@@ -124,8 +124,17 @@ async function sendSetupEmail(request, access, user) {
     const redirect = new URL("/reset-password", site.origin);
     redirect.searchParams.set("setup_token", token);
     const { error } = await auth.auth.resetPasswordForEmail(user.email, { redirectTo: redirect.toString() });
-    if (error) return Response.json({ error: "Account approved, but the one-time setup email could not be sent. Retry sending it.", approved: true, setupLinkSent: false }, { status: 502 });
-    return Response.json({ user, approved: true, setupLinkSent: true, message: "Approved. A one-time password setup link was emailed." });
+    if (error) {
+      const senderRestricted = error.code === "email_address_not_authorized";
+      const limited = error.status === 429 || ["over_email_send_rate_limit", "over_request_rate_limit"].includes(error.code);
+      const message = senderRestricted
+        ? "Account approved, but email delivery is restricted. Configure a custom SMTP sender in Supabase Auth before resending the setup link."
+        : limited
+          ? "Account approved, but the mail provider's email limit was reached. Wait before resending; repeated requests will not fix a missing SMTP sender."
+          : "Account approved, but the mail provider could not send the setup email. Check Supabase Auth email delivery and SMTP settings before resending.";
+      return Response.json({ error: message, approved: true, setupLinkSent: false }, { status: senderRestricted ? 503 : limited ? 429 : 502 });
+    }
+    return Response.json({ user, approved: true, setupLinkSent: true, setupEmailStatus: "accepted", message: "Setup email request accepted; inbox delivery is not confirmed. Check inbox and spam. If it does not arrive, ask the system operator to check the mail sender." });
   } catch {
     return Response.json({ error: "Account approval is saved, but setup email delivery could not be confirmed. Verify APP_URL and the Supabase redirect allowlist before resending." , approved: true, setupLinkSent: false }, { status: 502 });
   }
