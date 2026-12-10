@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="340" viewBox="0 0 1080 340" role="img" aria-labelledby="title desc">
+  <title id="title">Issue 93: recommendations require team adoption, December 10, 2026</title>
+  <desc id="desc">Step one: retain recommendations R-01 through R-06 and their repository evidence. Step two: the team must recover original Sprint 1 decisions and actually accept, amend or reject recommendations. Step three: only adopted actions receive confirmed owners, relative targets and evidence. No team adoption or original retro action list is recorded. Sprint 2 has 25 closed issues and five open Scrum tasks.</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+  <rect width="1080" height="340" fill="#f8fafc"/>
+  <g font-family="Arial,sans-serif" fill="#0f172a">
+    <text x="30" y="40" font-size="24" font-weight="bold">Retro follow-up: recommendation is not agreement</text>
+    <text x="30" y="68" font-size="16">Issue #93 — December 10, 2026 — original Sprint 1 decisions absent</text>
+    <rect x="30" y="100" width="300" height="118" rx="8" fill="#e0f2fe" stroke="#0369a1"/>
+    <text x="48" y="130" font-size="19" font-weight="bold">1. Preserve observations</text>
+    <text x="48" y="161" font-size="16">R-01–R-06 + later PR receipts</text>
+    <text x="48" y="189" font-size="16">QA/UI tracked carryover closed</text>
+    <rect x="390" y="100" width="300" height="118" rx="8" fill="#fef3c7" stroke="#a16207"/>
+    <text x="408" y="130" font-size="19" font-weight="bold">2. Record real team decisions</text>
+    <text x="408" y="161" font-size="16">Recover original action list</text>
+    <text x="408" y="189" font-size="16">Accept / amend / reject: pending</text>
+    <rect x="750" y="100" width="300" height="118" rx="8" fill="#ccfbf1" stroke="#0f766e"/>
+    <text x="768" y="130" font-size="19" font-weight="bold">3. Track adopted actions</text>
+    <text x="768" y="161" font-size="16">Confirmed owner + relative target</text>
+    <text x="768" y="189" font-size="16">Status + receipt, when available</text>
+    <path d="M330 159H378" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M690 159H738" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="30" y="270" font-size="17">Sprint 2: 25/30 closed; only #92–#96 open. PR #121 still requires independent approval.</text>
+    <text x="30" y="306" font-size="17" font-weight="bold">No meeting, agreed due day or owner commitment is inferred from a document.</text>
+  </g>
+</svg>
