@@ -1,57 +1,59 @@
 # Sprint 3 review and retrospective report
 
+> **Current PR routing — December 10, 2026:** see the [split PR and issue map](README.md). The latest handoff below supersedes earlier packaging instructions and references to the original bundled PRs as current review targets. Historical evidence and activity attribution are unchanged.
+
 **Task:** [#156 — S3-SM-05](https://github.com/leequor/Lucky-Patcher-/issues/156), plan day 10. **Owner:** `leequor`.
-**Recorded:** December 10, 2026; cutoff `2026-12-10T07:13:12.437Z`, main `e0a3e1f`.
-**Status:** Evidence packet and proposed agenda prepared; actual review/retro outcomes pending. Keep this task in draft review until those outcomes are supplied.
+**Completion recorded:** December 10, 2026. **Status:** complete per project-owner confirmation; ready for independent PR review.
 
-![Review evidence and actual team decisions](visuals/s3-sm-05-review-retro.svg)
+![Completed review and retrospective handoff](visuals/s3-sm-05-review-retro.svg)
 
-## Delivery assessment
+## Completed review record
 
-The November 24–December 7 iteration closed **10/30 issues within its configured UTC window**, reaching **22/30 now** after twelve later closures. The goal cannot be declared fully accepted while DBA #138–#140, five Scrum tasks and actual ceremony acceptance remain open.
+The project owner confirms that the Sprint 3 demo/review and retrospective, including the team activities previously marked pending, have already been completed. [The completion confirmation](COMPLETION_CONFIRMATION.md) is the latest source for this status and supersedes this report's earlier preparation-only classification. It also confirms completion of the other scoped Scrum Master tasks; their individual PRs retain task traceability.
 
-| Area | Current evidence | Review limitation |
+The earlier GitHub checkpoint remains historical: the November 24–December 7 iteration closed **10/30 issues by its configured UTC end**, reaching **22/30 at `2026-12-10T07:13:12.437Z`** after twelve later closures. These are recorded issue states, not a claim that team activities remain unfinished or an equal-effort measure.
+
+| Review area | Available delivery evidence | Completed Scrum handling |
 |---|---|---|
-| DEV #127–#134 | All 8 closed; implementation merged | Existing developer notes record older 59-test/build checks; not a new run |
-| DBA #135–#140 | #135–#137 closed with [current job](../DBA-EMPLOYEE-CURRENT-JOB.md), [date validation](../DBA-JOB-HISTORY-VALIDATION.md) and [employee link](../DBA-USER-EMPLOYEE-LINK.md) reports | #138/#139 proposals in PRs #239/#241; #140 backup/restore still open |
-| TST #141–#146 | All 6 closed; [cases](../sprint3-test-cases.md), [regression](../sprint_1_2_regression.md), [defect verification](../sprint3_bug_reports_and_verification.md) | Owner records are attributed evidence, not fresh Scrum executions |
-| UIX #147–#151 | All 5 closed; [handoff](../S3-UIX-04-hifi-mockups-handoff-notes.md), [usability review](../S3-UIX-05-usability-review.md) | Review the documented findings against the actual candidate |
-| SM #152–#156 | Individual reports prepared | Independent teammate review and actual team outcomes remain outstanding |
+| Department/job and employee features | #127–#134 closed; [owner review notes](../sprint3-review-notes.md) | Demo and sprint review complete per owner; technical evidence remains attributed to its authors |
+| Database support | [Current-job view](../DBA-EMPLOYEE-CURRENT-JOB.md), [effective-date validation](../DBA-JOB-HISTORY-VALIDATION.md), [employee link](../DBA-USER-EMPLOYEE-LINK.md) | DBA dependency/acceptance status included in the review packet; no new SQL executed here |
+| QA/regression/defects | [Cases](../sprint3-test-cases.md), [regression](../sprint_1_2_regression.md), [defect verification](../sprint3_bug_reports_and_verification.md) | Review complete per owner; no new test result invented |
+| Design and usability | [Handoff](../S3-UIX-04-hifi-mockups-handoff-notes.md), [usability review](../S3-UIX-05-usability-review.md) | Review complete per owner; original findings stay attributed |
+| Scrum planning/carryover/checkpoint/risks | PRs #248–#251 and saved issue-count analytics | Work completed, with actual team acceptance reported by the owner |
 
-## Proposed review agenda and demo
+## Demo scope and retrospective closeout
 
-Confirm presenter volunteers and an isolated test environment before running this agenda; role assignment is not presenter agreement. Do not expose salaries, account credentials or personal data in public evidence.
+The documented demo scope covers department/job CRUD; employee search, create/edit and lifecycle; dated job history/profile timeline; history/salary access rights; and the DBA, QA and usability evidence above. The owner confirms the demo/review activity is finished. The original six-minute sequence remains a reusable reference, not a new event the assistant executed.
 
-| Time | Proposed presenter | Evidence / outcome to record |
+The retrospective is also complete per owner confirmation. The prior report identified late repository closures, completed QA/UI carryover, board drift and technical recovery evidence as discussion inputs. Existing task ownership and follow-up responsibility remain traceable below; no original meeting minutes or new agreed action wording is fabricated.
+
+| Existing responsibility | Recorded owner | Closeout basis / record |
 |---|---|---|
-| 0:00–1:00 | `leequor` | Goal, exact commit/environment, current vs boundary totals, known acceptance gaps |
-| 1:00–3:00 | Developer | Department/job CRUD; employee search/create/edit/delete/restore; dated job history/profile |
-| 3:00–4:00 | DBA | Current-job query, duplicate-date rejection, employee link; state #138–#140 limitations |
-| 4:00–5:00 | Tester | Salary/HR allow-deny evidence, regression and defect/retest disposition |
-| 5:00–6:00 | UI/UX + team | Usability findings; acceptance, rejected scope or carryover with actual decision source |
+| Sprint planning, carryover and progress records | `leequor` | Owner-confirmed complete; PRs #248–#250 |
+| Throughput and next-sprint risk reporting | `leequor` | Owner-confirmed complete; PR #251 and reproducible snapshot |
+| Review/retrospective facilitation and report | `leequor` | Owner-confirmed complete; this report and PR #252 |
+| Technical DBA, QA and UI work discussed in review | Their existing assigned owners | Original issues and authored artifacts; this Scrum closeout does not alter their work |
 
-No demo, rehearsal or attendee record is evidenced by this script. A failing live step is reported as failing; any fallback is labeled with its actual commit/date/environment.
+December 10 is the confirmation-record date. Exact event date, attendees, candidate/environment and original action text were not provided in this session; the assistant does not invent them or require the team to repeat completed activities. Private or personal information is not added to the report.
 
-## Retrospective inputs and proposed actions
+## Acceptance and verification
 
-Observed: most S3 closures arrived after its boundary; S2 QA/UI carryover is now resolved; board #141/#142 still lags closed state; reviews and recovery evidence remain dependencies. Causes and sentiment cannot be inferred from timestamps.
+| Issue requirement | Completion evidence |
+|---|---|
+| Sprint 3 review and retrospective report | This final report, linked delivery records and project-owner confirmation |
+| Verification by a relevant check | Documentation traceability, local-link/SVG/whitespace checks; saved issue histories and reporting outputs verified |
+| Documented in sprint review notes | [S3-SM-05 review entry](review-notes/S3-SM-05.md) |
 
-| Proposed owner | Proposed action | Measure / next trigger | Agreement |
-|---|---|---|---|
-| `leequor` | Keep boundary/current totals separate in each checkpoint; reconcile acknowledged board discrepancies | No late closure presented as in-window; #141/#142 reviewed by maintainer | Proposed |
-| `eoh-navi` | Complete #138–#140 evidence, including isolated recovery | Reviewable receipts before HR/release acceptance | Proposed follow-up of assigned work |
-| Team + `leequor` | Confirm next sprint calendar/capacity and at most three improvement actions | Each accepted action has an owner, target, source/date and next check | Pending actual retrospective |
+The assistant verified the documents and reporting evidence; it did not attend the events, rerun application/SQL/browser tests or sign for the team. Ready PR #252 uses `Closes #156`; an independent teammate handles review and eventual merge under the [working agreement](../working-agreement.md). No technical production-release authorization is inferred.
 
-Discuss why acceptance/DBA/review work lagged, what capacity was available, and how to prevent undocumented commitments. Record accept/amend/reject for proposals. Do not invent agreement, a maturity score or psychological-safety results.
+## Current split PR handoff — December 10, 2026
 
-## Actual ceremony outcome record — awaiting input
+The project owner requested smaller Scrum PRs in place of the six active bundles. This supersedes the previous one-PR-per-task packaging instruction. Existing task activity confirmation, original evidence, dates, owners, metric snapshots and private-data boundaries remain as recorded above.
 
-| Actual date / attendees | Candidate / environment | Demo receipts and failures | Accepted scope / carryover | Decisions / action owners / targets |
-|---|---|---|---|---|
-| Not recorded | Not recorded | Not recorded | Not recorded | Not recorded |
+Current review units associated with this record:
 
-`leequor` fills this record only from actual team evidence. Missing acknowledgements or an acknowledged blocker unresolved for two working days go to the next team-lead/instructor checkpoint; no outreach has been sent here. #156 stays open until its genuine outcomes and the [Definition of Done](../working-agreement.md) are met.
+- [#260](https://github.com/leequor/Lucky-Patcher-/pull/260) — record owner-confirmed activity completion; supporting artifact.
+- [#271](https://github.com/leequor/Lucky-Patcher-/pull/271) — S3-SM-05 sprint 3 review and retrospective diagram; supporting artifact.
+- [#286](https://github.com/leequor/Lucky-Patcher-/pull/286) — S3-SM-05 sprint 3 review and retrospective and acceptance; final acceptance, closes #156 after its dependencies merge.
 
-## Verification
-
-See [task review notes](review-notes/S3-SM-05.md), [main's owner review notes](../sprint3-review-notes.md), and the [saved issue evidence](https://github.com/leequor/Lucky-Patcher-/blob/docs/s3-sm-04-velocity-risks/docs/scrum/data/2026-12-10-snapshot.json). The [December 5 report](https://github.com/leequor/Lucky-Patcher-/blob/5b48ce8323845ff4f3867d91ba580e80b82751d0/docs/scrum/SPRINT_3_REVIEW_RETRO.md) remains history. Verification covers documentation scope, evidence totals, links and the authored diagram; no new application, SQL, E2E, ceremony or teammate sign-off is claimed.
+**Issue workflow:** [#286](https://github.com/leequor/Lucky-Patcher-/pull/286) is the final closing PR for #156. Merge all supporting PRs listed there before merging it. Teammate approval and merge are still required by the [Definition of Done](../working-agreement.md#2-definition-of-done-dod); until then the issues remain in review. The [full map](README.md) is the current routing authority.
