@@ -1,5 +1,6 @@
 import { authorizeAuditAccess } from "../../lib/audit-access";
 import { parseAuditParams } from "../../lib/audit-query.mjs";
+import { escapeSearchPattern } from "../../lib/list-query.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,17 +16,14 @@ export async function GET(request) {
   try {
     let query = authorization.supabase
       .from("audit_log")
-      .select("id,entity_type,entity_id,action,actor_id,details,created_at,actor:users(name,email)", { count: "exact" })
+      .select("id,entity_type,entity_id,action,actor_id,details,created_at", { count: "exact" })
       .order("created_at", { ascending: false })
       .range(firstRow, firstRow + pageSize - 1);
-    if (entityType) query = query.ilike("entity_type", `%${entityType}%`);
+    if (entityType) query = query.eq("entity_type", entityType);
     if (action) query = query.eq("action", action);
     if (search) {
-      const safeSearch = search
-        .replaceAll("\\", "\\\\")
-        .replaceAll("*", "\\*")
-        .replaceAll("%", "\\%");
-      query = query.or(`entity_id.ilike.*${safeSearch}*,entity_type.ilike.*${safeSearch}*`);
+      const safeSearch = escapeSearchPattern(search);
+      query = query.or(`entity_id.ilike.${safeSearch},entity_type.ilike.${safeSearch}`);
     }
 
     const { data, error, count } = await query;
@@ -40,7 +38,6 @@ export async function GET(request) {
         entityId: row.entity_id,
         action: row.action,
         actorId: row.actor_id,
-        actorName: row.actor?.name || row.actor?.email || null,
         details: row.details,
         createdAt: row.created_at,
       })),

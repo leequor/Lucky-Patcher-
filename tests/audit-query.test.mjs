@@ -22,4 +22,16 @@ describe("audit log query", () => {
     assert.match(parseAuditParams(new URLSearchParams("page=0")).error, /positive whole/);
     assert.match(parseAuditParams(new URLSearchParams("action=unknown")).error, /valid audit action/);
   });
+
+  it("accepts access changes and setup-link audit events", () => {
+    for (const action of ["access_update", "setup_link_issued"]) {
+      assert.equal(parseAuditParams(new URLSearchParams({ action })).filters?.action, action);
+    }
+  });
+
+  it("rejects unsafe page offsets and non-decimal page syntax", () => {
+    for (const value of ["1e2", "0x10", "1.0", "9007199254740991"]) {
+      assert.ok(parseAuditParams(new URLSearchParams({ page: value })).error, value);
+    }
+  });
 });
