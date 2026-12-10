@@ -8,10 +8,10 @@ export function parseSaleListParams(searchParams) {
   const page = Number(rawPage);
   const pageSize = Number(rawPageSize);
 
-  if (!Number.isInteger(page) || page < 1) {
+  if (!/^\d+$/.test(rawPage) || !Number.isSafeInteger(page) || page < 1 || page > 21474836) {
     return { error: "Page must be a positive whole number." };
   }
-  if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) {
+  if (!/^\d+$/.test(rawPageSize) || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) {
     return { error: "Page size must be between 1 and 100." };
   }
   if (search.length > 100) {

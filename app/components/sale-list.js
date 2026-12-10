@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { SALE_PAGE_SIZE } from "../lib/sale-query.mjs";
 import { validateSaleDetailInput } from "../lib/sale-detail-validation.mjs";
-import {
-  SALE_PAYMENT_METHODS,
-  validateSalePaymentInput,
-} from "../lib/sale-payment-validation.mjs";
+import { SALE_PAYMENT_METHODS } from "../lib/sale-payment-validation.mjs";
+import { prepareSalePayment, readSalePaymentAttempt, salePaymentOutcome } from "../lib/sale-payment-attempt.mjs";
 import { validateSaleInput } from "../lib/sale-validation.mjs";
+import { saleCents } from "../lib/sale-money.mjs";
 import { getSupabaseClient } from "./supabase-client";
 
 const EMPTY_SALE = {
@@ -45,6 +44,8 @@ export default function SaleList() {
   const [salespersons, setSalespersons] = useState([]);
   const [products, setProducts] = useState([]);
   const [expandedSaleId, setExpandedSaleId] = useState("");
+  const activeSaleRef = useRef("");
+  const [detailStatus, setDetailStatus] = useState("active");
   const [details, setDetails] = useState([]);
   const [detailFormOpen, setDetailFormOpen] = useState(false);
   const [detailEditing, setDetailEditing] = useState(null);
@@ -59,11 +60,15 @@ export default function SaleList() {
   const [balanceAmount, setBalanceAmount] = useState("0.00");
   const [paymentFormOpen, setPaymentFormOpen] = useState(false);
   const [paymentValues, setPaymentValues] = useState(EMPTY_PAYMENT);
+  const [paymentAttempt, setPaymentAttempt] = useState(null);
+  const paymentAttemptsRef = useRef(new Map());
   const [paymentErrors, setPaymentErrors] = useState({});
   const [paymentError, setPaymentError] = useState("");
   const [paymentLoading, setPaymentLoading] = useState(false);
+  const [paymentTotalsReady, setPaymentTotalsReady] = useState(false);
   const [paymentMutating, setPaymentMutating] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingSale, setEditingSale] = useState(null);
   const [formValues, setFormValues] = useState(EMPTY_SALE);
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
@@ -113,8 +118,14 @@ export default function SaleList() {
         setRights({
           view: result.canViewSales,
           add: result.canAddSales,
+          edit: result.canEditSales,
           delete: result.canDeleteSales,
           restore: result.canRestoreSales,
+          detailView: result.canViewDetails,
+          detailAdd: result.canAddDetails,
+          detailEdit: result.canEditDetails,
+          detailDelete: result.canDeleteDetails,
+          metadata: result.canSeeDeleted,
         });
         if (!result.canViewSales) {
           setState({ kind: "forbidden", message: "You do not have the Sales view right." });
@@ -132,6 +143,7 @@ export default function SaleList() {
   useEffect(() => {
     if (!accessToken || rights?.view !== true) return undefined;
     let active = true;
+    setState({ kind: "loading", message: "" });
 
     Promise.all([
       fetch(`/api/sales?search=${encodeURIComponent(search)}&status=${encodeURIComponent(status)}&page=${page}&pageSize=${SALE_PAGE_SIZE}`, {
@@ -185,13 +197,14 @@ export default function SaleList() {
     const validation = validateSaleInput(formValues);
     if (validation.errors) {
       setErrors(validation.errors);
+      setFormError(validation.errors.form || "");
       return;
     }
 
     setIsSubmitting(true);
     try {
-      const response = await fetch("/api/sales", {
-        method: "POST",
+      const response = await fetch(editingSale ? `/api/sales/${encodeURIComponent(editingSale.id)}` : "/api/sales", {
+        method: editingSale ? "PATCH" : "POST",
         headers: {
           Authorization: `Bearer ${accessToken}`,
           "Content-Type": "application/json",
@@ -205,7 +218,7 @@ export default function SaleList() {
       }
       if (response.status === 422 || response.status === 409) {
         setErrors(result.errors || {});
-        setFormError(result.errors ? "" : result.error);
+        setFormError(result.errors?.form || (result.errors ? "" : result.error));
         return;
       }
       if (!response.ok) {
@@ -214,7 +227,12 @@ export default function SaleList() {
 
       setFormValues(EMPTY_SALE);
       setIsFormOpen(false);
-      setNotice(`Sale ${result.sale.transactionNumber} created.`);
+      setNotice(`Sale ${result.sale.transactionNumber} ${editingSale ? "updated" : "created"}. Saved total ${result.sale.total}.`);
+      setEditingSale(null);
+      if (expandedSaleId === result.sale.id) {
+        await loadDetails(expandedSaleId, detailStatus);
+        await loadPayments(expandedSaleId);
+      }
       setReloadKey((current) => current + 1);
     } catch (error) {
       setFormError(error.message || "Sale could not be created.");
@@ -225,25 +243,34 @@ export default function SaleList() {
 
   async function toggleDetails(sale) {
     if (expandedSaleId === sale.id) {
+      activeSaleRef.current = "";
       setExpandedSaleId("");
       setDetailFormOpen(false);
       return;
     }
     setExpandedSaleId(sale.id);
+    activeSaleRef.current = sale.id;
+    setDetailStatus("active");
+    setDetails([]);
+    setPayments([]);
+    setPaymentLoading(true);
+    setPaymentTotalsReady(false);
     setDetailFormOpen(false);
     setDetailEditing(null);
     setDetailValues(EMPTY_DETAIL);
     setDetailErrors({});
     setDetailError("");
     setPaymentFormOpen(false);
+    setPaymentAttempt(getPaymentAttempt(sale.id));
     setPaymentValues(EMPTY_PAYMENT);
     setPaymentErrors({});
     setPaymentError("");
-    await loadDetails(sale.id, sale.isDeleted ? "deleted" : "active");
+    if (rights?.detailView) await loadDetails(sale.id, "active");
     await loadPayments(sale.id);
   }
 
   async function loadDetails(saleId, detailStatus = "active") {
+    if (!rights?.detailView) return;
     setDetailLoading(true);
     setDetailError("");
     try {
@@ -252,6 +279,7 @@ export default function SaleList() {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       const result = await response.json();
+      if (activeSaleRef.current !== saleId) return;
       if (response.status === 401) {
         router.replace("/login");
         return;
@@ -259,15 +287,17 @@ export default function SaleList() {
       if (!response.ok) throw new Error(result.error || "Sale details could not be loaded.");
       setDetails(result.details);
     } catch (error) {
+      if (activeSaleRef.current !== saleId) return;
       setDetails([]);
       setDetailError(error.message || "Sale details could not be loaded.");
     } finally {
-      setDetailLoading(false);
+      if (activeSaleRef.current === saleId) setDetailLoading(false);
     }
   }
 
   async function loadPayments(saleId) {
     setPaymentLoading(true);
+    setPaymentTotalsReady(false);
     setPaymentError("");
     try {
       const response = await fetch(`/api/sales/${encodeURIComponent(saleId)}/payments`, {
@@ -275,6 +305,7 @@ export default function SaleList() {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       const result = await response.json();
+      if (activeSaleRef.current !== saleId) return;
       if (response.status === 401) {
         router.replace("/login");
         return;
@@ -284,87 +315,130 @@ export default function SaleList() {
       setSaleTotal(result.total);
       setPaidAmount(result.paid);
       setBalanceAmount(result.balance);
+      setPaymentTotalsReady(true);
+      setSales((current) => current.map((sale) => sale.id === saleId ? result.sale : sale));
     } catch (error) {
+      if (activeSaleRef.current !== saleId) return;
       setPayments([]);
       setSaleTotal("0.00");
       setPaidAmount("0.00");
       setBalanceAmount("0.00");
       setPaymentError(error.message || "Payments could not be loaded.");
     } finally {
-      setPaymentLoading(false);
+      if (activeSaleRef.current === saleId) setPaymentLoading(false);
     }
   }
 
+  function getPaymentAttempt(saleId) {
+    if (paymentAttemptsRef.current.has(saleId)) return paymentAttemptsRef.current.get(saleId);
+    let attempt;
+    try { attempt = readSalePaymentAttempt(sessionStorage.getItem(`hope-sale-payment:${saleId}`)); } catch { /* Keep in-memory attempts if storage is unavailable. */ }
+    if (attempt) paymentAttemptsRef.current.set(saleId, attempt);
+    return attempt || null;
+  }
+
+  function rememberPaymentAttempt(saleId, attempt) {
+    paymentAttemptsRef.current.set(saleId, attempt);
+    try {
+      if (attempt) sessionStorage.setItem(`hope-sale-payment:${saleId}`, JSON.stringify(attempt));
+      else sessionStorage.removeItem(`hope-sale-payment:${saleId}`);
+    } catch { /* The in-memory attempt still retains its exact payload. */ }
+    if (activeSaleRef.current === saleId) setPaymentAttempt(attempt);
+  }
+
   function startAddPayment() {
-    setPaymentValues({
+    const pending = getPaymentAttempt(expandedSaleId);
+    setPaymentAttempt(pending);
+    setPaymentValues(pending ? { ...pending, reference: pending.reference || "" } : {
       ...EMPTY_PAYMENT,
-      paymentDate: sales.find((sale) => sale.id === expandedSaleId)?.saleDate || EMPTY_PAYMENT.paymentDate,
-      amount: "",
+      paymentDate: new Date().toISOString().slice(0, 10),
     });
     setPaymentErrors({});
     setPaymentError("");
     setPaymentFormOpen(true);
   }
 
-  async function submitPayment(event) {
-    event.preventDefault();
+  function changePaymentValue(name, value) {
+    if (paymentMutating || getPaymentAttempt(expandedSaleId)) return;
+    setPaymentValues((current) => ({ ...current, [name]: value }));
     setPaymentErrors({});
     setPaymentError("");
-    const validation = validateSalePaymentInput(paymentValues);
+  }
+
+  async function submitPayment(event) {
+    event.preventDefault();
+    if (paymentMutating || !rights?.add) return;
+    setPaymentErrors({});
+    setPaymentError("");
+    const saleId = expandedSaleId;
+    const pending = getPaymentAttempt(saleId);
+    const validation = prepareSalePayment(paymentValues, paymentTotalsReady && !paymentLoading ? balanceAmount : null,
+      sales.find((sale) => sale.id === saleId)?.saleDate, pending);
     if (validation.errors) {
       setPaymentErrors(validation.errors);
+      setPaymentError(validation.errors.form || "");
       return;
     }
+    if (!pending && !window.confirm(`Record payment ${validation.value.amount} against ${saleId}? Payments lock the sale and cannot be edited.`)) return;
 
     setPaymentMutating(true);
+    const attempt = pending || Object.freeze({ ...validation.value, requestId: crypto.randomUUID() });
+    rememberPaymentAttempt(saleId, attempt);
+    setPaymentValues({ ...attempt, reference: attempt.reference || "" });
     try {
-      const response = await fetch(`/api/sales/${encodeURIComponent(expandedSaleId)}/payments`, {
+      const response = await fetch(`/api/sales/${encodeURIComponent(saleId)}/payments`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${accessToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(validation.value),
+        body: JSON.stringify(attempt),
       });
       const result = await response.json();
+      const outcome = salePaymentOutcome(response, result);
+      if (outcome !== "uncertain") rememberPaymentAttempt(saleId, null);
       if (response.status === 401) {
         router.replace("/login");
         return;
       }
-      if (response.status === 422 || response.status === 409) {
+      if (outcome === "rejected") {
         setPaymentErrors(result.errors || {});
-        setPaymentError(result.errors ? "" : result.error);
+        setPaymentError(result.errors?.form || (result.errors ? "" : result.error));
         return;
       }
-      if (!response.ok) throw new Error(result.error || "Payment could not be recorded.");
+      if (outcome !== "confirmed") throw new Error(result?.error || "The payment result could not be confirmed.");
       setPaymentFormOpen(false);
       setPaymentValues(EMPTY_PAYMENT);
-      await loadPayments(expandedSaleId);
-      setNotice("Sale payment recorded.");
+      await loadPayments(saleId);
+      setReloadKey((current) => current + 1);
+      setNotice(`Payment saved. Receipt ${result.receiptNumber}${result.replayed ? " (previously recorded)" : ""}.`);
     } catch (error) {
-      setPaymentError(error.message || "Payment could not be recorded.");
+      setPaymentError(`${error.message || "Payment could not be recorded."} Retry the unchanged payment to check its receipt.`);
     } finally {
       setPaymentMutating(false);
     }
   }
 
-  function startAddDetail() {
-    setDetailEditing(null);
-    setDetailValues(EMPTY_DETAIL);
-    setDetailErrors({});
-    setDetailError("");
-    setDetailFormOpen(true);
-  }
-
-  function startEditDetail(detail) {
+  async function startDetail(detail = null) {
     setDetailEditing(detail);
-    setDetailValues({
+    setDetailValues(detail ? {
       productCode: detail.productCode,
       quantity: String(detail.quantity),
-    });
+    } : EMPTY_DETAIL);
     setDetailErrors({});
     setDetailError("");
-    setDetailFormOpen(true);
+    const sale = sales.find((row) => row.id === expandedSaleId);
+    setDetailMutating(true);
+    try {
+      const response = await fetch(`/api/sales/options?saleDate=${encodeURIComponent(sale.saleDate)}`, {
+        cache: "no-store", headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Sale-date prices could not be loaded.");
+      setProducts(result.products || []);
+      setDetailFormOpen(true);
+    } catch (error) { setDetailError(error.message); }
+    finally { setDetailMutating(false); }
   }
 
   async function submitDetail(event) {
@@ -374,6 +448,7 @@ export default function SaleList() {
     const validation = validateSaleDetailInput(detailValues);
     if (validation.errors) {
       setDetailErrors(validation.errors);
+      setDetailError(validation.errors.form || "");
       return;
     }
 
@@ -397,7 +472,7 @@ export default function SaleList() {
       }
       if (response.status === 422 || response.status === 409) {
         setDetailErrors(result.errors || {});
-        setDetailError(result.errors ? "" : result.error);
+        setDetailError(result.errors?.form || (result.errors ? "" : result.error));
         return;
       }
       if (!response.ok) throw new Error(result.error || "Line item could not be saved.");
@@ -405,7 +480,9 @@ export default function SaleList() {
       setDetailEditing(null);
       setDetailValues(EMPTY_DETAIL);
       setDetailFormOpen(false);
-      await loadDetails(expandedSaleId, "active");
+      await loadDetails(expandedSaleId, detailStatus);
+      await loadPayments(expandedSaleId);
+      setReloadKey((current) => current + 1);
       setNotice(wasEditing ? "Sale line item updated." : "Sale line item added.");
     } catch (error) {
       setDetailError(error.message || "Line item could not be saved.");
@@ -415,7 +492,7 @@ export default function SaleList() {
   }
 
   async function deleteSale(sale) {
-    if (!window.confirm(`Move sale ${sale.transactionNumber} to deleted records?`)) return;
+    if (!window.confirm(`Delete sale ${sale.transactionNumber}? Active line items and payments must be cleared first.`)) return;
     setIsSubmitting(true);
     setFormError("");
     try {
@@ -430,6 +507,8 @@ export default function SaleList() {
       }
       if (!response.ok) throw new Error(result.error || "Sale could not be deleted.");
       setNotice("Sale moved to deleted records.");
+      activeSaleRef.current = "";
+      setExpandedSaleId("");
       setReloadKey((current) => current + 1);
     } catch (error) {
       setFormError(error.message || "Sale could not be deleted.");
@@ -439,6 +518,7 @@ export default function SaleList() {
   }
 
   async function restoreSale(sale) {
+    if (!window.confirm(`Restore sale ${sale.transactionNumber}? Individually deleted line items stay deleted.`)) return;
     setIsSubmitting(true);
     setFormError("");
     try {
@@ -453,6 +533,8 @@ export default function SaleList() {
       }
       if (!response.ok) throw new Error(result.error || "Sale could not be restored.");
       setNotice("Sale restored.");
+      activeSaleRef.current = "";
+      setExpandedSaleId("");
       setReloadKey((current) => current + 1);
     } catch (error) {
       setFormError(error.message || "Sale could not be restored.");
@@ -462,6 +544,7 @@ export default function SaleList() {
   }
 
   async function restoreDetail(detail) {
+    if (!window.confirm(`Restore ${detail.productCode} using the price effective on the sale date?`)) return;
     setDetailMutating(true);
     setDetailError("");
     try {
@@ -478,7 +561,9 @@ export default function SaleList() {
         return;
       }
       if (!response.ok) throw new Error(result.error || "Line item could not be restored.");
-      await loadDetails(expandedSaleId, "deleted");
+      await loadDetails(expandedSaleId, detailStatus);
+      await loadPayments(expandedSaleId);
+      setReloadKey((current) => current + 1);
       setNotice("Sale line item restored.");
     } catch (error) {
       setDetailError(error.message || "Line item could not be restored.");
@@ -488,6 +573,7 @@ export default function SaleList() {
   }
 
   async function deleteDetail(detail) {
+    if (!window.confirm(`Delete line ${detail.productCode} from this sale?`)) return;
     setDetailMutating(true);
     setDetailError("");
     try {
@@ -504,7 +590,9 @@ export default function SaleList() {
         return;
       }
       if (!response.ok) throw new Error(result.error || "Line item could not be deleted.");
-      await loadDetails(expandedSaleId, "active");
+      await loadDetails(expandedSaleId, detailStatus);
+      await loadPayments(expandedSaleId);
+      setReloadKey((current) => current + 1);
       setNotice("Sale line item deleted.");
     } catch (error) {
       setDetailError(error.message || "Line item could not be deleted.");
@@ -515,7 +603,7 @@ export default function SaleList() {
 
   if (state.kind === "forbidden") {
     return (
-      <main className="mx-auto max-w-5xl px-5 py-10">
+      <main className="erp-page mx-auto max-w-5xl px-5 py-10">
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-amber-900">
           {state.message}
         </p>
@@ -528,11 +616,16 @@ export default function SaleList() {
 
   const pageCount = Math.max(1, Math.ceil(total / SALE_PAGE_SIZE));
   const inputClass =
-    "mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900";
+    "mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600";
+  const tableColumns = rights?.metadata ? 11 : 9;
+  const busy = isSubmitting || detailMutating || paymentMutating;
+  const paymentSubmission = prepareSalePayment(paymentValues, paymentTotalsReady && !paymentLoading ? balanceAmount : null,
+    sales.find((sale) => sale.id === expandedSaleId)?.saleDate, paymentAttempt);
+  const paymentFieldErrors = { ...paymentErrors, ...(!paymentAttempt && paymentFormOpen ? paymentSubmission.errors : {}) };
 
   return (
-    <main className="min-h-screen bg-slate-100 px-5 py-6 text-slate-800 sm:px-8 lg:px-12">
-      <div className="mx-auto max-w-5xl">
+    <main className="erp-page min-h-screen bg-slate-100 px-5 py-6 text-slate-800 sm:px-8 lg:px-12 [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-indigo-600 [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-50 [&_select:focus-visible]:outline-2 [&_input:focus-visible]:outline-2 [&_a:focus-visible]:outline-2">
+      <div className="erp-page-content mx-auto max-w-7xl">
         <div className="mb-5 flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Transactions</p>
@@ -546,7 +639,7 @@ export default function SaleList() {
             {notice}
           </p>
         )}
-
+        {formError && !isFormOpen && <p className="mb-4 rounded-lg bg-rose-50 p-3 text-rose-800" role="alert">{formError}</p>}
         {rights?.add && (
           <div className="mb-4 flex justify-end">
             <button
@@ -555,7 +648,8 @@ export default function SaleList() {
                 setNotice("");
                 setFormError("");
                 setErrors({});
-                setFormValues(EMPTY_SALE);
+                setFormValues({ ...EMPTY_SALE, saleDate: new Date().toISOString().slice(0, 10) });
+                setEditingSale(null);
                 setIsFormOpen(true);
               }}
               type="button"
@@ -567,7 +661,8 @@ export default function SaleList() {
 
         {isFormOpen && (
           <section className="mb-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="text-lg font-semibold text-slate-900">New Sale</h2>
+            <h2 className="text-lg font-semibold text-slate-900">{editingSale ? `Edit ${editingSale.transactionNumber}` : "New Sale"}</h2>
+            <p className="mt-1 text-sm text-slate-600">Transaction numbers and prices are generated. Changing an unpaid sale date reprices its active lines. Payments lock the header and line items.</p>
             <form className="mt-4 grid gap-4 sm:grid-cols-3" noValidate onSubmit={submitSale}>
               <label className="text-sm font-medium text-slate-700">
                 Customer
@@ -619,6 +714,8 @@ export default function SaleList() {
                   className={inputClass}
                   name="saleDate"
                   type="date"
+                  max={new Date().toISOString().slice(0, 10)}
+                  disabled={Boolean(editingSale?.hasActiveDetails) && !rights?.detailEdit}
                   onChange={(event) =>
                     setFormValues((current) => ({ ...current, saleDate: event.target.value }))
                   }
@@ -648,7 +745,7 @@ export default function SaleList() {
                   disabled={isSubmitting}
                   type="submit"
                 >
-                  {isSubmitting ? "Saving..." : "Create Sale"}
+                  {isSubmitting ? "Saving..." : editingSale ? "Save changes" : "Create Sale"}
                 </button>
               </div>
             </form>
@@ -657,14 +754,17 @@ export default function SaleList() {
 
         <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-200 p-4">
-            <form className="flex gap-2" onSubmit={applySearch}>
+            <form className="flex flex-wrap gap-2" onSubmit={applySearch}>
               <input
                 className="w-full max-w-md rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                placeholder="Search transaction or customer code"
+                aria-label="Search sales"
+                placeholder="Transaction, customer, or salesperson"
+                maxLength={100}
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
               />
-              <select
+              {rights?.metadata && <select
+                aria-label="Sale status"
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 onChange={(event) => setStatusInput(event.target.value)}
                 value={statusInput}
@@ -672,7 +772,7 @@ export default function SaleList() {
                 <option value="active">Active</option>
                 <option value="deleted">Deleted</option>
                 <option value="all">All</option>
-              </select>
+              </select>}
               <button className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold" type="submit">
                 Search
               </button>
@@ -698,8 +798,11 @@ export default function SaleList() {
                         <th className="px-4 py-3">Customer</th>
                         <th className="px-4 py-3">Salesperson</th>
                         <th className="px-4 py-3">Sale date</th>
-                        <th className="px-4 py-3">Status</th>
-                        <th className="px-4 py-3">Updated</th>
+                        <th className="px-4 py-3">Total</th>
+                        <th className="px-4 py-3">Paid</th>
+                        <th className="px-4 py-3">Balance</th>
+                        {rights?.metadata && <th className="px-4 py-3">Status</th>}
+                        {rights?.metadata && <th className="px-4 py-3">Updated</th>}
                         <th className="px-4 py-3">Details</th>
                         <th className="px-4 py-3">Actions</th>
                       </tr>
@@ -707,24 +810,30 @@ export default function SaleList() {
                     <tbody>
                       {sales.map((sale) => (
                         <Fragment key={sale.id}>
-                          <tr className="border-t border-slate-100" key={sale.id}>
+                          <tr className={`border-t border-slate-100 ${sale.isDeleted ? "bg-amber-50" : ""}`} key={sale.id}>
                             <td className="px-4 py-3 font-semibold">{sale.transactionNumber}</td>
                             <td className="px-4 py-3">{sale.customerName || sale.customerCode}</td>
                             <td className="px-4 py-3">{sale.salespersonName || sale.salespersonId}</td>
                             <td className="px-4 py-3">{sale.saleDate}</td>
-                            <td className="px-4 py-3">{sale.isDeleted ? "Deleted" : "Active"}</td>
-                            <td className="px-4 py-3">{sale.stamp ? new Date(sale.stamp).toLocaleString() : "-"}</td>
+                            <td className="px-4 py-3 tabular-nums">{sale.total}</td>
+                            <td className="px-4 py-3 tabular-nums">{sale.paid}</td>
+                            <td className="px-4 py-3 font-semibold tabular-nums">{sale.balance}</td>
+                            {rights?.metadata && <td className="px-4 py-3">{sale.isDeleted ? "Deleted" : "Active"}</td>}
+                            {rights?.metadata && <td className="px-4 py-3">{sale.stampAction || ""} {sale.stampActor || ""} {sale.stamp ? new Date(sale.stamp).toLocaleString() : "-"}</td>}
                             <td className="px-4 py-3">
                               <button
                                 className="font-semibold text-indigo-700"
                                 onClick={() => toggleDetails(sale)}
+                                disabled={busy}
+                                aria-expanded={expandedSaleId === sale.id}
                                 type="button"
                               >
                                 {expandedSaleId === sale.id ? "Hide" : "View"}
                               </button>
                             </td>
                             <td className="px-4 py-3">
-                              {!sale.isDeleted && rights?.delete && (
+                              {!sale.isDeleted && !sale.isPaid && rights?.edit && <button type="button" disabled={busy} className="mr-3 font-semibold text-indigo-700" onClick={() => { setEditingSale(sale); setFormValues({ customerCode: sale.customerCode, salespersonId: sale.salespersonEmployeeNumber || sale.salespersonId, saleDate: sale.saleDate }); setErrors({}); setFormError(""); setIsFormOpen(true); }}>Edit</button>}
+                              {!sale.isDeleted && !sale.isPaid && rights?.delete && (
                                 <button
                                   className="font-semibold text-rose-700"
                                   disabled={isSubmitting}
@@ -748,16 +857,18 @@ export default function SaleList() {
                           </tr>
                           {expandedSaleId === sale.id && (
                             <tr className="border-t border-slate-100 bg-slate-50" key={`${sale.id}-details`}>
-                              <td className="p-4" colSpan={8}>
+                              <td className="p-4" colSpan={tableColumns}>
                                 <div className="flex flex-wrap items-center justify-between gap-3">
                                   <div>
                                     <h3 className="font-semibold text-slate-900">Sale line items</h3>
                                     <p className="text-sm text-slate-600">Product, quantity, and sale-date price.</p>
                                   </div>
-                                  {rights?.add && !sale.isDeleted && !detailFormOpen && (
+                                  {rights?.detailView && rights?.metadata && <label className="text-sm">Line status <select aria-label="Line-item status" className="ml-2 rounded-lg border border-slate-300 p-2" disabled={busy || detailLoading} value={detailStatus} onChange={(event) => { setDetailStatus(event.target.value); loadDetails(sale.id, event.target.value); }}><option value="active">Active</option><option value="deleted">Deleted</option><option value="all">All</option></select></label>}
+                                  {rights?.detailView && rights?.detailAdd && !sale.isDeleted && !sale.isPaid && !detailFormOpen && (
                                     <button
                                       className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white"
-                                      onClick={startAddDetail}
+                                      onClick={() => startDetail()}
+                                      disabled={busy}
                                       type="button"
                                     >
                                       Add line item
@@ -771,7 +882,9 @@ export default function SaleList() {
                                   </p>
                                 )}
 
-                                {detailFormOpen && !sale.isDeleted && (
+                                {sale.isPaid && <p className="mt-3 text-sm text-slate-600">Payments have been recorded. The header and line items are locked.</p>}
+                                {!rights?.detailView && <p className="mt-3 text-sm text-slate-600">Sale Detail view access is required to see line items.</p>}
+                                {detailFormOpen && !sale.isDeleted && !sale.isPaid && (
                                   <form className="mt-4 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-3" noValidate onSubmit={submitDetail}>
                                     <label className="text-sm font-medium text-slate-700">
                                       Product
@@ -790,12 +903,21 @@ export default function SaleList() {
                                       {detailErrors.productCode && (
                                         <span className="mt-1 block text-sm text-rose-700">{detailErrors.productCode}</span>
                                       )}
+                                      {detailValues.productCode && <span className="mt-1 block text-xs text-slate-600">
+                                        {detailEditing?.productCode === detailValues.productCode
+                                          ? `Saved unit price: ${detailEditing.unitPrice}`
+                                          : products.find((product) => product.code === detailValues.productCode)?.unitPrice != null
+                                            ? `Unit price on ${sale.saleDate}: ${products.find((product) => product.code === detailValues.productCode).unitPrice}`
+                                            : "No price applies on this sale date. Choose a priced product."}
+                                      </span>}
                                     </label>
                                     <label className="text-sm font-medium text-slate-700">
                                       Quantity
                                       <input
                                         className={inputClass}
-                                        min="1"
+                                        min="0.000001"
+                                        max="99999999999.999999"
+                                        step="0.000001"
                                         onChange={(event) => setDetailValues((current) => ({ ...current, quantity: event.target.value }))}
                                         type="number"
                                         value={detailValues.quantity}
@@ -823,7 +945,7 @@ export default function SaleList() {
                                   </form>
                                 )}
 
-                                {detailLoading ? (
+                                {rights?.detailView && (detailLoading ? (
                                   <p className="mt-4 text-sm text-slate-600">Loading line items...</p>
                                 ) : details.length === 0 ? (
                                   <p className="mt-4 text-sm text-slate-600">No line items found.</p>
@@ -836,7 +958,8 @@ export default function SaleList() {
                                           <th className="px-3 py-2">Quantity</th>
                                           <th className="px-3 py-2">Unit price</th>
                                           <th className="px-3 py-2">Line total</th>
-                                          {(rights?.delete || rights?.restore) && <th className="px-3 py-2">Actions</th>}
+                                          {rights?.metadata && <th className="px-3 py-2">Status / updated</th>}
+                                          <th className="px-3 py-2">Actions</th>
                                         </tr>
                                       </thead>
                                       <tbody>
@@ -846,18 +969,20 @@ export default function SaleList() {
                                             <td className="px-3 py-2">{detail.quantity}</td>
                                             <td className="px-3 py-2">{detail.unitPrice}</td>
                                             <td className="px-3 py-2">{detail.lineTotal}</td>
-                                            {(rights?.delete || rights?.restore) && (
+                                            {rights?.metadata && <td className="px-3 py-2">{detail.isDeleted ? "Deleted" : "Active"} · {detail.stampAction || ""} {detail.stampActor || ""} {detail.stamp ? new Date(detail.stamp).toLocaleString() : "-"}</td>}
+                                            {(
                                               <td className="px-3 py-2">
-                                                {!detail.isDeleted && rights?.add && (
+                                                {!detail.isDeleted && rights?.detailEdit && !sale.isDeleted && !sale.isPaid && (
                                                   <button
                                                     className="mr-3 font-semibold text-indigo-700"
-                                                    onClick={() => startEditDetail(detail)}
+                                                    onClick={() => startDetail(detail)}
+                                                    disabled={busy}
                                                     type="button"
                                                   >
                                                     Edit
                                                   </button>
                                                 )}
-                                                {!detail.isDeleted && rights?.delete && (
+                                                {!detail.isDeleted && rights?.detailDelete && !sale.isDeleted && !sale.isPaid && (
                                                   <button
                                                     className="font-semibold text-rose-700"
                                                     disabled={detailMutating}
@@ -867,7 +992,7 @@ export default function SaleList() {
                                                     Delete
                                                   </button>
                                                 )}
-                                                {detail.isDeleted && rights?.restore && (
+                                                {detail.isDeleted && rights?.restore && !sale.isDeleted && !sale.isPaid && (
                                                   <button
                                                     className="font-semibold text-indigo-700"
                                                     disabled={detailMutating}
@@ -884,22 +1009,23 @@ export default function SaleList() {
                                       </tbody>
                                     </table>
                                   </div>
-                                )}
+                                ))}
                                 <div className="mt-5 border-t border-slate-200 pt-4">
                                   <div className="flex flex-wrap items-center justify-between gap-3">
                                     <div>
                                       <h3 className="font-semibold text-slate-900">Payments</h3>
                                       <p className="mt-1 text-sm text-slate-600">
-                                        Total {saleTotal} · Paid {paidAmount} · Balance {balanceAmount}
+                                        {paymentLoading ? "Loading saved totals..." : !paymentTotalsReady ? "Saved totals are unavailable. Reload before paying." : `Total ${saleTotal} · Paid ${paidAmount} · Balance ${balanceAmount}`}
                                       </p>
                                     </div>
-                                    {rights?.add && !sale.isDeleted && !paymentFormOpen && (
+                                    {rights?.add && !sale.isDeleted && !paymentFormOpen && (paymentAttempt || (paymentTotalsReady && !paymentLoading && saleCents(balanceAmount) > 0)) && (
                                       <button
                                         className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold"
                                         onClick={startAddPayment}
+                                        disabled={busy}
                                         type="button"
                                       >
-                                        Record payment
+                                        {paymentAttempt ? "Retry payment" : "Record payment"}
                                       </button>
                                     )}
                                   </div>
@@ -909,6 +1035,7 @@ export default function SaleList() {
                                       {paymentError}
                                     </p>
                                   )}
+                                  {paymentAttempt && <p className="mt-3 text-sm text-amber-800" role="status">This payment is unconfirmed. Its fields are locked until the server confirms a receipt or rejects it. Retry uses the original payment, even if the balance is now zero.</p>}
 
                                   {paymentFormOpen && !sale.isDeleted && (
                                     <form className="mt-4 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4" noValidate onSubmit={submitPayment}>
@@ -916,12 +1043,15 @@ export default function SaleList() {
                                         Payment date
                                         <input
                                           className={inputClass}
-                                          onChange={(event) => setPaymentValues((current) => ({ ...current, paymentDate: event.target.value }))}
+                                          disabled={Boolean(paymentAttempt) || paymentMutating}
+                                          onChange={(event) => changePaymentValue("paymentDate", event.target.value)}
                                           type="date"
+                                          min={sale.saleDate}
+                                          max={new Date().toISOString().slice(0, 10)}
                                           value={paymentValues.paymentDate}
                                         />
-                                        {paymentErrors.paymentDate && (
-                                          <span className="mt-1 block text-sm text-rose-700">{paymentErrors.paymentDate}</span>
+                                        {paymentFieldErrors.paymentDate && (
+                                          <span className="mt-1 block text-sm text-rose-700">{paymentFieldErrors.paymentDate}</span>
                                         )}
                                       </label>
                                       <label className="text-sm font-medium text-slate-700">
@@ -929,20 +1059,23 @@ export default function SaleList() {
                                         <input
                                           className={inputClass}
                                           min="0.01"
-                                          onChange={(event) => setPaymentValues((current) => ({ ...current, amount: event.target.value }))}
+                                          max={paymentAttempt ? undefined : balanceAmount}
+                                          disabled={Boolean(paymentAttempt) || paymentMutating}
+                                          onChange={(event) => changePaymentValue("amount", event.target.value)}
                                           step="0.01"
                                           type="number"
                                           value={paymentValues.amount}
                                         />
-                                        {paymentErrors.amount && (
-                                          <span className="mt-1 block text-sm text-rose-700">{paymentErrors.amount}</span>
+                                        {paymentFieldErrors.amount && (
+                                          <span className="mt-1 block text-sm text-rose-700">{paymentFieldErrors.amount}</span>
                                         )}
                                       </label>
                                       <label className="text-sm font-medium text-slate-700">
                                         Method
                                         <select
                                           className={inputClass}
-                                          onChange={(event) => setPaymentValues((current) => ({ ...current, method: event.target.value }))}
+                                          disabled={Boolean(paymentAttempt) || paymentMutating}
+                                          onChange={(event) => changePaymentValue("method", event.target.value)}
                                           value={paymentValues.method}
                                         >
                                           {SALE_PAYMENT_METHODS.map((method) => (
@@ -951,35 +1084,40 @@ export default function SaleList() {
                                             </option>
                                           ))}
                                         </select>
-                                        {paymentErrors.method && (
-                                          <span className="mt-1 block text-sm text-rose-700">{paymentErrors.method}</span>
+                                        {paymentFieldErrors.method && (
+                                          <span className="mt-1 block text-sm text-rose-700">{paymentFieldErrors.method}</span>
                                         )}
                                       </label>
                                       <label className="text-sm font-medium text-slate-700">
                                         Reference
                                         <input
                                           className={inputClass}
-                                          onChange={(event) => setPaymentValues((current) => ({ ...current, reference: event.target.value }))}
+                                          disabled={Boolean(paymentAttempt) || paymentMutating}
+                                          onChange={(event) => changePaymentValue("reference", event.target.value)}
                                           value={paymentValues.reference}
+                                          maxLength={100}
                                         />
-                                        {paymentErrors.reference && (
-                                          <span className="mt-1 block text-sm text-rose-700">{paymentErrors.reference}</span>
+                                        {paymentFieldErrors.reference && (
+                                          <span className="mt-1 block text-sm text-rose-700">{paymentFieldErrors.reference}</span>
                                         )}
                                       </label>
+                                      {!paymentAttempt && paymentSubmission.remainingBalance !== undefined && <p className="text-sm text-slate-600 sm:col-span-2 lg:col-span-4" role="status">Remaining after payment: {paymentSubmission.remainingBalance}</p>}
+                                      {paymentFieldErrors.form && <p className="text-sm text-rose-700 sm:col-span-2 lg:col-span-4" role="alert">{paymentFieldErrors.form}</p>}
                                       <div className="flex items-end justify-end gap-2 sm:col-span-2 lg:col-span-4">
                                         <button
                                           className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold"
                                           onClick={() => setPaymentFormOpen(false)}
+                                          disabled={paymentMutating}
                                           type="button"
                                         >
-                                          Cancel
+                                          {paymentAttempt ? "Close" : "Cancel"}
                                         </button>
                                         <button
                                           className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60"
-                                          disabled={paymentMutating}
+                                          disabled={busy || Boolean(paymentSubmission.errors)}
                                           type="submit"
                                         >
-                                          {paymentMutating ? "Saving..." : "Record payment"}
+                                          {paymentMutating ? "Saving..." : paymentAttempt ? "Retry payment" : "Record payment"}
                                         </button>
                                       </div>
                                     </form>
@@ -994,6 +1132,7 @@ export default function SaleList() {
                                       <table className="w-full text-left text-sm">
                                         <thead className="bg-slate-50 text-slate-600">
                                           <tr>
+                                            <th className="px-3 py-2">Receipt</th>
                                             <th className="px-3 py-2">Date</th>
                                             <th className="px-3 py-2">Amount</th>
                                             <th className="px-3 py-2">Method</th>
@@ -1003,6 +1142,7 @@ export default function SaleList() {
                                         <tbody>
                                           {payments.map((payment) => (
                                             <tr className="border-t border-slate-100" key={payment.id}>
+                                              <td className="px-3 py-2 font-semibold">{payment.receiptNumber}</td>
                                               <td className="px-3 py-2">{payment.paymentDate}</td>
                                               <td className="px-3 py-2">{payment.amount}</td>
                                               <td className="px-3 py-2">

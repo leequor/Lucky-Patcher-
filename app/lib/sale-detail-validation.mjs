@@ -1,9 +1,10 @@
-export function isValidSaleDate(value) {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return false;
-  }
-  const date = new Date(`${value}T00:00:00.000Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+import { hasUnexpectedSaleFields } from "./sale-validation.mjs";
+export { isValidSaleDate } from "./sale-validation.mjs";
+
+export function normalizeSaleQuantity(value) {
+  const [whole, fraction = ""] = value.split(".");
+  const trimmedFraction = fraction.replace(/0+$/, "");
+  return trimmedFraction ? `${whole}.${trimmedFraction}` : whole;
 }
 
 export function validateSaleDetailInput(input) {
@@ -12,10 +13,11 @@ export function validateSaleDetailInput(input) {
   const quantityText =
     typeof input?.quantity === "string"
       ? input.quantity.trim()
-      : typeof input?.quantity === "number"
-        ? String(input.quantity)
-        : "";
+      : "";
   const errors = {};
+  if (hasUnexpectedSaleFields(input, ["productCode", "quantity"])) {
+    errors.form = "Submit only product and quantity. The sale-date price is calculated by the server.";
+  }
 
   if (!productCode) {
     errors.productCode = "Choose a product.";
@@ -23,10 +25,8 @@ export function validateSaleDetailInput(input) {
     errors.productCode = "Product code must be 20 characters or fewer.";
   }
 
-  if (!/^\d+$/.test(quantityText) || Number(quantityText) < 1) {
-    errors.quantity = "Quantity must be a positive whole number.";
-  } else if (!Number.isSafeInteger(Number(quantityText))) {
-    errors.quantity = "Quantity is too large.";
+  if (!/^(?:0|[1-9]\d{0,10})(?:\.\d{1,6})?$/.test(quantityText) || !/[1-9]/.test(quantityText)) {
+    errors.quantity = "Enter a positive quantity with up to 11 whole digits and 6 decimal places.";
   }
 
   if (Object.keys(errors).length > 0) return { errors };
@@ -34,7 +34,7 @@ export function validateSaleDetailInput(input) {
   return {
     value: {
       productCode,
-      quantity: String(Number(quantityText)),
+      quantity: normalizeSaleQuantity(quantityText),
     },
   };
 }
