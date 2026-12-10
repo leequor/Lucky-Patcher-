@@ -167,7 +167,14 @@ The script does not delete or overwrite existing records.
 
 Expand a section to view its screens. Click an image to view it full size.
 
+<details>
+<summary><strong>UI/UX reference — Hope ERP</strong> (click to open)</summary>
+<br>
+
+Expand a section to view its screens. Click an image to view it full size.
+
 ### Overview
+Expand a section to view its screens. Click an image to view it full size.
 
 <details>
 <summary><strong>01 · Landing, roles & dashboard</strong> — 3 screens</summary>
@@ -415,6 +422,29 @@ and add/edit dated price dialogs with scheduled-price handling.
 
 </details>
 
+### Payment and balance screens
+<details>
+<summary><strong>13 · Payment and balance screens</strong> — 5 screens</summary>
+
+**Scope:** Screens for recording payments and tracking customer balances. The Record payment form applies a payment to a sale. It has a read-only customer, a sale selector that shows the balance, payment amount in PHP, payment date, payment method, payment reference and notes. A sale balance panel shows the sale total, previously paid amount, amount due and payment status, and an "After this payment" panel previews the new balance before recording. The validation state shows a payment that exceeds the balance: the amount field turns red with a message stating how much it exceeds the balance, the Record payment button is disabled, and a "Payment not applied" panel asks for an amount within the outstanding balance. The Payment recorded screen confirms the payment with a receipt (payment number, customer, sale, date, method, reference, recorded by, amount and notes), the remaining sale balance, a reconciliation of previous and current payments, and "View sale" and "Back to sales" actions. The Customer balances tab has summary cards (total sales, payments received, outstanding balance) and a "Balances by customer" table with search by name or ID, an "As of" date filter and a balance filter. Its columns are Customer, Total sales, Paid, Balance, Status (Outstanding, Settled) and Action (View statement), with pagination. The Customer statement shows an account activity table (date, activity and reference, sale, payment, running balance) with a date range filter, an activity filter and a closing balance. An open sale panel offers "Record payment" and "View sale", and a customer contact card sits below.
+
+#### Record payment
+<img width="2003" height="1080" alt="S4 · UIX-02 · Record payment" src="https://github.com/user-attachments/assets/199d037c-c2d6-4945-a17a-b6f7123890b0" />
+
+#### Payment validation
+<img width="2003" height="1080" alt="S4 · UIX-02 · Payment validation" src="https://github.com/user-attachments/assets/672ad552-3ee3-4a88-bac0-4842fe8f82f7" />
+
+#### Payment recorded
+<img width="2003" height="1080" alt="S4 · UIX-02 · Payment recorded" src="https://github.com/user-attachments/assets/4d6ccd4a-5bd5-434d-af80-f7e0638fdc2b" />
+
+#### Customer balances
+<img width="2003" height="1080" alt="S4 · UIX-02 · Customer balances" src="https://github.com/user-attachments/assets/138f1583-07fe-4292-a656-2be070ea0f99" />
+
+#### Customer statement
+<img width="2003" height="1080" alt="S4 · UIX-02 · Customer statement" src="https://github.com/user-attachments/assets/19a76b43-6998-480e-9690-7fb665cbeafb" />
+
+</details>
+
 ### Report screens and audit log
 <details>
 <summary><strong>14 · Report screens and audit log</strong> — 9 screens</summary>
@@ -447,28 +477,12 @@ and add/edit dated price dialogs with scheduled-price handling.
 
 #### Audit Log
 <img width="2003" height="1080" alt="S4 · UIX-03 · Audit Log" src="https://github.com/user-attachments/assets/b4142014-2cb3-46c8-a02f-3ba90f44f7e4" />
-### Payment and balance screens
-<details>
-<summary><strong>13 · Payment and balance screens</strong> — 5 screens</summary>
-
-**Scope:** Screens for recording payments and tracking customer balances. The Record payment form applies a payment to a sale. It has a read-only customer, a sale selector that shows the balance, payment amount in PHP, payment date, payment method, payment reference and notes. A sale balance panel shows the sale total, previously paid amount, amount due and payment status, and an "After this payment" panel previews the new balance before recording. The validation state shows a payment that exceeds the balance: the amount field turns red with a message stating how much it exceeds the balance, the Record payment button is disabled, and a "Payment not applied" panel asks for an amount within the outstanding balance. The Payment recorded screen confirms the payment with a receipt (payment number, customer, sale, date, method, reference, recorded by, amount and notes), the remaining sale balance, a reconciliation of previous and current payments, and "View sale" and "Back to sales" actions. The Customer balances tab has summary cards (total sales, payments received, outstanding balance) and a "Balances by customer" table with search by name or ID, an "As of" date filter and a balance filter. Its columns are Customer, Total sales, Paid, Balance, Status (Outstanding, Settled) and Action (View statement), with pagination. The Customer statement shows an account activity table (date, activity and reference, sale, payment, running balance) with a date range filter, an activity filter and a closing balance. An open sale panel offers "Record payment" and "View sale", and a customer contact card sits below.
-
-#### Record payment
-<img width="2003" height="1080" alt="S4 · UIX-02 · Record payment" src="https://github.com/user-attachments/assets/199d037c-c2d6-4945-a17a-b6f7123890b0" />
-
-#### Payment validation
-<img width="2003" height="1080" alt="S4 · UIX-02 · Payment validation" src="https://github.com/user-attachments/assets/672ad552-3ee3-4a88-bac0-4842fe8f82f7" />
-
-#### Payment recorded
-<img width="2003" height="1080" alt="S4 · UIX-02 · Payment recorded" src="https://github.com/user-attachments/assets/4d6ccd4a-5bd5-434d-af80-f7e0638fdc2b" />
-
-#### Customer balances
-<img width="2003" height="1080" alt="S4 · UIX-02 · Customer balances" src="https://github.com/user-attachments/assets/138f1583-07fe-4292-a656-2be070ea0f99" />
-
-#### Customer statement
-<img width="2003" height="1080" alt="S4 · UIX-02 · Customer statement" src="https://github.com/user-attachments/assets/19a76b43-6998-480e-9690-7fb665cbeafb" />
 
 </details>
+
+</details>
+
+
 
 ## Team workflow
 1. Pick an issue on the project board and move it to In Progress
