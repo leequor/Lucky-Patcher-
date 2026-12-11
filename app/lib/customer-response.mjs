@@ -2,7 +2,11 @@ export const CUSTOMER_COLUMNS = "id:custno, code:custno, name:custname, address,
 
 export function customerDatabaseError(error) {
   if (error?.code === "23505") {
-    return Response.json({ error: "A customer with this code already exists.", errors: { code: "This code is already in use." } }, { status: 409 });
+    return Response.json({
+      code: "customer_code_reserved",
+      error: "A customer with this code already exists. Deleted customer codes stay reserved to preserve history. Ask an administrator to find the existing customer in All records and restore it if deleted, or use a different code for a new customer.",
+      errors: { code: "This code is reserved for an existing customer." },
+    }, { status: 409 });
   }
   if (error?.code === "42501") {
     return Response.json({ error: "You are not allowed to change this customer." }, { status: 403 });

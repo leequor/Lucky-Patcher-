@@ -909,9 +909,10 @@ export default function SaleList() {
                                       Quantity
                                       <input
                                         className={inputClass}
-                                        min="0.000001"
-                                        max="99999999999.999999"
-                                        step="0.000001"
+                                        min="1"
+                                        max="99999999999"
+                                        step="1"
+                                        inputMode="numeric"
                                         onChange={(event) => setDetailValues((current) => ({ ...current, quantity: event.target.value }))}
                                         type="number"
                                         value={detailValues.quantity}

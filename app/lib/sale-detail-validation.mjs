@@ -25,8 +25,8 @@ export function validateSaleDetailInput(input) {
     errors.productCode = "Product code must be 20 characters or fewer.";
   }
 
-  if (!/^(?:0|[1-9]\d{0,10})(?:\.\d{1,6})?$/.test(quantityText) || !/[1-9]/.test(quantityText)) {
-    errors.quantity = "Enter a positive quantity with up to 11 whole digits and 6 decimal places.";
+  if (!/^[1-9]\d{0,10}$/.test(quantityText)) {
+    errors.quantity = "Enter a positive whole-number quantity. Fractional items are not allowed.";
   }
 
   if (Object.keys(errors).length > 0) return { errors };

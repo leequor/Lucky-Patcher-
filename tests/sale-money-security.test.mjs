@@ -35,16 +35,16 @@ test("header rejects forged state/total/identity and invalid foreign-key/date in
   assert.ok(validateSaleInput([]).errors.form);
 });
 
-test("details reject forged prices and preserve supported decimal quantities exactly", () => {
+test("details reject forged prices and fractional item quantities", () => {
   const detail = { productCode: "P001", quantity: "2" };
   for (const key of ["unitPrice", "unitprice", "lineTotal", "saleno", "is_deleted", "stamp"]) {
     assert.ok(validateSaleDetailInput({ ...detail, [key]: 1 }).errors.form, key);
   }
-  for (const quantity of ["0", "-1", "1e2", "01.5", "1.0000001", "100000000000", 0.1, true, null]) {
+  for (const quantity of ["0", "-1", "1e2", "01.5", "1.2", "1.00001", "0.000001", "99999999999.999999", "1.0000001", "100000000000", 0.1, true, null]) {
     assert.ok(validateSaleDetailInput({ ...detail, quantity }).errors.quantity, String(quantity));
   }
-  assert.equal(validateSaleDetailInput({ ...detail, quantity: "0.000001" }).value.quantity, "0.000001");
-  assert.equal(validateSaleDetailInput({ ...detail, quantity: "99999999999.999999" }).value.quantity, "99999999999.999999");
+  assert.equal(validateSaleDetailInput({ ...detail, quantity: "1" }).value.quantity, "1");
+  assert.equal(validateSaleDetailInput({ ...detail, quantity: "99999999999" }).value.quantity, "99999999999");
 });
 
 test("payment validation preserves exact decimals and rejects precision, overflow, date and field forgery", () => {

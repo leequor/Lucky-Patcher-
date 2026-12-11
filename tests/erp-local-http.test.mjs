@@ -131,7 +131,8 @@ test('raw migration copies are verified and CLI auto-application stays empty', a
 
 test('current source inventory binds the migration README without treating it as executable SQL', async () => {
   const inventory = await api('sourceInventory')();
-  assert.equal(inventory.migrations.length, 42);
+  const currentFiles = (await readdir(new URL('../supabase/migrations/', import.meta.url))).filter((name) => name.endsWith('.sql')).sort();
+  assert.deepEqual(inventory.migrations.map((m) => m.file), currentFiles);
   assert.ok(inventory.migrations.every((m) => /^\d{14}_[a-z0-9_]+\.sql$/.test(m.file)));
   const readme = inventory.source.find((s) => s.path === 'supabase/migrations/README.md');
   assert.ok(readme, 'Non-SQL documentation remains bound by the current source receipt');
@@ -139,14 +140,14 @@ test('current source inventory binds the migration README without treating it as
   assert.equal(readme.sha256, createHash('sha256').update(bytes).digest('hex'));
 });
 
-test('offline migration SQL guards one empty local transaction and preserves all 42 exact source ledger values', async () => {
+test('offline migration SQL guards one empty local transaction and preserves the exact current source ledger', async () => {
   const generate = api('buildLocalMigrationsSql');
   const directory = new URL('../supabase/migrations/', import.meta.url);
   const migrations = await Promise.all((await readdir(directory)).filter((name) => name.endsWith('.sql')).sort().map(async (file) => {
     const source = await readFile(new URL(file, directory), 'utf8'), [, version, name] = /^(\d{14})_(.+)\.sql$/.exec(file);
     return { file, version, name, source, bytes: Buffer.byteLength(source), sha256: createHash('sha256').update(source).digest('hex') };
   }));
-  assert.equal(migrations.length, 42);
+  assert.ok(migrations.some((m) => m.file === '20261211140000_restrict_hr_profile_reads.sql'));
   const sql = generate(config(), migrations);
   assert.match(sql, /Runtime acceptance: NOT_RUN/);
   assert.match(sql, /^\\set ON_ERROR_STOP on$/m);
@@ -166,14 +167,14 @@ test('offline migration SQL guards one empty local transaction and preserves all
   const executed = inner.filter((s) => s.tokens[0].value === 'EXECUTE' && s.tokens[1]?.type === 'body').map((s) => s.tokens[1].value);
   assert.deepEqual(executed, migrations.flatMap((m) => migrationStatements(m.source)), 'Only the frozen operator splitter removes source transaction wrappers');
   const inserted = inner.filter((s) => s.tokens[0].value === 'INSERT');
-  assert.equal(inserted.length, 42);
+  assert.equal(inserted.length, migrations.length);
   for (let i = 0; i < inserted.length; i++) {
     assert.deepEqual(inserted[i].tokens.filter((t) => t.type === 'string').map((t) => t.value), [`'${migrations[i].version}'`, `'${migrations[i].name}'`]);
     const raw = inserted[i].tokens.find((t) => t.type === 'body').value;
     assert.equal(raw, migrations[i].source);
     assert.equal(createHash('sha256').update(raw).digest('hex'), migrations[i].sha256);
   }
-  assert.match(body, /count\(\*\).*schema_migrations\)\s*<>\s*42/);
+  assert.match(body, new RegExp(`count\\(\\*\\).*schema_migrations\\)\\s*<>\\s*${migrations.length}`));
   assert.match(body, /cardinality\(statements\)/);
   assert.match(body, /sha256\(convert_to\(statements\[1\]/);
   assert.match(body, /LOCAL_HTTP_MIGRATION_LEDGER_MISMATCH/);

@@ -31,11 +31,13 @@ export default function CustomerForm({
   mode,
   onAuthExpired,
   onCancel,
+  onFindExisting,
   onSuccess,
 }) {
   const [values, setValues] = useState(() => getCustomerValues(customer));
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
+  const [existingCode, setExistingCode] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   function updateField(event) {
@@ -43,12 +45,14 @@ export default function CustomerForm({
     setValues((current) => ({ ...current, [name]: value }));
     setErrors((current) => ({ ...current, [name]: "" }));
     setFormError("");
+    setExistingCode("");
   }
 
   async function submitForm(event) {
     event.preventDefault();
     setErrors({});
     setFormError("");
+    setExistingCode("");
 
     const validation = validateCustomerInput(values);
     if (validation.errors) {
@@ -83,7 +87,10 @@ export default function CustomerForm({
       }
       if (response.status === 409 || response.status === 422) {
         setErrors(result.errors || {});
-        setFormError(result.errors ? "" : result.error);
+        setFormError(result.error || "");
+        if (!isEditing && result.code === "customer_code_reserved") {
+          setExistingCode(validation.value.code);
+        }
         return;
       }
       if (!response.ok) {
@@ -217,6 +224,19 @@ export default function CustomerForm({
           <p className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-800 sm:col-span-2" role="alert">
             {formError}
           </p>
+        )}
+
+        {existingCode && onFindExisting && (
+          <div className="sm:col-span-2">
+            <button
+              className="text-sm font-semibold text-indigo-700 hover:text-indigo-900 disabled:opacity-60"
+              disabled={isSubmitting}
+              onClick={() => onFindExisting(existingCode)}
+              type="button"
+            >
+              Find existing customer
+            </button>
+          </div>
         )}
 
         <div className="flex flex-wrap justify-end gap-3 sm:col-span-2">

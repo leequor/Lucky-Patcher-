@@ -5,6 +5,7 @@ import { REPORTS, BALANCE_REPORTS } from "../app/lib/report-definitions.mjs";
 import { parseReportQuery, parseReportEmployeeOptions } from "../app/lib/report-query.mjs";
 import { formatReportMoney, formatReportStatus } from "../app/lib/report-format.mjs";
 import { reportColumns, reportFilterSummary } from "../app/lib/report-presentation.mjs";
+import { loadReportExport } from "../app/lib/report-export.mjs";
 
 // Run the actual route/access functions with only their imports stubbed. This
 // needs no Next server, Supabase installation, network or database process.
@@ -109,6 +110,69 @@ test("every report calls one bounded projection RPC and preserves decimals/zero/
       p_report: report.id, p_start_date: "2026-12-01", p_end_date: "2026-12-10", p_top_n: 5,
       p_employee_id: report.employee ? employeeId : null, p_offset: 25, p_page_size: 25,
     } }]);
+  }
+});
+
+test("the report export route delegates a complete export to one snapshot RPC", async () => {
+  const calls = [];
+  const { GET } = await loadFunctions("../app/api/reports/route.js", {
+    parseReportQuery,
+    authorizeReport: async (_, id) => ({ supabase: { rpc: async (name, params) => {
+      calls.push({ name, params });
+      return { data: { rows: [{ code: "P1", unitPrice: "0.00" }], total: 1, generatedAt: "2026-12-11T12:00:00Z", sourceDate: "2026-12-11", salaryVisible: false } };
+    } } }),
+  }, ["GET"]);
+  const response = await GET(request("report=products&export=all&startDate=2026-12-01&endDate=2026-12-10&limit=5&page=1&pageSize=100"));
+  assert.equal(response.status, 200);
+  assert.deepEqual(calls, [{ name: "erp_report_export", params: {
+    p_report: "products", p_start_date: "2026-12-01", p_end_date: "2026-12-10", p_top_n: 5, p_employee_id: null,
+  } }]);
+  assert.deepEqual((await response.json()).rows, [{ code: "P1", unitPrice: "0.00" }]);
+});
+
+test("same-count delete and append cannot splice different database versions into one export", async () => {
+  const before = Array.from({ length: 205 }, (_, i) => ({ code: `P${String(i).padStart(3, "0")}`, unitPrice: "0.10" }));
+  let current = before.slice();
+  const calls = [];
+  const { GET } = await loadFunctions("../app/api/reports/route.js", {
+    parseReportQuery,
+    authorizeReport: async () => ({ supabase: { rpc: async (name, args) => {
+      calls.push(name);
+      const rows = name === "erp_report_export" ? current.slice() : current.slice(args.p_offset, args.p_offset + args.p_page_size);
+      // Same total and no duplicate keys: the former client loop silently lost
+      // P100 and printed the newly appended P205 instead after page one.
+      current = [...before.slice(1), { code: "P205", unitPrice: "0.10" }];
+      return { data: { rows, total: 205, sourceDate: "2026-12-11", generatedAt: "2026-12-11T12:00:00Z", salaryVisible: false } };
+    } } }),
+  }, ["GET"]);
+  const complete = await loadReportExport({ query: { report: "products" }, token: "test", fetchImpl: (url) => GET(request(url.split("?")[1])) });
+  assert.deepEqual(complete.rows, before, "Every row belongs to one database statement");
+  assert.deepEqual(calls, ["erp_report_export"]);
+});
+
+test("export filters and incomplete payloads fail closed without falling back to paginated reads", async () => {
+  let authorizations = 0;
+  const denied = await loadFunctions("../app/api/reports/route.js", {
+    parseReportQuery, authorizeReport: async () => { authorizations++; return { response: Response.json({}, { status: 403 }) }; },
+  }, ["GET"]);
+  for (const suffix of ["export=0", "export=all&export=all"]) {
+    assert.equal((await denied.GET(request(`report=products&${suffix}`))).status, 400);
+  }
+  assert.equal(authorizations, 0);
+  assert.equal((await denied.GET(request("report=products&export=all"))).status, 403);
+  for (const [result, status] of [
+    [{ error: { code: "42501" } }, 403], [{ error: { code: "54000" } }, 413],
+    [{ error: { code: "42883" } }, 503], [{ data: { rows: [{}], total: 2 } }, 502],
+    [{ data: { rows: [], total: 10000001 } }, 502],
+  ]) {
+    const calls = [];
+    const { GET } = await loadFunctions("../app/api/reports/route.js", {
+      parseReportQuery, authorizeReport: async () => ({ supabase: { rpc: async (name) => { calls.push(name); return result; } } }),
+    }, ["GET"]);
+    const response = await GET(request("report=products&export=all"));
+    assert.equal(response.status, status);
+    assert.match(response.headers.get("cache-control"), /no-store/);
+    assert.deepEqual(calls, ["erp_report_export"]);
   }
 });
 

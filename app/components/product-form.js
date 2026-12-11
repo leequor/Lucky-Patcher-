@@ -27,6 +27,7 @@ export default function ProductForm({
   accessToken,
   product,
   mode,
+  rights = {},
   onAuthExpired,
   onCancel,
   onSuccess,
@@ -35,6 +36,33 @@ export default function ProductForm({
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [status, setStatus] = useState(product?.is_deleted ? "deleted" : "active");
+  const [statusError, setStatusError] = useState("");
+  const [changingStatus, setChangingStatus] = useState(false);
+  const detailsDisabled = mode === "status" || Boolean(product?.is_deleted) || (mode === "edit" && rights.edit === false);
+
+  async function saveStatus(event) {
+    event.preventDefault();
+    if (changingStatus || isSubmitting) return;
+    if (!["active", "deleted"].includes(status)) { setStatusError("Choose Active or Deleted (archived)."); return; }
+    const restore = status === "active";
+    if (status === (product?.is_deleted ? "deleted" : "active")) return;
+    if (!rights.metadata || (restore ? !rights.restore : !rights.delete)) {
+      setStatusError("You do not have permission to change this product status.");
+      return;
+    }
+    setChangingStatus(true); setStatusError("");
+    try {
+      const response = await fetch(`/api/products/${encodeURIComponent(product.id)}${restore ? "/restore" : ""}`, {
+        method: restore ? "POST" : "DELETE", headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      const result = await response.json();
+      if (response.status === 401) { onAuthExpired(); return; }
+      if (!response.ok) { setStatusError(result.error || "Product status could not be changed."); return; }
+      onSuccess(restore ? "Product restored to Active. Its history is unchanged." : "Product archived. Its prices and sales history are kept.", status);
+    } catch { setStatusError("We couldn't reach the server. Try the status change again."); }
+    finally { setChangingStatus(false); }
+  }
 
   function updateField(event) {
     const { name, value } = event.target;
@@ -45,6 +73,7 @@ export default function ProductForm({
 
   async function submitForm(event) {
     event.preventDefault();
+    if (detailsDisabled || changingStatus || isSubmitting) return;
     setErrors({});
     setFormError("");
 
@@ -107,7 +136,7 @@ export default function ProductForm({
     >
       <div className="mb-5">
         <h2 className="text-lg font-semibold text-slate-900" id="product-form-title">
-          {mode === "edit" ? "Edit product" : "Add product"}
+          {mode === "status" ? "Change product status" : mode === "edit" ? "Edit product" : "Add product"}
         </h2>
         <p className="mt-1 text-sm text-slate-600">
           Fields marked required must be completed.
@@ -128,7 +157,8 @@ export default function ProductForm({
             maxLength={20}
             name="code"
             onChange={updateField}
-            readOnly={mode === "edit"}
+            readOnly={mode !== "add"}
+            disabled={detailsDisabled}
             required
             value={values.code}
           />
@@ -146,6 +176,7 @@ export default function ProductForm({
             aria-invalid={Boolean(errors.unit)}
             className={`${inputClass} bg-white`}
             id="product-unit"
+            disabled={detailsDisabled}
             name="unit"
             onChange={updateField}
             required
@@ -170,6 +201,7 @@ export default function ProductForm({
             aria-invalid={Boolean(errors.description)}
             className={inputClass}
             id="product-description"
+            disabled={detailsDisabled}
             maxLength={200}
             name="description"
             onChange={updateField}
@@ -192,21 +224,33 @@ export default function ProductForm({
         <div className="flex flex-wrap justify-end gap-3 sm:col-span-2">
           <button
             className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
-            disabled={isSubmitting}
+            disabled={isSubmitting || changingStatus}
             onClick={onCancel}
             type="button"
           >
             Cancel
           </button>
-          <button
+          {!detailsDisabled && <button
             className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
-            disabled={isSubmitting}
+            disabled={isSubmitting || changingStatus}
             type="submit"
           >
             {isSubmitting ? "Saving..." : mode === "edit" ? "Save changes" : "Add product"}
-          </button>
+          </button>}
         </div>
       </form>
+      {product && rights.metadata && <form className="mt-6 border-t border-slate-200 pt-5" aria-label="Product status" onSubmit={saveStatus}>
+        <label className="block text-sm font-medium text-slate-700" htmlFor="product-status">Status</label>
+        <select id="product-status" className={`${inputClass} bg-white`} value={status} disabled={changingStatus || isSubmitting}
+          onChange={(event) => { setStatus(event.target.value); setStatusError(""); }}>
+          <option value="active" disabled={Boolean(product.is_deleted && !rights.restore)}>Active</option>
+          <option value="deleted" disabled={!product.is_deleted && !rights.delete}>Deleted (archived)</option>
+        </select>
+        <p className="record-secondary mt-2 text-sm text-slate-600">Archiving keeps the same code, stock, prices and sales history. Archived products are unavailable for new sales. Restore makes the product active again.</p>
+        {statusError && <p className="mt-3 text-sm text-rose-800" role="alert">{statusError}</p>}
+        <button type="submit" className="mt-3 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold disabled:opacity-50"
+          disabled={changingStatus || isSubmitting || status === (product.is_deleted ? "deleted" : "active")}>{changingStatus ? "Saving status…" : "Save status"}</button>
+      </form>}
     </section>
   );
 }

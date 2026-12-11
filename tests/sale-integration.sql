@@ -56,11 +56,12 @@ ASSERT EXISTS(SELECT 1 FROM public.sale WHERE saleno=s AND salesperson_empno='ZS
   ASSERT (SELECT jsonb_build_object('detail',to_jsonb(x),'parent',to_jsonb(y)) FROM public.sale_detail x
     JOIN public.sale y ON y.saleno=x.saleno WHERE x.id=d)=v_before, 'Equivalent quantity changed stamps';
   ASSERT (SELECT count(*) FROM public.audit_log)=v_count, 'Equivalent quantity produced an audit';
-  -- Fractional quantities and line extensions use PostgreSQL numeric rounding.
-  PERFORM public.erp_mutate_sale_detail(s,d,'edit','{"productCode":"ZS0001","quantity":"0.5"}');
-  ASSERT (SELECT total FROM public.erp_sale_totals(s)) = 0.15;
-  ASSERT (public.erp_sale_snapshot(s)->'details'->0->>'quantity') = '0.5';
-  ASSERT (public.erp_sale_snapshot(s)->'details'->0->>'lineTotal') = '0.15';
+  -- Current counted-item policy rejects fractional quantity changes atomically.
+  BEGIN
+    PERFORM public.erp_mutate_sale_detail(s,d,'edit','{"productCode":"ZS0001","quantity":"0.5"}');
+    RAISE EXCEPTION 'Fractional counted item was accepted';
+  EXCEPTION WHEN invalid_parameter_value THEN NULL; END;
+  ASSERT (SELECT total FROM public.erp_sale_totals(s)) = 1.16;
   PERFORM public.erp_mutate_sale_detail(s,d,'edit','{"productCode":"ZS0001","quantity":"3"}');
   ASSERT (SELECT total FROM public.erp_sale_totals(s)) = 0.87;
   BEGIN
@@ -219,12 +220,18 @@ BEGIN
       'HR lifecycle changed the linked account profile';
   END LOOP;
 
-  -- Standalone employee numbers still work, and cents round per distinct line.
+  -- Standalone employee numbers still work. Historical fractional quantities
+  -- retain cent-exact calculations; only this marked local owner fixture seeds
+  -- pre-policy rows by temporarily disabling the one new quantity trigger.
   ASSERT NOT EXISTS(SELECT 1 FROM public.users WHERE empno='ZS0001');
   h := public.erp_create_sale(jsonb_build_object('customerCode','ZS0001','salespersonId','ZS0001','saleDate',v_date));
   s := h->'sale'->>'id';
-  PERFORM public.erp_mutate_sale_detail(s,NULL,'add','{"productCode":"ZS0001","quantity":"0.5"}');
-  PERFORM public.erp_mutate_sale_detail(s,NULL,'add','{"productCode":"ZS0003","quantity":"0.5"}');
+  ASSERT coalesce(current_setting('erp.test_runtime',true),'') IN ('in-memory-pglite','local-native-profile-rls'),
+    'Historical quantity fixture requires an explicitly marked local database';
+  ALTER TABLE public.sale_detail DISABLE TRIGGER erp_whole_sale_quantity;
+  INSERT INTO public.sale_detail(saleno,prodcode,quantity,unitprice)
+    VALUES(s,'ZS0001',0.5,0.29),(s,'ZS0003',0.5,0.29);
+  ALTER TABLE public.sale_detail ENABLE TRIGGER erp_whole_sale_quantity;
   ASSERT (SELECT count(DISTINCT prodcode) FROM public.sale_detail WHERE saleno=s AND NOT is_deleted) = 2;
   ASSERT (SELECT total FROM public.erp_sale_totals(s)) = 0.30, 'Round each 0.145 line to 0.15 before summing';
   h := public.erp_sale_snapshot(s);

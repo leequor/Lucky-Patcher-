@@ -109,6 +109,20 @@ test("read routes keep literal search text, page boundaries and explicit snapsho
   assert.deepEqual(state.calls.at(-1), { name: "erp_sale_snapshot", args: { p_saleno: "S000001", p_detail_status: "active" } });
 });
 
+test("create and edit reject fractional counted items before any database call", async () => {
+  const create = await actualModule("../app/api/sales/[id]/details/route.js");
+  const edit = await actualModule("../app/api/sales/[id]/details/[detailId]/route.js");
+  for (const quantity of ["1.2", "1.00001", "0.000009", "0.5", "0", "-1", "1e2"]) {
+    for (const [handler, method] of [[create.POST, "POST"], [edit.PATCH, "PATCH"]]) {
+      reset();
+      const response = await handler(request("/S000001/details", method, { productCode: "P001", quantity }), ctx);
+      assert.equal(response.status, 422, quantity);
+      assert.match((await response.json()).errors.quantity, /whole-number/);
+      assert.equal(state.calls.length, 0, "Invalid quantity must never reach the mutation RPC");
+    }
+  }
+});
+
 test("access uses authoritative database rights even if legacy profile logic grants access", async () => {
   reset(); const access = await actualModule("../app/lib/sales-access.js");
   state.data = { rights: { view: true, add: false, detailEdit: false }, canSeeDeleted: false };

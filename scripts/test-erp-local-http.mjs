@@ -8,6 +8,7 @@
 // an uncertain mutation. Dispose of the entire isolated stack separately.
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { copyFile, lstat, mkdir, readFile, readdir, realpath, rename, symlink, writeFile } from 'node:fs/promises';
+import { readdirSync, readFileSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual as same } from 'node:util';
@@ -353,7 +354,9 @@ const ledgerSql = `(SELECT coalesce(jsonb_agg(jsonb_build_object('version',versi
 export function buildLocalMigrationsSql(config, migrations) {
   need(/^hope-erp-http-(?:[0-9a-f]{32}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/.test(config.projectId), 'unique-local-project-id-required');
   const dbPort = port(config.dbPort);
-  need(migrations.length === 42, 'exact-42-migration-chain-required');
+  const directory = join(ROOT, 'supabase/migrations');
+  const currentFiles = readdirSync(directory).filter((name) => name.endsWith('.sql')).sort();
+  need(currentFiles.length > 0 && same(migrations.map((m) => m.file), currentFiles), 'exact-current-migration-chain-required');
   const quoted = (value) => {
     let tag = `$local_${hash(value).slice(0, 16)}$`;
     while (value.includes(tag)) tag = tag.replace(/\$$/, 'x$');
@@ -364,6 +367,7 @@ export function buildLocalMigrationsSql(config, migrations) {
     need(m.file === `${m.version}_${m.name}.sql` && /^\d{14}$/.test(m.version) && /^[a-z0-9_]+$/.test(m.name)
       && (index === 0 || migrations[index - 1].version < m.version), 'migration-inventory-invalid');
     need(typeof m.source === 'string' && Buffer.byteLength(m.source) === m.bytes && hash(m.source) === m.sha256, 'migration-source-bytes-mismatch');
+    need(hash(readFileSync(join(directory, m.file))) === m.sha256, 'migration-current-source-mismatch');
     return `${migrationStatements(m.source).map((statement) => `EXECUTE ${quoted(statement)};`).join('\n')}
   INSERT INTO supabase_migrations.schema_migrations(version,name,statements)
     VALUES (${lit(m.version)},${lit(m.name)},ARRAY[${quoted(m.source)}]::text[]);`;
@@ -391,7 +395,7 @@ BEGIN
   IF EXISTS(SELECT 1 FROM supabase_migrations.schema_migrations) THEN RAISE EXCEPTION 'LOCAL_HTTP_MIGRATION_LEDGER_NOT_EMPTY'; END IF;
   EXECUTE format('COMMENT ON DATABASE %I IS %L',current_database(),${lit(config.projectId)});
   ${apply}
-  IF (SELECT count(*) FROM supabase_migrations.schema_migrations) <> 42
+  IF (SELECT count(*) FROM supabase_migrations.schema_migrations) <> ${migrations.length}
     OR ${ledgerSql} IS DISTINCT FROM ${quoted(JSON.stringify(expected))}::jsonb
   THEN RAISE EXCEPTION 'LOCAL_HTTP_MIGRATION_LEDGER_MISMATCH'; END IF;
   IF ${fixtureTables.map((table) => `EXISTS(SELECT 1 FROM ${table})`).join(' OR ')}

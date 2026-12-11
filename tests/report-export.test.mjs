@@ -27,14 +27,16 @@ function text(node) {
 }
 
 function fixturePage(url, total = 205, extra = {}) {
-  const { report, filters } = query.parseReportQuery(new URL(url, "https://erp.test").searchParams);
+  const params = new URL(url, "https://erp.test").searchParams;
+  const { report, filters } = query.parseReportQuery(params);
+  const exporting = params.get("export") === "all";
   if (report.ranking) total = Math.min(total, filters.limit);
-  const offset = report.ranking ? 0 : (filters.page - 1) * filters.pageSize;
+  const offset = report.ranking || exporting ? 0 : (filters.page - 1) * filters.pageSize;
   return {
     report: report.id, title: report.title, filters, total,
     generatedAt: "2026-12-11T12:00:00Z", sourceDate: "2026-12-11", salaryVisible: false,
     employee: report.employee ? { id: filters.employeeId, code: filters.employeeId, name: "Ada Lovelace" } : null,
-    rows: Array.from({ length: Math.max(0, Math.min(report.ranking ? filters.limit : filters.pageSize, total - offset)) }, (_, index) => ({
+    rows: Array.from({ length: Math.max(0, Math.min(exporting ? total : report.ranking ? filters.limit : filters.pageSize, total - offset)) }, (_, index) => ({
       id: `row-${offset + index}`, code: `P${offset + index}`, description: `Product ${offset + index}`, unit: "pc", unitPrice: "0.10",
       employeeCode: `E${offset + index}`, firstName: "Ada", lastName: `Person ${offset + index}`, effectiveDate: "2026-01-01", jobTitle: `Job ${offset + index}`, departmentName: "Operations", action: "initial", revenue: "0.10", total: "0.10",
     })),
@@ -110,13 +112,13 @@ async function mountReport({ fetchReport = (url) => Response.json(fixturePage(ur
   return ui;
 }
 
-test("print waits for every page and commits a complete print-only report before opening the dialog", async () => {
+test("print waits for the snapshot and commits a complete print-only report before opening the dialog", async () => {
   const second = deferred();
-  const ui = await mountReport({ fetchReport: (url) => new URL(url, "https://erp.test").searchParams.get("page") === "2" ? second.promise : Response.json(fixturePage(url)) });
+  const ui = await mountReport({ fetchReport: (url) => new URL(url, "https://erp.test").searchParams.has("export") ? second.promise : Response.json(fixturePage(url)) });
   const pending = ui.button("Print / Save as PDF").props.onClick();
   await ui.flush();
   assert.equal(ui.prints.length, 0, "Never print the displayed page while remaining rows are loading");
-  second.resolve(Response.json(fixturePage("/api/reports?report=products&page=2")));
+  second.resolve(Response.json(fixturePage("/api/reports?report=products&export=all")));
   await pending;
   await ui.flush();
   assert.equal(ui.prints.length, 0, "Wait until the print-only DOM has committed");
@@ -132,7 +134,7 @@ test("print waits for every page and commits a complete print-only report before
   ui.unmount();
 });
 
-test("export starts at page one, freezes every filter, preserves metadata/decimals and fetches sequentially", async () => {
+test("export freezes every filter and preserves snapshot metadata and decimals in one call", async () => {
   const input = { report: "employee-history", startDate: "2026-01-01", endDate: "2026-12-11", limit: 7, employeeId: "E901", page: 3, pageSize: 25 };
   const controller = new AbortController();
   const requests = [];
@@ -155,7 +157,7 @@ test("export starts at page one, freezes every filter, preserves metadata/decima
   assert.equal(complete.salaryVisible, true);
   assert.equal(complete.sourceDate, "2026-12-11");
   assert.equal(complete.generatedAt, "2026-12-11T12:00:00Z");
-  assert.deepEqual(requests.map(([params]) => params.get("page")), ["1", "2", "3"]);
+  assert.deepEqual(requests.map(([params]) => params.get("page")), ["1"]);
   for (const [params, init] of requests) {
     assert.equal(params.get("report"), "employee-history");
     assert.equal(params.get("startDate"), "2026-01-01");
@@ -169,14 +171,32 @@ test("export starts at page one, freezes every filter, preserves metadata/decima
   }
 });
 
-test("empty, exact-boundary and Top N reports stop without requesting an extra page", async () => {
+test("export sends one snapshot request instead of separate offset-page statements", async () => {
+  const requests = [];
+  const result = await loadReportExport({
+    query: { report: "products", page: 4, pageSize: 25 }, token: "test",
+    fetchImpl: async (url, init) => {
+      requests.push([new URL(url, "https://erp.test").searchParams, init]);
+      return Response.json({ ...fixturePage(url, 205), rows: Array.from({ length: 205 }, (_, index) => ({ id: `stable-${index}` })) });
+    },
+  });
+  assert.equal(requests.length, 1, "Concurrent same-count changes cannot shift later offset requests");
+  assert.equal(requests[0][0].get("export"), "all");
+  assert.equal(requests[0][0].get("page"), "1");
+  assert.equal(requests[0][0].get("pageSize"), "100");
+  assert.equal(requests[0][1].headers.Authorization, "Bearer test");
+  assert.equal(result.rows.length, 205);
+  assert.equal(result.rows[204].id, "stable-204");
+});
+
+test("empty, exact-boundary and Top N reports use one complete snapshot", async () => {
   for (const total of [0, 1, 100, 200, 205]) {
     let calls = 0;
     const result = await loadReportExport({ query: { report: "products" }, token: "test", fetchImpl: async (url) => {
       calls++; return Response.json(fixturePage(url, total));
     } });
     assert.equal(result.rows.length, total);
-    assert.equal(calls, Math.max(1, Math.ceil(total / 100)));
+    assert.equal(calls, 1);
   }
   for (const report of definitions.REPORTS.filter((item) => item.ranking)) {
     let calls = 0;
@@ -189,19 +209,16 @@ test("empty, exact-boundary and Top N reports stop without requesting an extra p
   }
 });
 
-test("invalid input, incomplete pages, duplicates and changing context fail without returning partial data", async () => {
+test("invalid input, incomplete snapshots, duplicates and wrong context never return partial data", async () => {
   await assert.rejects(loadReportExport({ query: { report: "employee-history" }, fetchImpl: () => assert.fail("Must validate before fetching") }), /Select an employee/);
   const changes = [
     (data) => ({ ...data, total: 206 }),
-    (data) => ({ ...data, sourceDate: "2026-12-12" }),
-    (data) => ({ ...data, salaryVisible: true }),
-    (data) => ({ ...data, employee: { ...data.employee, name: "Other employee" } }),
     (data) => ({ ...data, employee: { ...data.employee, id: "E902" } }),
     (data) => ({ ...data, report: "products" }),
     (data) => ({ ...data, filters: { ...data.filters, startDate: "2026-01-02" } }),
-    (data) => ({ ...data, filters: { ...data.filters, page: 1 } }),
+    (data) => ({ ...data, filters: { ...data.filters, page: 2 } }),
     (data) => ({ ...data, rows: data.rows.slice(1) }),
-    (data) => ({ ...data, rows: data.rows.map((row, index) => index === 0 ? { ...row, id: "row-0" } : row) }),
+    (data) => ({ ...data, rows: data.rows.map((row, index) => index === 1 ? { ...row, id: "row-0" } : row) }),
     (data) => ({ ...data, rows: [null, ...data.rows.slice(1)] }),
     (data) => ({ ...data, total: -1 }),
     (data) => ({ ...data, total: 10000001 }),
@@ -212,25 +229,26 @@ test("invalid input, incomplete pages, duplicates and changing context fail with
     await assert.rejects(loadReportExport({ query: { report: "employee-history", employeeId: "E901", startDate: "2026-01-01" }, token: "test", fetchImpl: async (url) => {
       calls++;
       const data = fixturePage(url);
-      return Response.json(calls === 2 ? change(data) : data);
+      return Response.json(change(data));
     } }), /Generate the report again|complete report could not be verified/);
-    assert.equal(calls, 2);
+    assert.equal(calls, 1);
   }
 });
 
-test("permission revocation, session expiry, HTTP, network and malformed JSON errors stop pagination", async () => {
+test("permission revocation, session expiry, HTTP, network and malformed JSON fail without fallback pages", async () => {
   for (const [failure, expected] of [
     [() => Response.json({ error: "Denied" }, { status: 403 }), /access was denied.*administrator/],
     [() => Response.json({}, { status: 401 }), /session expired.*Sign in again/],
-    [() => Response.json({}, { status: 503 }), /page 2.*Retry/],
-    [() => { throw new Error("offline"); }, /page 2.*connection.*retry/],
-    [() => new Response("not JSON"), /page 2.*retry/],
+    [() => Response.json({}, { status: 413 }), /too large.*Narrow/],
+    [() => Response.json({}, { status: 503 }), /complete report.*Retry/],
+    [() => { throw new Error("offline"); }, /complete report.*connection.*retry/],
+    [() => new Response("not JSON"), /complete report.*retry/],
   ]) {
     let calls = 0;
     await assert.rejects(loadReportExport({ query: { report: "products" }, token: "test", fetchImpl: async (url) => {
-      return ++calls === 1 ? Response.json(fixturePage(url)) : failure();
+      calls++; return failure();
     } }), expected);
-    assert.equal(calls, 2);
+    assert.equal(calls, 1);
   }
 });
 
@@ -255,11 +273,9 @@ test("abort is checked before fetch and after responses/json even when the trans
 
 test("canceling an old export ignores its late failure and preserves a newer complete export", async () => {
   const oldPage = deferred();
-  let oldSignal, pageOnes = 0;
+  let oldSignal, exports = 0;
   const ui = await mountReport({ fetchReport: (url, init) => {
-    const page = new URL(url, "https://erp.test").searchParams.get("page");
-    if (page === "1") pageOnes++;
-    if (page === "2" && pageOnes === 2) { oldSignal = init.signal; return oldPage.promise; }
+    if (new URL(url, "https://erp.test").searchParams.has("export") && ++exports === 1) { oldSignal = init.signal; return oldPage.promise; }
     return Response.json(fixturePage(url));
   } });
   const old = ui.button("Print / Save as PDF").props.onClick();
@@ -283,13 +299,13 @@ test("changing report/page or unmounting aborts stale export and cancels schedul
     const delayed = deferred();
     let signal;
     const ui = await mountReport({ rights: ["products", "top-sales"], fetchReport: (url, init) => {
-      if (new URL(url, "https://erp.test").searchParams.get("page") === "2") { signal = init.signal; return delayed.promise; }
+      if (new URL(url, "https://erp.test").searchParams.has("export")) { signal = init.signal; return delayed.promise; }
       return Response.json(fixturePage(url));
     } });
     const pending = ui.button("Print / Save as PDF").props.onClick();
     await ui.flush();
     if (change === "before-print") {
-      delayed.resolve(Response.json(fixturePage("/api/reports?report=products&page=2")));
+      delayed.resolve(Response.json(fixturePage("/api/reports?report=products&export=all")));
       await pending; await ui.flush();
     }
     if (change === "before-print" || change === "report") {
@@ -332,14 +348,14 @@ test("editing applied date or employee filters cancels preparation and requires 
   }
 });
 
-test("printing from a later displayed page still fetches all rows starting at page one", async () => {
+test("printing from a later displayed page still requests one complete export", async () => {
   const ui = await mountReport();
   ui.button("Next page").props.onClick(); await ui.flush();
   assert.match(text(ui.render()), /100 of 205 records · Page 2/);
   const before = ui.requests.length;
   await ui.button("Print / Save as PDF").props.onClick();
   await ui.flush(); ui.paint();
-  assert.deepEqual(ui.requests.slice(before).map(([url]) => new URL(url, "https://erp.test").searchParams.get("page")), ["1", "2", "3"]);
+  assert.deepEqual(ui.requests.slice(before).map(([url]) => new URL(url, "https://erp.test").searchParams.get("export")), ["all"]);
   assert.match(text(ui.prints[0]), /Product 0/);
   assert.match(text(ui.prints[0]), /Product 204/);
   ui.unmount();
@@ -347,12 +363,12 @@ test("printing from a later displayed page still fetches all rows starting at pa
 
 test("failed preparation clears partial print state, explains retry and permits a fresh attempt", async () => {
   let fail = true;
-  const ui = await mountReport({ fetchReport: (url) => fail && new URL(url, "https://erp.test").searchParams.get("page") === "2"
+  const ui = await mountReport({ fetchReport: (url) => fail && new URL(url, "https://erp.test").searchParams.has("export")
     ? Response.json({}, { status: 503 }) : Response.json(fixturePage(url)) });
   await ui.button("Print / Save as PDF").props.onClick();
   await ui.flush(); ui.paint();
   assert.equal(ui.prints.length, 0);
-  assert.match(text(ui.find((node) => node.props.role === "alert")), /page 2.*Retry/);
+  assert.match(text(ui.find((node) => node.props.role === "alert")), /complete report.*Retry/);
   assert.equal(nodes(ui.find((node) => hasClass(node, "report-export"))).some((node) => node.type === "table"), false);
   assert.equal(ui.button("Print / Save as PDF").props.disabled, false);
   fail = false;

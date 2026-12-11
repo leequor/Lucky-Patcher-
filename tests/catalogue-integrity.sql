@@ -54,10 +54,11 @@ BEGIN
     PERFORM public.erp_catalogue_price_write('add','CATQA1',NULL,'1',v_date);
     RAISE EXCEPTION 'Duplicate day was accepted.';
   EXCEPTION WHEN unique_violation THEN NULL; END;
-  BEGIN
-    PERFORM public.soft_delete_product('CATQA1');
-    RAISE EXCEPTION 'Active prices did not block parent deletion.';
-  EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+  ASSERT (public.soft_delete_product('CATQA1')->>'success')::boolean,
+    'Product archive must preserve existing price history without blocking';
+  ASSERT EXISTS (SELECT 1 FROM public.pricehist WHERE prodcode='CATQA1' AND NOT is_deleted),
+    'Archive deleted existing prices';
+  ASSERT (public.restore_product('CATQA1')->>'success')::boolean;
   PERFORM public.erp_catalogue_price_write('delete','CATQA1',v_date);
   ASSERT (SELECT unitprice = 0 FROM public.get_product_price_as_of('CATQA1',CURRENT_DATE));
   v_result := public.erp_catalogue_list('price',p_status := 'deleted',p_parent := 'CATQA1');

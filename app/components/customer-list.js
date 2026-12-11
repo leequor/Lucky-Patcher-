@@ -196,6 +196,17 @@ export default function CustomerList() {
     });
   }
 
+  function findExistingCustomer(code) {
+    setActiveForm(null);
+    setSearchInput(code);
+    setPayTermsInput("");
+    setStatusInput("all");
+    setFilters({ search: code, payTerms: "", status: "all" });
+    setPage(1);
+    setActionError("");
+    setNotice("Review the existing customer and restore it if deleted to keep its history. Use a different code for a new customer.");
+  }
+
   async function confirmDelete() {
     if (!pendingDelete) return;
 
@@ -221,7 +232,7 @@ export default function CustomerList() {
       }
 
       setPendingDelete(null);
-      setNotice("Customer moved to deleted records.");
+      setNotice("Customer moved to deleted records. Its code stays reserved; an administrator can restore the original customer.");
       setReloadKey((current) => current + 1);
     } catch {
       setActionError("We couldn't reach the server. Check your connection and try again.");
@@ -331,6 +342,7 @@ export default function CustomerList() {
                 mode={activeForm.mode}
                 onAuthExpired={() => router.replace("/login")}
                 onCancel={() => setActiveForm(null)}
+                onFindExisting={rights?.metadata && rights?.restore ? findExistingCustomer : undefined}
                 onSuccess={(message) => {
                   setActiveForm(null);
                   setNotice(message);
@@ -547,7 +559,7 @@ export default function CustomerList() {
               Delete customer?
             </h2>
             <p className="mt-2 text-sm text-slate-600">
-              {pendingDelete.name} will be removed from active use but its history will be kept.
+              {pendingDelete.name} will be removed from active use. Its history and code will be kept so an administrator can restore the same customer.
             </p>
             {actionError && (
               <p className="mt-4 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
