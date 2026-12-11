@@ -249,6 +249,21 @@ seven explicit skips**,390 total/23 suites. Next15.5.29 production build
 task temporary directory. The earlier122-case sweep keeps its original build
 boundary; focused changed-path browser and live release checks are separate.
 
+Focused browser verification on the final `qqGUzH0v77Mi2N40vVwsS` build passed
+**4/4 cases**: normal recovery and initial setup at1440/390, each after a second
+tab signs in as B through the actual bundled SDK. The original A remains the
+only password-update/setup/sign-out target; fragments disappear before the form,
+manual setup verification/submission retries retain the original bearer, and B's
+shared stored session stays unchanged. All14 served assets matched disk, with
+zero unknown requests/page errors/unexpected console errors. The original two
+helper failures from accessing localStorage on about:blank remain retained;
+only the temporary helper origin guard was corrected. Auth/API transport is
+synthetic; this is not real inbox or global JWT-revocation proof. Browser and
+owned PID27828 were closed, with3210 clear. Primary independently checked the
+four result rows, all five source hashes and the result SHA-256
+`5f2957d992c4b686ec47c1477468e2e4b0cab7b09a5ecbf1dd42b0ffe00d659b`.
+Receipt: `hope-erp-final-auth-hr-delete-20261211/completed-auth-summary.json`.
+
 The final candidate passed exact-project/source metadata and ID-targeted app,
 connected-health and anonymous401 checks. The first temporary helper incorrectly
 expected a `dpl=` HTML marker; the actual new HTML contains none. Its stopped
