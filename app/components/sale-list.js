@@ -169,6 +169,7 @@ export default function SaleList() {
         if (!optionsResponse.ok) throw new Error(optionsResult.error || "Sales options could not be loaded.");
         setSales(salesResult.sales);
         setTotal(salesResult.total);
+        setPage((current) => Math.min(current, Math.max(1, Math.ceil((Number(salesResult.total) || 0) / SALE_PAGE_SIZE))));
         setCounts(salesResult.counts ?? null);
         setCustomers(optionsResult.customers);
         setSalespersons(optionsResult.salespersons);

@@ -122,6 +122,12 @@ for (const [module, singular, selectLabel, activeLabel, pageSize] of modules) {
     await finish(current, { active: 41, deleted: 7, all: 48 }, 7);
     assert.equal(state.total, 7, "Pagination changes with status while the search counts remain independent");
     assert.equal(labels().all, `${singular === "employee" ? "All records" : "All"} (48)`);
+    if (module === "sales") {
+      state.page = 2;
+      render();
+      await finish(requests.slice(-latest.length), { active: pageSize, deleted: 0, all: pageSize }, pageSize);
+      assert.equal(state.page, 1, "Removing the last sale on a page returns to the remaining last page");
+    }
     runInNewContext(`(${source.slice(searchChange.start, searchChange.end)})`, state)({ target: { value: "no match" } });
     render();
     await finish(requests.slice(-latest.length), { active: 0, deleted: 0, all: 0 }, 0);
