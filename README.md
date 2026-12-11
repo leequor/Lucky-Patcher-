@@ -494,4 +494,4 @@ and add/edit dated price dialogs with scheduled-price handling.
 ## Rules
 - Never commit keys, passwords, or .env files
 - Nobody approves their own PR
-<img width="498" height="333" alt="angry-cat-meme-cat" src="https://github.com/user-attachments/assets/8899ccef-9f30-4d45-81d4-affbd527bd0a" />
+
