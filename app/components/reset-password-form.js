@@ -26,6 +26,7 @@ export default function ResetPasswordForm() {
   const [setupToken, setSetupToken] = useState(null);
   const [setupAccessToken, setSetupAccessToken] = useState(null);
   const [retrySetupLink, setRetrySetupLink] = useState(null);
+  const [recoveryClient, setRecoveryClient] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -37,20 +38,6 @@ export default function ResetPasswordForm() {
       setNotice({
         type: "error",
         message: invalidLinkMessage,
-      });
-      setIsCheckingLink(false);
-      return () => {
-        active = false;
-      };
-    }
-
-    const supabase = getSupabaseClient();
-
-    if (!supabase) {
-      setNotice({
-        type: "error",
-        message:
-          "Password reset is temporarily unavailable. Please contact your administrator.",
       });
       setIsCheckingLink(false);
       return () => {
@@ -106,9 +93,23 @@ export default function ResetPasswordForm() {
       }
     }
 
-    verifyRecoverySession(recoveryUrl, supabase.auth)
+    async function checkRecovery() {
+      const client = await getSupabaseClient({ recoveryUrl });
+      if (!active) return null;
+      if (!client) {
+        setNotice({ type: "error", message: "Password reset is temporarily unavailable. Please contact your administrator." });
+        setIsCheckingLink(false);
+        return null;
+      }
+      recoveryUrlObject.hash = "";
+      window.history?.replaceState(window.history.state, "", recoveryUrlObject.pathname + recoveryUrlObject.search);
+      setRecoveryClient(client);
+      return verifyRecoverySession(recoveryUrl, client.auth);
+    }
+
+    checkRecovery()
       .then(async (valid) => {
-        if (!active) {
+        if (!active || valid === null) {
           return;
         }
 
@@ -169,7 +170,7 @@ export default function ResetPasswordForm() {
       return;
     }
 
-    const supabase = getSupabaseClient();
+    const supabase = recoveryClient;
     if (!supabase) {
       setNotice({
         type: "error",
