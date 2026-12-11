@@ -1,5 +1,26 @@
 # Findings & Decisions
 
+## Final application release — December 11,13:54 +08:00
+
+- Production alias independently maps to READY deployment `dpl_7GQN2Lqrx3wjwSWq9tXQiETkeoaZ`, source `e953bd7eb7ef6454ad406d87712f02cade55d1a1`. Six public responses, connected health, four headers and16 assets passed after one promotion. Database62 was already installed; no repeat migration apply.
+- Final Node run390total/383passed/0failed/7skipped and Next build `qqGUzH0v77Mi2N40vVwsS` passed. The122-case three-role/nine-workspace browser sweep retains its prior-build boundary; actual Sales pagination and recovery factory/form regressions cover the later corrections.
+- Recovery uses the captured original account's isolated memory SDK session for validation/update/sign-out and clears URL fragments before the form. Shared browser sessions remain separate. Author31/31 focused checks and independent final source review found no remaining defect; full real inbox acceptance remains separate.
+- The production candidate HTML has no `dpl=` asset marker. A temporary GET helper's marker assumption stopped before Auth; corrected exact-provider/source and ID-targeted GET checks passed. Alias mapping is independently verified through the provider, not inferred from HTML.
+- All67 published README image tags and48 previously applied migration byte sequences pass the final preservation check. Full ZIP mail/paid HTTP/automatic Git/human acceptance remains HOLD.
+
+## December 11 screenshot fixes — release follow-up
+
+- Saved custom SMTP is now enabled with required nonsecret fields; read-only receipt12:17SHA256 `89fc1078321ae0b5d2db313db43276bfdd90fd4ddf4cf0d3efadbe67fec3721b`. Owner reports registration resolved. No inferred inbox or full setup/recovery acceptance.
+- Current source closes whole quantities, reserved customer-code recovery, product stock/archive/status/restore, transient-session false sign-outs and precise employee-delete dependency messages. Final integrated Node run358passes/0failures/6skips and passing Next15.5.29build are local evidence.
+- Strict operator preservation found a compatibility issue before commit: redundant REVOKE on two replaced catalogue functions changes `pg_proc.proacl` while other preserved sections remain identical. Preserve those ACLs by leaving CREATE OR REPLACE privileges intact; keep REVOKE on new stock helpers. Only the unapplied inventory migration and its exact-source operator pin changed. Native operator proof, hosted54→60rollback/apply and matched production release remain explicit gates.
+
+## Current ZIP/PR disposition — 2026-12-11 08:39 +08:00
+
+- The authoritative archive, current PR metadata and deployed-source boundary were rechecked. The release register now distinguishes the historical 91-ID source map from current evidence: no original acceptance ID is treated as an unqualified PASS, while scoped receipts remain valid at their own boundaries.
+- Fresh repository verification is 291 pass / 0 fail / 7 explicit skips out of 298 tests. Application, migrations, package files and the deployed source commit have no diff; only the isolated HTTP tooling is newer than the deployed source.
+- The independent final review found no new authentication or data-safety blocker. The current source contains the required customer address/payment-term validation and typed sales search behavior; those earlier parity concerns are not open defects in this checkout.
+- Full acceptance remains blocked by actual confirmation/setup/recovery delivery, isolated paid HTTP execution, persistent Vercel Git routing, and genuine roster/teammate/ceremony/peer/qualified-PR evidence. No production payment, email, provider, merge or shutdown action occurred.
+
 ## Remaining prerequisites rechecked — 2026-12-11 07:46 +08:00
 
 - Current production deployment/source and alias remain READY: six expected runtime responses, connected Supabase health, four configured security headers and all 16 referenced assets verified at 07:41:24 +08:00. This public/provider check does not repeat authenticated workflows or data-preservation queries.

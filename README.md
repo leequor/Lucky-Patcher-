@@ -1,8 +1,17 @@
+# Hope Inc. ERP
+
+Permission-aware customer, product, people, sales, payment, reporting, and audit workspace built with Next.js, React, Tailwind CSS, and Supabase.
+
 ## Overview
 
 This repository contains the Hope Inc. ERP base application, built with Next.js App Router, JavaScript, Tailwind CSS, and Supabase.
 
-The application uses the `app/` directory for pages, layouts, and API routes, and `app/components/` for UI components. Database migration files are stored in `supabase/migrations/`. Use the Supabase CLI to track and apply migrations in order.
+Ordinary users need both an enabled module and its matching permission grants.
+Active Admin and Superadmin roles inherit module/action access; restoration is
+administrator-only. Only Superadmins approve registrations, manage elevated
+accounts and view the Audit Log. Backend and database checks enforce these rules.
+
+The application uses the `app/` directory for pages, layouts, and API routes, and `app/components/` for UI components. Database migration files are stored in `supabase/migrations/`. The authorized Hope target uses the reviewed exact-source cutover operators in `docs/erp/cutover.md`; stock `supabase db push` is not interchangeable with that preserved migration ledger.
 
 ## Prerequisites
 
@@ -14,7 +23,7 @@ The application uses the `app/` directory for pages, layouts, and API routes, an
 ## Environment Variables
 
 1. Copy `.env.example` to `.env.local` for local application development.
-2. Add the correct Supabase project URL and public client key provided by the team. Configure `SUPABASE_SERVICE_ROLE_KEY` on the server for user creation and administrator email changes, and `APP_URL` with the canonical deployed HTTPS origin for password setup links. Keep the service key out of browser variables and Git. Allow that origin's `/reset-password` URL in Supabase Auth.
+2. Add the correct Supabase project URL and public client key provided by the team. Configure `SUPABASE_SERVICE_ROLE_KEY` on the server for protected Auth administration such as administrator email changes, and `APP_URL` with the canonical deployed HTTPS origin for password setup links. Registration itself uses the public Auth signup endpoint. Keep the service key out of browser variables and Git. Allow that origin's `/reset-password` URL in Supabase Auth.
 3. Never commit real credentials or secret keys.
 
 The browser reads `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. These are public client configuration values. Keep `SUPABASE_SERVICE_ROLE_KEY` in the server environment only; never expose it through `NEXT_PUBLIC_*`, browser code or Git.
@@ -28,14 +37,28 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The home page checks the Supabase REST API and displays the connection status. The same check is available at `/api/health/supabase`.
+Open [http://localhost:3000](http://localhost:3000). The Supabase connectivity check is available at `/api/health/supabase`; its result depends on the configured local environment and is not a substitute for authenticated ERP acceptance.
 
-The registration page is available at `/register`. Registration collects a name and email only; it does not let the applicant choose a password. Every new account starts as `pending` with password setup required, and the response is identical whether or not the email already exists. A superadmin approves or disapproves pending registrations from the Users page (`POST /api/users/[id]`); approval issues a one-time password setup link, which a superadmin can resend (`PUT /api/users/[id]`) while the account is still awaiting setup. The applicant verifies the link and sets a password through `/api/users/setup/verify` and `/api/users/setup`, then signs in at `/login`. Pending, disapproved, and setup-incomplete accounts have no ERP access. Supabase email confirmation behavior depends on the project's Auth settings.
+The registration page is available at `/register`. Registration collects **first name, last name and email only**; applicants do not choose a password or role. Each name accepts 1–50 characters, with a combined limit of 100 characters including the separating space; overlong names are rejected rather than truncated. New accounts start `pending` with password setup required. The neutral `202` response is identical for an eligible new address and an existing address; **request accepted does not mean email delivered**. The current handler uses Supabase signup, so confirmation email and the later setup email are separate provider requests.
+
+A superadmin approves or disapproves registrations from Users (`POST /api/users/[id]`). Approval saves the decision, then reserves the one-time setup request before contacting Auth. The link is published only if the account identity, version and setup state still match. Known send rejections release the matching reservation; an uncertain send requires operator inspection before another attempt. A superadmin can resend (`PUT /api/users/[id]`) only while the approved account is still pending setup. Provider acceptance is reported as `setupEmailStatus: "accepted"`, not inbox delivery. The applicant verifies the link and installs a password through `/api/users/setup/verify` and `/api/users/setup` before signing in at `/login`. Pending, disapproved and setup-incomplete accounts have no ERP access.
+
+### Confirmation, setup and recovery email
+
+Configure a verified **custom SMTP sender** privately in Supabase Dashboard → Authentication → Email → SMTP settings: host, port, username, password, sender address and sender name. Verify the sender/domain with the provider, keep email confirmation enabled, set the canonical `APP_URL`, and allow `<app-origin>/reset-password` in Auth redirects. Never place SMTP credentials in this README, Git or public environment variables.
+
+Supabase's built-in sender currently allows **two emails per hour per project** across email-sending Auth endpoints and restricts recipients to the Supabase organization's authorized team addresses. ERP users are not automatically members of that organization. Upgrading the Supabase plan alone does not raise this built-in limit. Configure custom SMTP and check the effective Auth email rate limit and provider allowance; setup/recovery requests also have a default 60-second per-user cooldown. See [Supabase SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp) and [Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits), checked December 11, 2026.
+
+The application surfaces sender restrictions and `429` limits without automatic resend loops. Approval can be saved while email fails; inspect Auth/provider logs and inbox/spam before an explicit resend. The December 11, 12:17 +08:00 read-only inspection confirms custom SMTP enabled with the required nonsecret settings present; the owner subsequently reported registration resolved. Full confirmation/setup/recovery inbox acceptance remains separate. The default **two-emails-per-hour limit is unrelated to the app's one-hour setup-token expiry**. Follow the [release evidence register](docs/erp/release-evidence.md) for current delivery status.
 
 
 Users with the `customers.view` right can open the Customers page from the dashboard. The list defaults to active customers and supports searching by customer number, name, and address, payment-term filtering, and pagination. Active customer records are retrieved through the `customer_active` database view, which excludes soft-deleted records. Users need matching `customers.add`, `customers.edit`, `customers.delete`, or `customers.restore` rights to use those actions. The server checks permissions, while database policies control row access.
 
+Customer archiving preserves the original record and related history; **its code stays reserved**. `Active (0)` means no active records match the current filters. An authorized administrator can select **All records** or **Deleted**, search the code and **Restore** that same customer. **Find existing customer** clears stale filters for that lookup; a different customer needs a different code. The archive release removes linked-sales blockers, keeps historical financial report rows and permits collection of existing debt. New sales still require an active customer. Its verified database/runtime identities are recorded below.
+
 Users with the `products.view` right can open the Products page from the dashboard. The list defaults to active products and supports searching by product code and description, unit filtering, and pagination. Active product records are retrieved through the `product_active` database view, which excludes soft-deleted records. Current prices come from the latest non-deleted `pricehist` entry effective on or before today; products without a matching row show “No price set.” Deleted product records require the appropriate restore permission.
+
+Products support reversible archiving, explicit Active/Deleted status actions and restoration of the same product code. Archiving preserves stock, price history and sale lines. **RESTORED** identifies the last recorded restore action; it is not a third business status. **Stocks left** shows **Not counted** until an authorized administrator records a whole physical count with a reason. Subsequent counted sales allocate/release units atomically; stale counts and insufficient stock are rejected. These controls require the matching inventory migration and application release.
 
 Users with the `departments.view` right can open the Departments page from the dashboard. The module supports department code/name/description search, active and deleted status filters, pagination, and add/edit/delete/restore actions according to the matching department rights.
 
@@ -45,15 +68,21 @@ Users with the `employees.view` right can open the Employees page from the dashb
 
 The employee Job History panel records promotions, transfers, and initial assignments with an effective date, job, optional department, and salary. Matching `employees.history.view`, `employees.history.add`, `employees.history.edit`, and `employees.history.delete` rights control access to history actions.
 
+The archive release lets authorized administrators archive employees, jobs and departments independently of retained history and sales. Restore acts on the selected master only; individually deleted history remains deleted. **Separate** records an employment end date independently of archive status. Existing dates, amounts, linked login accounts and grants are preserved. New assignments require available employees/jobs/departments, and new sales require an available salesperson. HR employee rights alone do not grant access to login-account metadata. Its matching additive migrations are installed on the authorized target.
+
 Users with the `sales.view` right can open the Sales page from the dashboard. The page lists sales with transaction, customer, salesperson, and sale-date fields and supports transaction/customer-code search. Users with `sales.add` can create a new sale from customer and salesperson dropdowns; the database sequence generates the next `S000001`-style transaction number. The `20261204120000_create_sales_header.sql` migration creates the sale table, active view, indexes, Row Level Security policies, transaction-number function, and audit trigger.
 
 Reports require the `reports.view` right plus the right for each individual report: Top Customers (`reports.topCustomers`), Product Master List (`reports.productMaster`), Top Products (`reports.topProducts`), Active Employees (`reports.activeEmployees`), All Employees (`reports.allEmployees`), Employee Job History (`reports.empJobHistory`), and Top Sales (`reports.topSales`, which also covers the transaction and customer balance reports). Module view rights such as `products.view` or `employees.view` do not grant report access on their own. Both rights are enforced in the database by the protected report projections (`20261210182000_report_projections.sql`), not only in the API. Reports provide a browser Print / Save PDF action.
 
-The Sales details panel checks independent `sales.detail.view`, `sales.detail.add`, `sales.detail.edit`, and `sales.detail.delete` rights. Line items use a product dropdown, a positive decimal quantity (up to six decimal places, stored exactly), and a unit price resolved from dated product price history for the sale date. Each line extension is rounded to cents before totals are summed. Atomic database functions protect mutations and preserve uncertain payment attempts for an unchanged retry.
+The Sales details panel checks independent `sales.detail.view`, `sales.detail.add`, `sales.detail.edit`, and `sales.detail.delete` rights. New line items and quantity/product changes require a **positive whole-number quantity**; fractional items are rejected by shared API validation and the installed `20261211143000_whole_sale_quantities.sql` database trigger. That migration preserves existing historical quantities and totals. Unit price comes from dated product price history for the sale date; each line extension rounds to cents before totals are summed. Atomic database functions protect mutations and preserve uncertain payment attempts for an unchanged retry.
 
 The Sales payment panel records payments against a transaction for users with `sales.add`. Payments receive a unique receipt number and require a date, positive amount, method, and idempotency key; optional references are supported. The locked payment function rejects a date before the sale or an amount above the remaining balance, while replaying the same request returns its original receipt. Existing debt can still be collected after the salesperson leaves.
 
-Sales support active, deleted, and all status views. Users with `sales.delete` can soft-delete sales or sale line items, and users with `sales.restore` can restore them. The status and updated stamp are shown with lifecycle actions. The `20261207120000_add_sale_soft_delete_restore_rights.sql` migration grants update access to the delete and restore roles.
+Sales support active, deleted, and all status views. Users with `sales.delete` can soft-delete sales, while `sales.detail.delete` controls line-item deletion; the matching restore rights restore them. The status and updated stamp are shown with lifecycle actions. The `20261207120000_add_sale_soft_delete_restore_rights.sql` migration grants update access to the delete and restore roles.
+
+Recorded stamps/actions/actors are displayed only when their source exists. Legacy rows without that metadata show an empty marker (`—`); the UI does not invent a creator, action or modification timestamp from unrelated dates.
+
+Report export makes one authenticated `export=all` API request to the `STABLE` `erp_report_export` RPC from the installed `20261211142000_report_export_snapshot.sql`. All internal report pages share one database statement snapshot, retaining report, employee and salary permission checks and a 10,000,000-row cap. Normal screen pagination is unchanged; printing does not assemble independent browser snapshots. The release register records the matching runtime and bounded GET verification; earlier hosted PDF receipts retain their own source boundaries.
 
 Only superadmin users can open the Audit Log page. The viewer supports entity, action, and entity-ID search, paginated results, and expandable JSON change details. The `20261207130000_add_audit_log_superadmin_view.sql` migration grants superadmin read access to `audit_log`.
 
@@ -65,11 +94,11 @@ The database migration `20261122160000_customer_product_active_indexes.sql` crea
 - Product search indexes support product code and description searches.
 - Partial indexes exclude soft-deleted records.
 - The migration uses conditional extension and index creation so it can be safely replayed.
-- Query plans were checked using `EXPLAIN`. Customer name search used the trigram index. Product description search used a sequential scan because the table contained only 57 records, even though its supporting trigram index exists.
+- Query plans were checked using `EXPLAIN`. Customer name and product description searches used sequential scans on the small measured dataset, even though supporting indexes exist. This is a benchmark observation, not a claim that the indexes are ineffective at production scale.
 
 Users with the `products.price.view` right can expand a product's dated price history. The `products.price.add`, `products.price.edit`, and `products.price.delete` rights control price mutations independently of product edits. The `20261124180000_finish_customer_product_price_audit.sql` migration creates the current-price view, rejects duplicate active effective dates, and audits customer, product, and price-history changes with the acting user. Product creation and updates do not directly set prices; use dated price history instead.
 
-Users who forget their password can request a reset email at `/forgot-password` and choose a new password at `/reset-password`. In the Supabase dashboard, add the app's origin to the Auth redirect URL allow list; reset emails redirect to `<app-origin>/reset-password`. The reset form requires an active Supabase recovery session, so expired or already-used links must be requested again.
+Users who forget their password can request a reset email at `/forgot-password` and choose a new password at `/reset-password`. In the Supabase dashboard, add the app's origin to the Auth redirect URL allow list; reset emails redirect to `<app-origin>/reset-password`. The reset form requires an active Supabase recovery session, so expired or already-used links must be requested again. Recovery captures the original account in an isolated memory session and clears URL fragments before displaying the form; another tab's login cannot change the password-update or sign-out target. Its shared stored session stays separate.
 
 To create a production build and run it locally:
 
@@ -99,58 +128,49 @@ The script inserts:
 
 ### Running the Demo Seed
 
-1. Open the team's Supabase Dashboard.
-2. Navigate to SQL Editor.
-3. Open `supabase/seed.sql` from the repository.
-4. Copy the complete SQL script into a new SQL Editor query.
-5. Review the script and click Run.
+1. Create a **disposable local/test database** and rebuild it with the reviewed migration chain.
+2. Verify that its target is disposable and that the `D9001`–`D9005` customer codes and `DM9001`–`DM9005` product codes are not real records.
+3. Inspect `supabase/seed.sql`, its target schema, constraints and the database's current data before running it there.
+4. Run the SQL only on that confirmed disposable target, then read back the expected codes and prices. Keep seed execution separate from production acceptance.
 
-The seed script uses dedicated demo record codes and
-`ON CONFLICT DO NOTHING` to prevent duplicate records.
-It can safely be executed multiple times.
+The seed uses dedicated demo record codes and `ON CONFLICT DO NOTHING` to skip existing keys. That makes compatible disposable replays repeatable; it does **not** establish target safety, identical existing values, authorization or compatibility with every database version. A colliding code can remain different from the example while related price inserts still target it. Do not run this seed through the shared production Dashboard or use it as the preserved-reference import operator.
 
 Expected demo records:
 - 5 customers
 - 5 products
 - 10 price history records
 
-The script does not delete or overwrite existing records.
+The script contains no delete or overwrite statements, but inserts can invoke database constraints and audit triggers. Production/reference data follows the separately reviewed [cutover runbook](docs/erp/cutover.md) and exact-target receipts.
+
+## Acceptance status
+
+The application is deployed and the repository contains scoped database, import, browser, PDF, and preservation evidence. Full acceptance of the supplied Hope ERP ZIP remains **HOLD** until real confirmation/setup/recovery email delivery, the isolated paid HTTP journey, persistent Vercel Git routing, and genuine teammate/roster/ceremony/peer acceptance are evidenced. See [the release evidence register](docs/erp/release-evidence.md) for the current boundaries; passing local or synthetic checks are not a substitute for those gates.
+
+![Evidence boundaries from references through local checks to hosted delivery and human records](docs/erp/release-evidence.svg)
+
+The final application is live at **https://patchwork-production.vercel.app**: source `e953bd7eb7ef6454ad406d87712f02cade55d1a1`, deployment `dpl_7GQN2Lqrx3wjwSWq9tXQiETkeoaZ`. It includes stock counts, product/customer/HR archive and restore, whole sale quantities, report snapshots, permission fixes, Sales pagination and recovery-account binding. The database has **50 exact ERP migration sources /62 ledger entries**; preservation checks retain the original/imported records and financial totals. Final local verification passed **383 tests / zero failures / seven explicit skips** and the production build. The separate122-case three-role browser sweep retains its earlier build boundary. Deployment identities and scoped runtime receipts are recorded in the release register.
 
 ## Database Migration Setup
 
-1. Authenticate with the Supabase CLI:
+For the authorized Hope target, use the reviewed cutover runbook rather than the generic Supabase migration commands:
 
    ```bash
-   npx supabase login
+   node scripts/erp-cutover.mjs --preflight
    ```
 
-2. Link the repository to the correct Supabase project:
+Run the reviewed rollback rehearsal first; it exercises transactional changes and rolls them back, so it is separate from the read-only preflight:
 
    ```bash
-   npx supabase link --project-ref YOUR_PROJECT_REF
+   node scripts/erp-cutover.mjs --dry-run
    ```
 
-   Replace `YOUR_PROJECT_REF` with the actual project reference provided by the team.
-
-3. Check the migration status:
+Apply only with the exact verified rollback receipt and the required operator authorization:
 
    ```bash
-   npm run db:migration:list
+   node scripts/erp-cutover.mjs --apply --receipt <exact-verified-receipt.json>
    ```
 
-4. Preview pending migration changes without applying them:
-
-   ```bash
-   npm run db:migrate:dry-run
-   ```
-
-5. After reviewing the pending migrations and obtaining approval to update the shared database, apply them:
-
-   ```bash
-   npm run db:migrate
-   ```
-
-   **Important:** Review migration scripts before applying them. Do not run destructive SQL against the shared database without approval.
+For the later reference-workflow and password-setup releases, use their dedicated operators and receipts described in `docs/erp/cutover.md`. Do not run `npm run db:migrate` against the shared Hope target; it bypasses the preserved-ledger safeguards.
 
 
 ## Migration Guidelines
@@ -158,23 +178,20 @@ The script does not delete or overwrite existing records.
 - Store migration scripts in `supabase/migrations/`.
 - Use unique timestamp-based filenames, such as `20261026120000_example_change.sql`.
 - Review migration SQL before applying it.
-- Do not run destructive SQL against the shared database without approval.
+- Use the exact-target operator and an independently reviewed receipt for shared-target changes.
 - Keep database schema creation and sample data in their assigned tasks.
 - Never commit passwords, service-role keys, or other secrets.
 
 
 ## UI/UX reference — Hope ERP
 
-Expand a section to view its screens. Click an image to view it full size.
+The expandable screens below are **historical design/mockup references**, retained with their original descriptions and images. Their field lists, navigation, approval roles, stamps and sample values describe the designs, not a claim that every depicted feature exists in the current source or deployed application. In particular, current registration uses separate first/last names, employee records are separate from login accounts, and actual report access follows the rights described above. Use the release register for implemented/tested/deployed evidence. Expand a section to view its screens; open an image to view it full size.
 
 <details>
 <summary><strong>UI/UX reference — Hope ERP</strong> (click to open)</summary>
 <br>
 
-Expand a section to view its screens. Click an image to view it full size.
-
 ### Overview
-Expand a section to view its screens. Click an image to view it full size.
 
 <details>
 <summary><strong>01 · Landing, roles & dashboard</strong> — 3 screens</summary>

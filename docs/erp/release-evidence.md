@@ -1,12 +1,288 @@
 # Hope ERP current release evidence
 
-**Refreshed application deployed and independently verified; database releases committed and confirmed at 42 sources / 54 ledger entries. Hosted demo/PDF, marked unpaid workflow and final preservation checks passed. Full acceptance: HOLD** for mail, isolated paid HTTP proof and human evidence. Coordinator session `ses_da066870effe3855FdKB31wul1`. The unchanged [historical acceptance map](acceptance-map.md) retains its exact citations and baseline findings. Its **91 IDs comprise 83 product assertions and eight grading rules**; all 91 receive dispositions below. The 120 workbook task cells remain separate process evidence.
+**Final application deployed; broader archives installed at50 exact sources /62 ledger entries. Full acceptance: HOLD** for complete mail lifecycle, isolated paid HTTP proof, persistent Git routing and human evidence. Continuation coordinator `ses_d9d1cfb2affeimrl1vPCffYjRe`. The unchanged [historical acceptance map](acceptance-map.md) retains its exact citations and baseline findings. Its **91 IDs comprise 83 product assertions and eight grading rules**; all 91 receive dispositions below. The 120 workbook task cells remain separate process evidence.
 
 ![Evidence boundaries from references through local checks to hosted delivery and human records](release-evidence.svg)
 
-Production **https://patchwork-production.vercel.app** now serves source **`5d6dcc4f49fc6a311dbc26cd620acb41839f7ced`**, deployment **`dpl_9Qbnsg4HSmTrbJCFRDSCiyXkRRSx`**. Auth source is committed as `64d46d7`, with immutable migration packaging in `9093a10`. Draft [PR #302](https://github.com/leequor/Lucky-Patcher-/pull/302) references [issue #301](https://github.com/leequor/Lucky-Patcher-/issues/301), remains open/draft, requires teammate review and has no auto-merge request. The historical register, per-ID dispositions, task-cell inventory and delivery snapshot below retain their **02:11:43 +08:00** baseline cutoff and old deployed source; dated follow-up evidence above them supersedes only the corresponding tested scope.
+Production **https://patchwork-production.vercel.app** serves source **`e953bd7eb7ef6454ad406d87712f02cade55d1a1`**, deployment **`dpl_7GQN2Lqrx3wjwSWq9tXQiETkeoaZ`**, independently confirmed through the promoted alias. The application source is published on `feat/erp-design-20261210`; later documentation commits do not change that deployment identity. Draft [PR #302](https://github.com/leequor/Lucky-Patcher-/pull/302) references [issue #301](https://github.com/leequor/Lucky-Patcher-/issues/301), remains open/draft, requires teammate review and has no auto-merge request. Historical sections retain their dated baseline and old deployed sources; later evidence supersedes only the corresponding tested scope.
 
 ## Interface and reference-parity verification
+
+### December 11 screenshot-fix release — deployed
+
+Continuation coordinator: `ses_d9d1cfb2affeimrl1vPCffYjRe`; the previous swarm's
+durable handoffs and completed receipts are retained. The six-migration
+screenshot-fix release below is live. The subsequent broader archive and final
+application releases have their own verification boundaries below.
+
+- Auth logs from the read-only project MCP confirmed email throttling and
+  separate session/refresh-token errors. An actual database query verified the
+  project API URL and `supabase_read_only_user` / `transaction_read_only=on`.
+  MCP connection is complete; it grants no write authorization.
+- Registration now maps sender restriction to 503 and provider throttling to
+  429, preserves neutral duplicate replies and makes all replies noncacheable.
+  Setup retries submit the password entered on that retry, including the real
+  unversioned provider `same_password` error shape. Combined names beyond the
+  100-character profile limit are rejected explicitly instead of truncated.
+- The shell, shared Auth error mapping and module loaders distinguish temporary
+  service errors from confirmed absence/revocation. Source and synthetic
+  regressions do not prove that every reported live sign-out had that cause.
+- Customer codes remain reserved after soft deletion; authorized recovery finds
+  and restores the original row. A later read-only observation found C000117
+  present and active; no customer mutation was made by this continuation.
+- Additive migrations isolate account metadata from HR-only readers, require
+  Sales view access for cross-module lookups, provide one-statement report
+  exports and reject new fractional sale quantities. Historical migration bytes
+  and existing fractional records remain preserved. API/UI tests reject `1.2`,
+  `1.00001` and `0.000009`; `1.2 × 199 = 238.80` remains the correct historical
+  calculation, not a rounding defect.
+- Product stock count, archive/status/restore and clearer employee dependency
+  errors are implemented. Unknown inventory remains unknown, rather than a
+  fabricated zero. Physical counts require an authorized administrator, version
+  and reason; counted sales allocate/release stock atomically. Archive retains
+  prices and historical sale lines. RESTORED is audit-backed last action, while
+  the business lifecycle remains Active/Deleted.
+
+At **12:17:40–42 +08:00**, a successful read-only exact-project configuration
+diff confirms custom SMTP enabled and required nonsecret sender fields present.
+Receipt `smtp-readiness-20261211T041740687Z.safe.json` has SHA-256
+`89fc1078321ae0b5d2db313db43276bfdd90fd4ddf4cf0d3efadbe67fec3721b`.
+The owner reported registration resolved. Password validity and the complete
+confirmation/setup/recovery inbox lifecycle remain unobserved by the agent;
+no agent email send or automatic resend occurred.
+
+The final integrated Node run records **364 total / 358 passed / zero failures /
+six explicit skips**, with Next.js15.5.29 production build
+`xppkdEHwK7NILhMIPWQKt` compiled successfully. The retained earlier338-test
+intermediate failure caught a missing in-progress stock helper and is superseded
+by these completed checks.
+
+Native PostgreSQL17.12 evidence covers the current48-migration chain, HR account
+isolation, Sales lookup prerequisites, report snapshot, whole quantities,
+inventory and employee deletion. The inventory concurrency receipt records
+**nine passing schedules**, including last-item protection, stale/opening counts,
+count-to-sale and crossed product edits; the crossed-edit regression has
+red/green/revert-red/final-green deadlock proof. All13 rollback fixture counts
+are zero and disposable clusters were removed. These are local synthetic data
+checks, not hosted payment or email acceptance.
+
+Rendered browser checks have **24 unique passing functional scenarios** at
+1440/390 in light/dark:20 retained initial-build cases plus four modal-focus
+cases rerun on the corrected build, with clean request/console boundaries.
+Auth/API are synthetic; this is not a full24-case rerun on the final build.
+Independent review matched the latest source and served-asset hashes.
+
+The follow-up operator's failed locked rollback rehearsal revealed a routine
+privilege change in the unapplied inventory migration. The correction removes
+only the redundant REVOKE on two existing catalogue helpers; their exact
+privileges remain bound by the preservation check. New stock helpers remain
+private. Historical migration files are unchanged. The actual corrected
+PostgreSQL17.12 operator proof passed **12 checks and four committed drift
+cases**, preserving existing rows, all54 old ledger entries and exact grants.
+Receipt SHA-256:
+`dc20f4db959d90e9dcdd6f63c28092208ad5700a04f87732ea503f4c6b279c14`.
+The hosted rollback at **12:34:38 +08:00** is `rolled-back-verified`, with
+receipt SHA-256
+`35454e4c149af1ad6b57cf3024edcbca33891e382e6735837aeca9113b460c38`.
+A separate fresh preflight matches that exact54-entry baseline. The shell
+returned exit1 without visible output even though the operator saved and
+verified its receipt; no uncertain transaction was retried. Hosted apply and
+the production alias switch were completed in the later receipts below.
+
+The final current-source inventory fixture also passed on PostgreSQL17.12,
+with all48 source hashes and all13 zero rollback counts verified. It confirms
+unchanged stock, prices, sale lines, prior audits and four financial report
+outputs across product archive, and the existing active-only Top Products
+behavior across archive/restore. Receipt SHA-256:
+`f1c6e11b0b6d0948ddf49c93bfb6082b000aa81976b0e47bc63c3b975384fa32`.
+
+All **177 PRs plus issue301** now have the reviewed sprint labels/milestones.
+Independent primary readback confirms zero failures,179 additive labels and74
+milestone changes; titles, bodies, states, heads and prior labels were preserved.
+PR97 retains Sprint2 plus its cross-sprint label. The six integration targets
+use [Cross-sprint / Integration](https://github.com/leequor/Lucky-Patcher-/milestone/5).
+No PR merge or review approval was performed.
+
+The hosted54→60 upgrade is **committed-verified**, preserving all36 locked
+table fingerprints and all prior ledger sources. Receipt
+`hope-erp-cutover/followup-A09J2a/receipt.json` has SHA-256
+`9478d3e9606d9a1ad52df2fb2fa14123f17c44ab365983d47801568ce48c1101`.
+Its immediately preceding rollback rehearsal `followup-LqfG7p` has SHA-256
+`72e43559da9b0975a3f7673aa4f35dc378726d1d0a1684fb10f2e459129ec084`.
+Fresh read-only preflight `followup-FBin1d` confirms60 entries. Three earlier
+attempts stopped before transaction submission because legitimate live activity
+changed fingerprints; no uncertain schema write was retried.
+
+The promoted application passed six public/runtime responses, connected database
+health, four security headers and16 static assets. A separate real demo run
+records25 checks/36 requests and three marked-demo password logins, followed by
+GET-only ERP reads. Current ordinary demo grants deny Products/report export
+and permit Employees. The original helper's hardcoded product/privacy expectation
+failed; that receipt is retained. The corrected helper checked actual saved
+permissions without changing them. Denied product responses do not exercise
+product-row metadata privacy. All nine authorized report exports passed with
+private/no-store responses. No business/payment, permission or owner-credential
+write occurred.
+
+Fresh live Products screenshots were captured at1440/390 and an Archive dialog
+opened then cancelled: one marked-demo Admin login,44GETs, zero business writes,
+redirects or page errors. Provenance SHA-256
+`d0d7c142f60cebbfcc6f593b078018c42218c9e1f9353db7962759ee3da45e5f`.
+These images show the deployed interface; they do not establish a new archive.
+
+An additional bounded GET-only inventory found one already-restored product and
+captured its visible **Last action: RESTORED** label on the live site. All60
+products were read across two pages, with one restored and one deleted record;
+no production business data changed. Provenance SHA-256
+`167771abddf0088515f957e68e1b9607c31a5dc16cc41fc3296b5aebbb405d76`.
+The separate local fixture journey passed all four width/theme combinations,
+including reload persistence and preserved stock/prices; its API/Auth is synthetic.
+
+Fresh SELECT-only preservation at60 entries confirms all137 original rows,
+928 reference rows, reference revenue/paid/balance
+`688935.47 / 665326.58 / 23608.89`, the active owner, three active demos and four
+disabled/banned QA identities with no rights/enabled modules. Receipt
+`hope-erp-followup-preservation-AicOA6/receipt.json` SHA-256:
+`08e1a24fcf30f41a1d54c394c189fc432fbadda75e1641a9bc92d9912a4011a4`.
+
+### Broader reversible archives — database installed; final application release
+
+Additive150000/151000 sources let authorized administrators archive customers,
+employees, jobs and departments independently of retained children. Codes stay
+reserved; explicit restore retains dates, history, amounts and separate accounts.
+Financial reports retain archived customer/salesperson names, and authorized
+history reports retain archived employee history with the existing salary mask.
+Active employee master reports and new-entry selectors retain their prior scope.
+
+Native PostgreSQL17.12 reproduced both old blockers on the48-source baseline:
+customer `active_children` and employee `employee_has_job_history`. The first
+50-source run then exposed a real second blocker in the shared catalogue-parent
+trigger during collection of existing debt. A narrow stamp-only sale update
+exception compares unchanged business fields after excluding the generated
+compatibility employee alias and the existing audit-stamp fields; new/header/
+restore and other child mutations still require an active parent.
+
+Fresh50-source PostgreSQL17.12 execution passed all five affected fixtures:
+customer archives/debt/replay/overpayment, HR archives and reports, general HR,
+employee lifecycle and product inventory. All15 rollback counts are zero and
+port57939/its disposable cluster were cleaned up. Receipt
+`hope-erp-archives-R5iG02/result.json` SHA-256
+`c0dad3ac7769e68e80107e45201e74ac89766870f1a3c036d983a8752488ac66`.
+All50 migration and five fixture hashes independently match current source.
+The failed receipts remain retained. The later independent review, operator
+preservation/drift proof and hosted installation are recorded below.
+
+The final three-role additions passed12 actual shared-function/compiled-handler
+tests, covering inactive/setup/deleted/separated accounts, live grant reloads,
+module switches, HR/report/salary separation, Admin restrictions and Superadmin
+self-protection. Full Node suite:384 total /377 passed /0 failures /7 explicit
+skips. The new Next production build `RdJPWbYP_aJzww65oC4RT` passed.
+
+The final native operator proof passed12 checks/four committed drift negatives,
+preserving38 current row fingerprints, all60 old raw ledger rows, all relation/
+view/trigger/security contracts and every target routine contract. Exactly nine
+routine bodies/two additive ledger rows changed. Receipt
+`archive-operator-pg-YKeAPW/result.json` SHA-256
+`2a2bc3bf692891f969ef6a1cae95cdb310b5545da81e43f76961476700e813ff`.
+The expanded customer fixture separately passed with a different ordinary
+authorized cashier; actor identity, payment replay, overpayment, paid-sale and
+restore protections passed. Its receipt `hope-erp-archives-1wQ7na/result.json`
+SHA-256 `f7dd153c0d5590d15211aaf7396c9e8a0e06825443c31ccab239b57ce69fe96a`.
+Both native clusters were stopped and removed.
+
+The actual rendered entire-workspace sweep on build
+`RdJPWbYP_aJzww65oC4RT` records120 passes/two failures, then a focused four-case
+rerun resolved the two customer-filter failures. The strict `Status` label
+selector was wrong because the implicit label includes its options; runtime DOM
+verified the corrected combobox selector. Original failures/screenshots remain
+retained. These yield122 distinct resolved cases across User/Admin/Superadmin,
+1440/390, all nine workspace routes, navigation/direct-route restrictions,
+allowed empty/error states, reflow and console/network boundaries. Eight Admin
+archive cancel/restore cases cover four entities/two widths, with no child writes.
+Eleven HTML pages/24 served assets matched the local build. Browser/owned3210
+preview were closed and their listener removed. Auth/API are synthetic; this
+build predates the later Sales clamp and recovery account-binding fixes.
+
+The live three-demo GET sweep recorded130 passes/four helper expectation
+mismatches across140 requests. Offline review established that invalid
+`pageSize=5` correctly returns400 (Users accepts10/25/50), and employee report
+options use the `rows` envelope. These remain coverage gaps for valid elevated
+user-list rows and report-options row contents. No confirmed permission defect
+was found; no production business/account/grant/payment/mail write occurred.
+This run covers the earlier deployed60-entry source only.
+
+The entire-site source sweep found a Sales last-page issue: removing its only
+sale could leave Page2 of1. The actual-fetch regression reproduced it, then
+passed after clamping to the remaining page. The correction is committed as
+`7ab5872`; eight focused checks passed and independent source review found no
+remaining defect. The final rebuild includes this correction.
+
+The hosted archive release is **committed-verified62**. The independent reviewer
+cleared the exact `archive-9xHPlH` rollback receipt and executed one apply, with
+no retry or further Auth login. Committed receipt `archive-OlXPWI/receipt.json`
+SHA-256 `549768c3e798bca12d71ec72fb471101d331ade199219adabc367d5bb5f3c549`;
+fresh `archive-bCz1WI` preflight confirms already-applied62, unchanged38 full row
+fingerprints/security contracts and exactly nine changed bodies. Source hashes
+remain150000 `550567257fe180341a7fa9612164bb2114ae2586e640ded84db2843a2c07be3c`
+and151000 `a508e60d22b6b3a508091fc2dc3cde3437afa6c062798cc90564ca6665c01acf`.
+
+The source sweep also identified normal recovery using the shared SDK's current
+session after one-time link validation: a cross-tab account change could redirect
+the password update to that other signed-in account. Commit `e953bd7` binds
+verification, password updates and sign-out to the original account through an
+isolated in-memory SDK client. Original tokens are installed before URL-fragment
+cleanup; the original path, query and history state remain intact. Setup uses its
+captured original bearer, including explicit retries. Shared stored sessions stay
+separate; immediate revocation/removal of all existing access JWTs is not claimed.
+
+The actual factory/form regression first reproduced the old A-to-B account switch.
+The fragment-cleanup negative control then produced two failing cases. Final
+focused Auth checks passed31/31; independent review matched all three final
+source hashes and found no remaining defect. Final receipt SHA-256:
+`10a87b0493514b8b149132f43ed9b22ffc08cc1a35f0ca0e5ee3695b14506a7e`.
+It records the author's foreground execution; it is not a new raw runner log.
+
+The final integrated run on the frozen source passed **383 tests / zero failures /
+seven explicit skips**,390 total/23 suites. Next15.5.29 production build
+**`qqGUzH0v77Mi2N40vVwsS`** passed. Saved logs are
+`hope-erp-site-final-node.log` and `hope-erp-site-final-build.log` under the approved
+task temporary directory. The earlier122-case sweep keeps its original build
+boundary; focused changed-path browser and live release checks are separate.
+
+The final candidate passed exact-project/source metadata and ID-targeted app,
+connected-health and anonymous401 checks. The first temporary helper incorrectly
+expected a `dpl=` HTML marker; the actual new HTML contains none. Its stopped
+receipt is retained; the correction uses provider metadata and the explicit
+deployment ID. Promotion succeeded once. The independent public verifier then
+matched the alias through both provider mapping and inspect, and passed six
+responses, all four configured security headers and16 referenced assets.
+Receipt: `hope-erp-reference-final/promoted-veeZXj/deployment-verified.json`.
+This confirms production delivery, not complete mail/payment/human acceptance.
+
+The once-only postpromotion GET helper passed **11/11 checks** on that exact
+deployment: one marked-demo Superadmin login,11 HTTP requests and two provider
+metadata GETs, zero business writes. Valid Users pageSize10 returned10 rows
+including elevated roles; employee report options returned35 valid `rows`.
+Report/product/audit access matched current grants, product export returned all60
+rows and the selected employee-history export returned its two rows. Session
+rights/modules stayed unchanged. These close the corresponding Superadmin
+helper gaps; the Admin-specific elevated-row exclusion remains outside this
+follow-up. Receipt: `hope-erp-postpromotion-get-20261211.json`.
+
+The final postpromotion SELECT-only readback passed after that login: **137/137
+original rows across nine tables and all928 imported rows retained**;124 reference
+sales still reconcile to revenue/paid/balance
+`688935.47 / 665326.58 / 23608.89`. The database remains62 entries, the owner and
+three demos are active, all four old QA identities remain disabled/banned without
+rights/modules, and the identity guard is enabled. Receipt
+`hope-erp-followup-preservation-RU0Lef/receipt.json`, SHA-256
+`3a9bc5542f7f97991562aa18249ae1c1c70edb25450ea89d76cbf6384ca5cc8c`.
+
+The post62 SELECT-only preservation receipt
+`hope-erp-followup-preservation-0ao7lR/receipt.json` passed all137 original rows,
+928 imported rows, unchanged financial totals, active owner/three demos and
+four disabled/banned QA identities. SHA-256
+`179b39bd81e7105c263648ec3814c2ffe6155a9bc95f332b349337b1796b20f0`.
 
 | Key | Verified result | Boundary |
 |---|---|---|
@@ -363,7 +639,7 @@ Branch before relying on automatic deployments.
 
 | Area | Current boundary / concrete next action |
 |---|---|
-| Setup, confirmation and recovery mail | Custom SMTP is disabled in the recorded provider inspection. Configure the verified sender privately in [Supabase SMTP settings](https://supabase.com/dashboard/project/yzdkyfdbgjyzfupmsjbx/auth/smtp), then observe delivery and the normal register → confirm → approve → one-time setup → grant → login/recovery lifecycle. The reported John Wick setup email is not claimed delivered. |
+| Setup, confirmation and recovery mail | The December 11,12:17 read-only inspection confirms custom SMTP enabled with required nonsecret fields; the owner reports registration resolved. Observe the complete register → confirm → approve → one-time setup → grant → login/recovery inbox lifecycle before claiming full mail acceptance. The earlier disabled-SMTP observations remain historical. |
 | Paid HTTP journey | Complete the isolated real Auth → Next → PostgREST → PostgreSQL partial/full payment, replay, paid-lock and report journey when the local engine/images/capacity are available. Keep production payment writes prohibited. |
 | Automatic Git deployment | Direct production deployment works and GitHub CLI can read the repository/target branch. The latest Vercel project readback has no saved repository/production branch; Login Connection and Vercel GitHub App access remain unobserved. The owner must inspect Vercel Authentication settings, connect/repair GitHub if needed, grant repo access, connect the project and set/read back the Production Branch; see [deployment configuration](deployment-audit.md) and the dated readiness receipt above. |
 | Real team and release evidence | Independent teammate approval/merge, actual roster, ceremonies, private peer ratings, accountable demo/usability acceptance and 60+ rubric-qualified PR receipts require genuine human records. The owner’s refreshed personal browser access remains unobserved. |
@@ -374,6 +650,31 @@ No product-completion percentage, human score or full end-to-end acceptance is
 inferred from the passing bounded checks. The historical per-ID dispositions
 below remain the full 91-ID inventory; the dated results above supersede their
 corresponding tested scope.
+
+## Current ZIP/PR disposition
+
+The acceptance map is intentionally a historical source audit, so its `N`
+statuses are not rewritten in place. The following is the current disposition
+of those same 91 IDs against the dated receipts above. Product receipts prove
+only their stated subsets. Rubric-template preservation may pass narrowly
+without implying that real students, reviews, ceremonies or grades are complete.
+
+| IDs | Current disposition | Reason and evidence boundary |
+|---|---|---|
+| `B01-B07`, `A01-A07`, `U01-U06` | **PARTIAL**; `A03-A04` retain a **BLOCKED** mail-dependent gate | Real role/API/browser checks, owner activation, local rights and setup regressions cover bounded behavior. Normal confirmation/setup/recovery delivery, effective provider throttling, actual roster and every management/UI/REST combination remain unverified. |
+| `C01-C03`, `P01-P09` | **PARTIAL** | Local domain/rights/import checks, hosted reads, lifecycle receipts and report/PDF evidence cover selected paths. Full UI/API/REST edge matrices, every child guard, price restore/date case and disposable rebuild/runtime proof are not one completed acceptance run. |
+| `HR01-HR14` | **PARTIAL** | Hosted employee/report reads and local HR fixtures/index/concurrency checks exist, but the complete employee-master, separation/restore, history-restore, salary/privacy, account-link and backup/restore contract is not fully exercised through all live boundaries. |
+| `S01-S12` | **PARTIAL** | Read-only hosted API, local PostgreSQL concurrency, marked unpaid workflow and balance reconciliation cover important paths. The isolated real Auth → Next → PostgREST → PostgreSQL payment journey remains `NOT_RUN`, so full payment/write acceptance is open. |
+| `R01-R10`, `I01` | **PARTIAL** | The final hosted run includes all seven report types for Admin and Superadmin plus User employee history: 15 unchanged PDFs / 49 pages / 712 record occurrences passed separate strict offline verification. Preserve the original 98 browser passes / one offline-verifier failure and its closure. Every independent grant/filter permutation, paid cross-report/write reconciliation and the full audit-filter matrix are not established by that scoped run. |
+| `D01-D14` | **PARTIAL** | Current hosted50-source/62-entry schema, preservation, import/replay, ownership, concurrency, deployment and backup evidence is recorded. Local isolated paid HTTP runtime/schema compatibility remains `UNEXECUTED`; automatic Git routing remains unresolved. Historical53/54/60-entry receipts retain their dated scope. |
+| `W03`, `W05`, `W07`, `W08` | **PASS — template preservation only** | Exact per-role targets, formula, caps/penalties and example students/scores remain preserved. This verifies the supplied rubric, not actual grades, sprint credit or completed team ceremonies. |
+| `W01`, `W04`, `W06` | **PARTIAL** | Workbook structure and review/quality/demo/peer rules remain preserved; genuine roster, independent review credit and human scores remain unaccepted. |
+| `W02` | **BLOCKED** | Rubric-qualified PR evidence still requires substantive issue-linked changes, genuine teammate approval and merge receipts. Draft PR #302, labels, milestones and historical PR counts do not satisfy that gate. |
+
+The 120 original workbook task cells remain separate process evidence and are
+not converted into product passes. This section is a current release summary;
+the full citations, exact source IDs and historical `N` findings remain in
+[acceptance-map.md](acceptance-map.md).
 
 ## Historical evidence register and limits
 

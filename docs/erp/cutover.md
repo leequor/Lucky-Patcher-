@@ -189,3 +189,65 @@ requires a new read-only preflight and inspection of the retained artifacts;
 never retry a schema write blindly. This release changes no SMTP configuration
 and does not establish inbox delivery. Actual local and hosted outcomes belong
 in the release evidence after their commands finish.
+
+## Screenshot-fix release: 54 to 60 entries
+
+Use `scripts/erp-followup-upgrade.mjs` for the six additive sources dated
+`20261211140000` through `20261211145000`. Keep the existing 42 sources and
+54 ledger entries unchanged. The new release covers HR account isolation,
+Sales lookups, report export snapshots, whole sale quantities, product inventory
+and employee archive guards.
+
+```powershell
+node scripts/erp-followup-upgrade.mjs --preflight
+node scripts/erp-followup-upgrade.mjs --dry-run
+node scripts/erp-followup-upgrade.mjs --apply '<reviewed receipt.json>' '<reviewed SHA256>'
+```
+
+The operator binds the exact project, PostgreSQL version, source/helper hashes,
+catalogue contracts, permissions and every current table fingerprint. Apply
+requires the independently reviewed `rolled-back-verified` receipt and its
+SHA-256. The locked transaction refuses drift and confirms all 60 ledger entries
+with a fresh read. New stock tables start empty: existing products remain
+**Not counted** until an administrator records a physical count.
+
+If live account/setup activity changes the baseline before transaction assembly,
+inspect the saved read-only preflight, then obtain a fresh rollback receipt and
+review. If a transaction response is uncertain, inspect the actual ledger and
+retained artifacts before taking further action; never repeat a write blindly.
+Promote the matched application only after database confirmation. Record the
+provider/source/alias, protected reads and final preservation in
+[release evidence](release-evidence.md), alongside its
+[verification diagram](release-evidence.svg).
+
+## Broader reversible archive release: 60 to 62 entries
+
+Use `scripts/erp-archive-upgrade.mjs` for the two additive sources
+`20261211150000_hr_reversible_archive.sql` and
+`20261211151000_customer_reversible_archive.sql`. The48 already-applied sources
+and60 ledger rows remain unchanged. Only nine existing routine bodies may change;
+owners, identities, signatures, grants, tables, views, policies and triggers stay
+bound to the full catalogue snapshot. All38 current table fingerprints, including
+stock/allocation, Auth and reference tables, must match inside the locked transaction.
+
+```powershell
+node scripts/erp-archive-upgrade.mjs --preflight
+node scripts/erp-archive-upgrade.mjs --dry-run
+node scripts/erp-archive-upgrade.mjs --apply '<reviewed receipt.json>' '<reviewed SHA256>'
+```
+
+Apply requires the exact independently reviewed rollback receipt and digest, all50
+source hashes and six helper hashes, an unchanged fresh60-entry baseline and a
+fresh62-entry readback. Partial ledgers and uncertain results require read-only
+reconciliation; no automatic write retry is permitted. The release preserves
+existing child records and financial amounts. Existing debt remains collectible
+after customer archive; new sales/header changes still require active parents.
+Promote the matching application after verified database completion. Record the
+actual outcome in [release evidence](release-evidence.md).
+
+The December 11 authorized60→62 release is already installed and independently
+read back. Do not repeat its apply. The retained committed receipt is
+`archive-OlXPWI/receipt.json`, SHA-256
+`549768c3e798bca12d71ec72fb471101d331ade199219adabc367d5bb5f3c549`;
+`archive-bCz1WI` confirms the already-applied62-entry state. Follow the release
+register for the matching application deployment and later preservation reads.
