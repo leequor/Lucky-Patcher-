@@ -1,2 +1,6 @@
 
 project_id = "hope-inc-erp"
+
+[auth.email.template.recovery]
+subject = '{{ $p := printf "%s/reset-password?setup_token=" .SiteURL }}{{ if and (ge (len .RedirectTo) (len $p)) (eq (slice .RedirectTo 0 (len $p)) $p) }}Set password{{ else }}Reset password{{ end }} - Hope ERP'
+content_path = "./supabase/templates/recovery.html"

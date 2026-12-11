@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { formatStamp } from "../lib/business-time.mjs";
 import { DEFAULT_PAGE_SIZE } from "../lib/list-query.mjs";
 import { validateProductStockInput } from "../lib/product-stock-validation.mjs";
 import PriceHistory from "./price-history";
@@ -567,7 +568,7 @@ export default function ProductList() {
                           {rights?.metadata && <details className="record-details mt-2">
                             <summary className="cursor-pointer text-sm font-medium text-slate-600">Change details<span className="sr-only"> for {product.description}</span></summary>
                             <dl className="record-secondary mt-3 text-sm text-slate-600">
-                              <dt className="font-medium">Stamp</dt><dd className="break-words">{product.stamp || "—"}</dd>
+                              <dt className="font-medium">Stamp</dt><dd className="break-words">{formatStamp(product.stamp)}</dd>
                             </dl>
                           </details>}
                         </th>

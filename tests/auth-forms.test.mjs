@@ -16,6 +16,12 @@ const recoveryHref = "https://erp.test/reset-password#type=recovery&access_token
 const setupToken = "s".repeat(43);
 const setupHref = recoveryHref.replace("#", `?setup_token=${setupToken}#`);
 const registration = { "first-name": " Ada ", "last-name": " Lovelace ", email: " ada@example.test ", password: "ignored-password", "confirm-password": "ignored-password" };
+const pageSource = await readFile(new URL("../app/reset-password/page.js", import.meta.url), "utf8");
+const { code: pageCode } = await transform(pageSource, { filename: "page.js", jsc: { parser: { syntax: "ecmascript", jsx: true }, transform: { react: { runtime: "automatic" } }, target: "es2022" }, module: { type: "commonjs" } });
+const passwordPage = { exports: {} };
+new Function("require", "module", "exports", pageCode)(
+  (id) => id === "../components/auth-frame" ? "AuthFrame" : id === "../components/reset-password-form" ? "ResetPasswordForm" : require(id), passwordPage, passwordPage.exports,
+);
 
 function nodes(node) {
   if (Array.isArray(node)) return node.flatMap(nodes);
@@ -72,7 +78,7 @@ async function mount(name, options = {}) {
     requests, authCalls, redirects,
     setHref(href) { window.location.href = href; },
     get resets() { return resets; },
-    render() { cursor = 0; const tree = module.exports.default(); mounted = true; return tree; },
+    render() { cursor = 0; const tree = module.exports.default({ isInitialSetup: new URL(options.href || recoveryHref).searchParams.has("setup_token") }); mounted = true; return tree; },
     find(predicate) { return nodes(ui.render()).find(predicate); },
     async submit(fields) {
       const form = ui.find((node) => node.type === "form");
@@ -80,7 +86,7 @@ async function mount(name, options = {}) {
       await form.props.onSubmit({ preventDefault() {}, currentTarget: { fields, reset() { resets++; } } });
     },
   };
-  ui.render();
+  ui.initialTree = ui.render();
   effects.forEach((effect) => effect());
   await new Promise(setImmediate);
   return ui;
@@ -356,5 +362,77 @@ test("normal recovery keeps session validation and the direct update/sign-out fl
     const invalid = await mount("reset-password", { href });
     assert.equal(invalid.find((node) => node.type === "form"), undefined);
     assert.deepEqual(invalid.authCalls, []);
+  }
+});
+
+test("password page metadata and heading distinguish initial setup by query presence", async () => {
+  assert.equal(typeof passwordPage.exports.generateMetadata, "function", "The document title must follow the setup query");
+  for (const [query, heading, description] of [
+    [{}, "Reset password", /new password/],
+    [{ other: "setup_token" }, "Reset password", /new password/],
+    [{ setup_token: setupToken }, "Set password", /approved registration/],
+    [{ setup_token: "" }, "Set password", /approved registration/],
+    [{ setup_token: ["bad", setupToken] }, "Set password", /approved registration/],
+  ]) {
+    const searchParams = Promise.resolve(query);
+    const tree = await passwordPage.exports.default({ searchParams });
+    assert.equal(tree.props.title, heading);
+    assert.match(tree.props.description, description);
+    assert.equal(tree.props.children.props.isInitialSetup, heading === "Set password");
+    assert.deepEqual(await passwordPage.exports.generateMetadata({ searchParams }), { title: `${heading} | Hope Inc. ERP` });
+  }
+});
+
+test("setup and recovery keep their own checking, submit and submitting copy", async () => {
+  for (const [href, checking, action, submitting] of [
+    [setupHref, "Checking your setup link...", "Set password", "Setting password..."],
+    [recoveryHref, "Checking your reset link...", "Reset password", "Updating password..."],
+  ]) {
+    let finish;
+    const ui = await mount("reset-password", { href, fetch: (url) => url.includes("/verify") ? Response.json({ valid: true }) : new Promise((resolve) => { finish = resolve; }), auth: {
+      updateUser: () => new Promise((resolve) => { finish = resolve; }),
+    } });
+    assert.equal(text(ui.initialTree), checking);
+    const submitButton = () => ui.find((node) => node.type === "button" && node.props.type === "submit");
+    assert.equal(text(submitButton()), action);
+    const pending = ui.submit({ password: "new-password", "confirm-password": "new-password" });
+    assert.equal(text(submitButton()), submitting);
+    assert.equal(submitButton().props.disabled, true);
+    finish(href === setupHref ? Response.json({ profile: { account_status: "active" } }) : { error: null });
+    await pending;
+  }
+});
+
+test("invalid and unavailable setup links use setup guidance without sending users to recovery", async () => {
+  for (const options of [
+    { href: setupHref.replace(setupToken, "") },
+    { href: setupHref.split("#")[0] },
+    { href: setupHref, unconfigured: true },
+    { href: setupHref, fetch: () => Response.json({ valid: false }) },
+    { href: setupHref, fetch: () => { throw new Error("offline"); } },
+  ]) {
+    const ui = await mount("reset-password", options);
+    assert.equal(ui.find((node) => node.type === "form"), undefined);
+    const message = text(ui.find((node) => node.props.role === "alert"));
+    assert.match(message, /setup/i);
+    assert.doesNotMatch(message, /reset/i);
+    assert.equal(ui.find((node) => node.type === "a" && node.props.href === "/forgot-password"), undefined);
+    assert.equal(text(ui.find((node) => node.type === "a" && node.props.href === "/login")), "Back to sign in");
+  }
+  const recovery = await mount("reset-password", { href: recoveryHref.split("#")[0] });
+  assert.match(text(recovery.find((node) => node.props.role === "alert")), /reset link/);
+  assert.equal(text(recovery.find((node) => node.type === "a" && node.props.href === "/forgot-password")), "Request a new reset link");
+});
+
+test("setup submission and session-ending fallback errors keep set-password wording", async () => {
+  for (const [fetch, auth, message] of [
+    [(url) => url.includes("/verify") ? Response.json({ valid: true }) : Response.json({}, { status: 503 }), {}, /couldn't set your password.*setup link/],
+    [(url) => { if (url.includes("/verify")) return Response.json({ valid: true }); throw new Error("offline"); }, {}, /couldn't set your password.*connection/],
+    [() => Response.json({ valid: true }), { signOut: async () => ({ error: new Error("offline") }) }, /password was set.*couldn't end this session/],
+  ]) {
+    const ui = await mount("reset-password", { href: setupHref, fetch, auth });
+    await ui.submit({ password: "new-password", "confirm-password": "new-password" });
+    assert.match(text(ui.find((node) => node.props.role === "alert")), message);
+    assert.deepEqual(ui.redirects, []);
   }
 });

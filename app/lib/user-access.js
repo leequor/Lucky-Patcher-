@@ -36,7 +36,7 @@ export async function getUserSession(request, { allowInactive = false, moduleNam
         persistSession: false,
       },
       global: {
-        headers: { Authorization: `Bearer ${tokenMatch[1]}` },
+        headers: { Authorization: `Bearer ${tokenMatch[1]}`, Prefer: "timezone=Asia/Manila" },
       },
     });
   } catch (error) {

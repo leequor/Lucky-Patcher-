@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { formatStamp } from "../lib/business-time.mjs";
 import { JOB_PAGE_SIZE } from "../lib/job-query.mjs";
 import JobForm from "./job-form";
 import HrConfirmDialog from "./hr-confirm-dialog";
@@ -290,7 +291,7 @@ export default function JobList() {
                             <details className="mt-2 max-w-xs">
                               <summary className="cursor-pointer text-sm text-slate-600">Record details</summary>
                               <dl className="record-secondary mt-3 space-y-1 break-words text-sm text-slate-600">
-                                <div><dt className="font-medium">Stamp</dt><dd>{job.stamp || "—"}</dd></div>
+                                <div><dt className="font-medium">Stamp</dt><dd>{formatStamp(job.stamp)}</dd></div>
                               </dl>
                             </details>
                           </td>}

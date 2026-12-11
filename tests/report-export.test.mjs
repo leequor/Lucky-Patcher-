@@ -7,6 +7,7 @@ import * as definitions from "../app/lib/report-definitions.mjs";
 import * as query from "../app/lib/report-query.mjs";
 import * as presentation from "../app/lib/report-presentation.mjs";
 import { loadReportExport } from "../app/lib/report-export.mjs";
+import * as businessTime from "../app/lib/business-time.mjs";
 
 const require = createRequire(import.meta.url);
 const filename = "report-list.js";
@@ -85,6 +86,7 @@ async function mountReport({ fetchReport = (url) => Response.json(fixturePage(ur
     react: hooks, "next/link": "a", "next/navigation": { useRouter: () => router },
     "./supabase-client": { getSupabaseClient: () => ({ auth: { getSession: async () => ({ data: { session: { access_token: "test-token" } } }) } }) },
     "../lib/report-definitions.mjs": definitions, "../lib/report-query.mjs": query,
+    "../lib/business-time.mjs": businessTime,
     "../lib/report-presentation.mjs": presentation, "../lib/report-export.mjs": { loadReportExport: (input) => loadReportExport({ ...input, fetchImpl: fetch }) }, "./report-print.css": {},
   };
   const module = { exports: {} };

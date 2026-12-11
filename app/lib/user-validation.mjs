@@ -1,4 +1,5 @@
 import { ALL_RIGHT_CODES, MODULE_KEYS, canonicalRight, canManageTarget } from "./rights-registry.mjs";
+import { businessDate } from "./business-time.mjs";
 
 export const ACCOUNT_STATUSES = ["pending", "active", "blocked", "disapproved", "deleted", "separated"];
 export const USER_FIELDS = "id,name,email,role,account_status,created_at,is_deleted,separation_date,access_version,approved_at,password_setup_required,empno";
@@ -69,7 +70,7 @@ export function validateUserChange(actor, target, change) {
   if (change.account_status === "active" && target.password_setup_required) return "Complete the approved one-time password setup before activation.";
   if (change.account_status === "disapproved" && actor.role !== "superadmin") return "Only a superadmin can disapprove registrations.";
   if (actor.id === target.id && ((change.role && change.role !== target.role) || (change.account_status && change.account_status !== "active"))) return "You cannot demote or disable your own account.";
-  if (change.account_status === "active" && (target.is_deleted || target.separation_date && target.separation_date <= new Date().toISOString().slice(0, 10))) return "Restore the employee record or end the separation before activating this account.";
+  if (change.account_status === "active" && (target.is_deleted || target.separation_date && target.separation_date <= businessDate())) return "Restore the employee record or end the separation before activating this account.";
   return null;
 }
 

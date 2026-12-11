@@ -1,4 +1,5 @@
 import { saleCents, saleMoney } from "./sale-money.mjs";
+import { businessDate } from "./business-time.mjs";
 import { hasUnexpectedSaleFields, isValidSaleDate } from "./sale-validation.mjs";
 
 export const SALE_PAYMENT_METHODS = [
@@ -32,7 +33,7 @@ export function validateSalePaymentInput(input) {
 
   if (!isValidPaymentDate(paymentDate)) {
     errors.paymentDate = "Enter a valid payment date.";
-  } else if (paymentDate > new Date().toISOString().slice(0, 10)) {
+  } else if (paymentDate > businessDate()) {
     errors.paymentDate = "Payment date cannot be in the future.";
   }
   if (!/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(amountText)) {

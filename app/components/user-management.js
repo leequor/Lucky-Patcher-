@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { businessDate, formatTimestamp } from "../lib/business-time.mjs";
 import { ACCOUNT_STATUSES } from "../lib/user-validation.mjs";
 import { ACTION_RIGHTS, ALL_RIGHT_CODES, MODULE_KEYS, PERMISSION_GROUPS, canManageTarget } from "../lib/rights-registry.mjs";
 import { getSupabaseClient } from "./supabase-client";
@@ -108,7 +109,7 @@ function UserEditor({ detail, actor, opener, request, onClose, onSaved }) {
             </select>
           </label>
           <label className="grid gap-1 text-sm font-medium">Account status
-            <select className={control} value={status} onChange={(event) => setStatus(event.target.value)} disabled={!user || self || !["active", "blocked"].includes(user.account_status) || user?.is_deleted || !!user?.separation_date && user.separation_date <= new Date().toISOString().slice(0, 10)}>
+            <select className={control} value={status} onChange={(event) => setStatus(event.target.value)} disabled={!user || self || !["active", "blocked"].includes(user.account_status) || user?.is_deleted || !!user?.separation_date && user.separation_date <= businessDate()}>
               {(user && ["active", "blocked"].includes(user.account_status) ? ["active", "blocked"] : [status]).map((value) => <option key={value} value={value}>{value[0].toUpperCase() + value.slice(1)}</option>)}
             </select>
           </label>
@@ -123,7 +124,7 @@ function UserEditor({ detail, actor, opener, request, onClose, onSaved }) {
           <button type="button" className={`${button} mt-3`} disabled={busy || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)} onClick={saveEmail}>{emailReview ? "Confirm email change" : "Review email change"}</button>
         </div>}
         {self && <p className="text-sm text-slate-600">Your own role and account status are protected.</p>}
-        {user && (user.is_deleted || user.separation_date && user.separation_date <= new Date().toISOString().slice(0, 10)) && <p className="text-sm text-amber-800">Restore the employee record or end the separation in Human Resources before activating this account.</p>}
+        {user && (user.is_deleted || user.separation_date && user.separation_date <= businessDate()) && <p className="text-sm text-amber-800">Restore the employee record or end the separation in Human Resources before activating this account.</p>}
         {role === "user" ? <fieldset disabled={busy || !!review} className="space-y-3">
           <legend className="mb-2 font-semibold">Module & action access <span className="text-sm font-normal text-slate-500">{assignedCount} of 36 actions/reports</span></legend>
           <p className="text-sm text-slate-600">A disabled module denies all its actions. New users start without access.</p>
@@ -298,8 +299,8 @@ export default function UserManagement() {
                     <summary className="cursor-pointer text-sm text-slate-600">Account details<span className="sr-only"> for {user.email}</span></summary>
                     <dl className="record-secondary mt-3 grid gap-2 text-sm text-slate-600">
                       <div><dt className="font-medium">Linked employee</dt><dd>{user.empno || "—"}</dd></div>
-                      <div><dt className="font-medium">Registered</dt><dd>{user.created_at ? new Date(user.created_at).toLocaleString() : "—"}</dd></div>
-                      <div><dt className="font-medium">Approved</dt><dd>{user.approved_at ? new Date(user.approved_at).toLocaleString() : "—"}</dd></div>
+                      <div><dt className="font-medium">Registered</dt><dd>{formatTimestamp(user.created_at)}</dd></div>
+                      <div><dt className="font-medium">Approved</dt><dd>{formatTimestamp(user.approved_at)}</dd></div>
                       <div><dt className="font-medium">Password setup</dt><dd>{user.password_setup_required ? "Required" : "Not required"}</dd></div>
                     </dl>
                   </details>

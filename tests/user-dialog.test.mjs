@@ -5,6 +5,7 @@ import test from "node:test";
 import { transform } from "next/dist/build/swc/index.js";
 import * as rights from "../app/lib/rights-registry.mjs";
 import * as validation from "../app/lib/user-validation.mjs";
+import * as businessTime from "../app/lib/business-time.mjs";
 
 const require = createRequire(import.meta.url);
 const source = await readFile(new URL("../app/components/user-management.js", import.meta.url), "utf8");
@@ -33,7 +34,7 @@ function mount(kind, { connected = true, request = async () => ({}) } = {}) {
     useEffect(effect) { if (!mounted) effects.push(effect); },
     useLayoutEffect(effect) { if (!mounted) effects.push(effect); },
   };
-  const dependencies = { react: hooks, "next/link": "a", "next/navigation": {}, "./supabase-client": {}, "../lib/rights-registry.mjs": rights, "../lib/user-validation.mjs": validation };
+  const dependencies = { react: hooks, "next/link": "a", "next/navigation": {}, "./supabase-client": {}, "../lib/rights-registry.mjs": rights, "../lib/user-validation.mjs": validation, "../lib/business-time.mjs": businessTime };
   const module = { exports: {} };
   class FormData { get() { return user.email; } }
   new Function("require", "module", "exports", "FormData", `${code}\nmodule.exports.dialogs = { UserEditor, StatusConfirmation };`)(

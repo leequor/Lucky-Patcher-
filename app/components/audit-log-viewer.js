@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useState } from "react";
+import { formatTimestamp } from "../lib/business-time.mjs";
 import { AUDIT_ACTIONS, AUDIT_PAGE_SIZE } from "../lib/audit-query.mjs";
 import { getSupabaseClient } from "./supabase-client";
 
@@ -217,8 +218,7 @@ export default function AuditLogViewer() {
                         </th>
                         <td className="px-4 py-4 tabular-nums">
                           <time dateTime={entry.createdAt}>
-                            {new Date(entry.createdAt).toLocaleDateString()}
-                            <span className="record-secondary mt-1 block text-sm text-slate-600">{new Date(entry.createdAt).toLocaleTimeString()}</span>
+                            {formatTimestamp(entry.createdAt)}
                           </time>
                         </td>
                         <td className="max-w-xs break-words px-4 py-4">{entry.actorName || entry.actorId || "—"}</td>
@@ -238,7 +238,7 @@ export default function AuditLogViewer() {
                               <div><dt className="font-medium">Entity ID</dt><dd className="break-all">{entry.entityId}</dd></div>
                               <div><dt className="font-medium">Action</dt><dd className="break-words">{entry.action}</dd></div>
                               <div><dt className="font-medium">Actor ID</dt><dd className="break-all">{entry.actorId || "—"}</dd></div>
-                              <div><dt className="font-medium">Timestamp</dt><dd className="break-words">{entry.createdAt}</dd></div>
+                              <div><dt className="font-medium">Timestamp</dt><dd className="break-words">{formatTimestamp(entry.createdAt)}</dd></div>
                             </dl>
                             <h2 className="mb-3 text-sm font-semibold text-slate-900">Recorded change</h2>
                             <pre className="overflow-x-auto whitespace-pre-wrap break-words text-sm text-slate-700">{JSON.stringify(entry.details, null, 2)}</pre>

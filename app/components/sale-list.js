@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
+import { businessDate, formatTimestamp } from "../lib/business-time.mjs";
 import { SALE_PAGE_SIZE } from "../lib/sale-query.mjs";
 import { validateSaleDetailInput } from "../lib/sale-detail-validation.mjs";
 import { SALE_PAYMENT_METHODS } from "../lib/sale-payment-validation.mjs";
@@ -14,7 +15,7 @@ import { getSupabaseClient } from "./supabase-client";
 const EMPTY_SALE = {
   customerCode: "",
   salespersonId: "",
-  saleDate: new Date().toISOString().slice(0, 10),
+  saleDate: businessDate(),
 };
 
 const EMPTY_DETAIL = {
@@ -23,7 +24,7 @@ const EMPTY_DETAIL = {
 };
 
 const EMPTY_PAYMENT = {
-  paymentDate: new Date().toISOString().slice(0, 10),
+  paymentDate: businessDate(),
   amount: "",
   method: "cash",
   reference: "",
@@ -355,7 +356,7 @@ export default function SaleList() {
     setPaymentAttempt(pending);
     setPaymentValues(pending ? { ...pending, reference: pending.reference || "" } : {
       ...EMPTY_PAYMENT,
-      paymentDate: new Date().toISOString().slice(0, 10),
+      paymentDate: businessDate(),
     });
     setPaymentErrors({});
     setPaymentError("");
@@ -641,7 +642,7 @@ export default function SaleList() {
               setNotice("");
               setFormError("");
               setErrors({});
-              setFormValues({ ...EMPTY_SALE, saleDate: new Date().toISOString().slice(0, 10) });
+              setFormValues({ ...EMPTY_SALE, saleDate: businessDate() });
               setEditingSale(null);
               setIsFormOpen(true);
             }}
@@ -710,7 +711,7 @@ export default function SaleList() {
                   className={inputClass}
                   name="saleDate"
                   type="date"
-                  max={new Date().toISOString().slice(0, 10)}
+                  max={businessDate()}
                   disabled={Boolean(editingSale?.hasActiveDetails) && !rights?.detailEdit}
                   onChange={(event) =>
                     setFormValues((current) => ({ ...current, saleDate: event.target.value }))
@@ -850,7 +851,7 @@ export default function SaleList() {
                                     {rights?.metadata && <>
                                       <div><dt className="record-secondary text-slate-600">Record status</dt><dd className="mt-1">{sale.isDeleted ? "Deleted" : "Active"}</dd></div>
                                       <div><dt className="record-secondary text-slate-600">Last action / by</dt><dd className="mt-1 break-words">{sale.stampAction || "—"}<span className="record-secondary mt-1 block text-slate-600">{sale.stampActor || "—"}</span></dd></div>
-                                      <div><dt className="record-secondary text-slate-600">Updated</dt><dd className="mt-1">{sale.stamp ? new Date(sale.stamp).toLocaleString() : "—"}</dd></div>
+                                      <div><dt className="record-secondary text-slate-600">Updated</dt><dd className="mt-1">{formatTimestamp(sale.stamp)}</dd></div>
                                     </>}
                                   </dl>
                                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -969,7 +970,7 @@ export default function SaleList() {
                                                 <dl className="record-details mt-3 grid gap-2 text-sm">
                                                   <div><dt className="record-secondary text-slate-600">Last action</dt><dd>{detail.stampAction || "—"}</dd></div>
                                                   <div><dt className="record-secondary text-slate-600">Changed by</dt><dd className="break-words">{detail.stampActor || "—"}</dd></div>
-                                                  <div><dt className="record-secondary text-slate-600">Updated</dt><dd>{detail.stamp ? new Date(detail.stamp).toLocaleString() : "—"}</dd></div>
+                                                  <div><dt className="record-secondary text-slate-600">Updated</dt><dd>{formatTimestamp(detail.stamp)}</dd></div>
                                                 </dl>
                                               </details>}
                                             </th>
@@ -1058,7 +1059,7 @@ export default function SaleList() {
                                           onChange={(event) => changePaymentValue("paymentDate", event.target.value)}
                                           type="date"
                                           min={sale.saleDate}
-                                          max={new Date().toISOString().slice(0, 10)}
+                                          max={businessDate()}
                                           value={paymentValues.paymentDate}
                                         />
                                         {paymentFieldErrors.paymentDate && (
@@ -1161,7 +1162,7 @@ export default function SaleList() {
                                                   <dl className="record-secondary mt-3 grid gap-2 text-sm">
                                                     <div><dt>Last action</dt><dd>{payment.stampAction || "—"}</dd></div>
                                                     <div><dt>Changed by</dt><dd className="break-words">{payment.stampActor || "—"}</dd></div>
-                                                    <div><dt>Timestamp</dt><dd className="break-words">{payment.stamp || "—"}</dd></div>
+                                                    <div><dt>Timestamp</dt><dd className="break-words">{formatTimestamp(payment.stamp)}</dd></div>
                                                   </dl>
                                                 </details>}
                                               </th>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useState } from "react";
+import { formatStamp } from "../lib/business-time.mjs";
 import { EMPLOYEE_PAGE_SIZE } from "../lib/employee-query.mjs";
 import EmployeeForm from "./employee-form";
 import EmployeeJobHistory from "./employee-job-history";
@@ -309,7 +310,7 @@ export default function EmployeeList() {
                                 <div><dt className="font-medium">Birth date</dt><dd>{employee.birthdate || "—"}</dd></div>
                                 <div><dt className="font-medium">Hire date</dt><dd>{employee.service_date || "—"}</dd></div>
                                 <div><dt className="font-medium">Separation date</dt><dd>{employee.separation_date || "—"}</dd></div>
-                                {isAdmin && <div><dt className="font-medium">Stamp</dt><dd className="break-words">{employee.stamp || "—"}</dd></div>}
+                                {isAdmin && <div><dt className="font-medium">Stamp</dt><dd className="break-words">{formatStamp(employee.stamp)}</dd></div>}
                               </dl>
                             </details>
                           </th>

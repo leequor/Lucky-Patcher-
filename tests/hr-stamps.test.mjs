@@ -5,6 +5,7 @@ import test from "node:test";
 import { transform } from "next/dist/build/swc/index.js";
 import * as validation from "../app/lib/employee-job-history-validation.mjs";
 import * as query from "../app/lib/employee-query.mjs";
+import * as businessTime from "../app/lib/business-time.mjs";
 
 const require = createRequire(import.meta.url);
 const components = Object.fromEntries(await Promise.all(["employee-list", "employee-job-history"].map(async (name) => {
@@ -54,6 +55,7 @@ async function mount(name, props = {}, options = {}) {
   const imports = {
     react: hooks, "next/link": "a", "next/navigation": { useRouter: () => router },
     "../lib/employee-query.mjs": query, "../lib/employee-job-history-validation.mjs": validation,
+    "../lib/business-time.mjs": businessTime,
     "./hr-confirm-dialog": "confirm-dialog", "./employee-form": "employee-form", "./employee-job-history": "employee-history",
     "./supabase-client": { getSupabaseClient: () => ({ auth: { getSession: async () => ({ data: { session: { access_token: "test-session" } } }) } }) },
   };

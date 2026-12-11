@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { formatStamp } from "../lib/business-time.mjs";
 import { CUSTOMER_PAGE_SIZE } from "../lib/customer-query.mjs";
 import CustomerForm from "./customer-form";
 import { getSupabaseClient } from "./supabase-client";
@@ -445,7 +446,7 @@ export default function CustomerList() {
                             <summary className="cursor-pointer text-sm font-medium text-slate-600">Account details<span className="sr-only"> for {customer.name}</span></summary>
                             <dl className="record-secondary mt-3 space-y-2 text-sm text-slate-600">
                               <div><dt className="font-medium">Address</dt><dd className="whitespace-pre-line break-words">{customer.address || "—"}</dd></div>
-                              {rights?.metadata && <div><dt className="font-medium">Stamp</dt><dd className="break-words">{customer.stamp || "—"}</dd></div>}
+                              {rights?.metadata && <div><dt className="font-medium">Stamp</dt><dd className="break-words">{formatStamp(customer.stamp)}</dd></div>}
                             </dl>
                           </details>
                         </th>

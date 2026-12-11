@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { formatStamp } from "../lib/business-time.mjs";
 import { validatePriceInput } from "../lib/price-validation.mjs";
 
 function formatAmount(value) {
@@ -397,7 +398,7 @@ export default function PriceHistory({
                   {rights.metadata && <details className="record-details mt-2">
                     <summary className="cursor-pointer text-sm font-medium text-slate-600">Change details<span className="sr-only"> for price effective {price.effective_date}</span></summary>
                     <dl className="record-secondary mt-3 text-sm text-slate-600">
-                      <dt className="font-medium">Stamp</dt><dd className="break-words">{price.stamp || "—"}</dd>
+                      <dt className="font-medium">Stamp</dt><dd className="break-words">{formatStamp(price.stamp)}</dd>
                     </dl>
                   </details>}
                 </th>

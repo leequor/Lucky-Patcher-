@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import test from "node:test";
 import { transform } from "next/dist/build/swc/index.js";
+import * as businessTime from "../app/lib/business-time.mjs";
 
 const require = createRequire(import.meta.url);
 const modules = ["employee", "department", "job"];
@@ -40,6 +41,7 @@ async function mount(kind, { archived = false, canDelete = true, status = 200 } 
   const imports = {
     react: hooks, "next/link": "a", "next/navigation": { useRouter: () => router },
     [`../lib/${kind}-query.mjs`]: queries[kind],
+    "../lib/business-time.mjs": businessTime,
     [`./${kind}-form`]: "record-form", "./employee-job-history": "employee-history", "./hr-confirm-dialog": "confirm-dialog",
     "./supabase-client": { getSupabaseClient: () => ({ auth: { getSession: async () => ({ data: { session: { access_token: "synthetic-session" } } }) } }) },
   };

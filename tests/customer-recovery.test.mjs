@@ -5,6 +5,7 @@ import test from "node:test";
 import { transform } from "next/dist/build/swc/index.js";
 import * as validation from "../app/lib/customer-validation.mjs";
 import * as query from "../app/lib/customer-query.mjs";
+import * as businessTime from "../app/lib/business-time.mjs";
 import { buildAccessSession, hasSessionRight } from "../app/lib/rights-registry.mjs";
 
 const require = createRequire(import.meta.url);
@@ -105,6 +106,7 @@ async function mount(name, props, fetch) {
   const imports = {
     react: hooks, "next/link": "a", "next/navigation": { useRouter: () => router },
     "../lib/customer-validation.mjs": validation, "../lib/customer-query.mjs": query,
+    "../lib/business-time.mjs": businessTime,
     "./customer-form": "customer-form",
     "./supabase-client": { getSupabaseClient: () => ({ auth: { getSession: async () => ({ data: { session: { access_token: "synthetic-session" } }, error: null }) } }) },
   };

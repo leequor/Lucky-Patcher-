@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { formatTimestamp } from "../lib/business-time.mjs";
 import { getSupabaseClient } from "./supabase-client";
 import { BALANCE_REPORTS, REPORTS, getReport } from "../lib/report-definitions.mjs";
 import { parseReportQuery } from "../lib/report-query.mjs";
@@ -257,7 +258,7 @@ function ReportContent({ result, complete = false }) {
     <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Hope Inc. ERP</p>
     <h2 className="mt-1 text-xl font-bold text-slate-900">{result.title}</h2>
     <p className="mt-2 text-sm text-slate-700">{reportFilterSummary(report, result.filters, result.employee)}</p>
-    <p className="mt-1 text-xs text-slate-600">Generated {new Date(result.generatedAt).toLocaleString()} · Source date {result.sourceDate} · {result.rows.length} of {result.total} records{complete ? " · All filtered records" : !report.ranking && ` · Page ${result.filters.page}`}</p>
+    <p className="mt-1 text-xs text-slate-600">Generated {formatTimestamp(result.generatedAt)} · Source date {result.sourceDate} · {result.rows.length} of {result.total} records{complete ? " · All filtered records" : !report.ranking && ` · Page ${result.filters.page}`}</p>
     {report.employee && !result.salaryVisible && <p className="mt-2 text-sm text-slate-600">Salary requires the separate Employee Job History view right.</p>}
     {result.report === "employees-active" && <p className="mt-2 text-sm text-slate-600">Non-deleted employees with no separation date.</p>}
     {result.rows.length === 0 ? <p className="my-6 text-sm">No records found for these filters.</p> : <ReportTable result={result} />}

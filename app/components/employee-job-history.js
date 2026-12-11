@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { formatStamp } from "../lib/business-time.mjs";
 import { validateEmployeeJobHistoryInput } from "../lib/employee-job-history-validation.mjs";
 import HrConfirmDialog from "./hr-confirm-dialog";
 
@@ -395,7 +396,7 @@ export default function EmployeeJobHistory({
                 <td className="px-4 py-3 text-right tabular-nums">
                   {Number(row.salary).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </td>
-                {isAdmin && <><td className="px-4 py-3">{row.is_deleted ? "Deleted" : "Active"}</td><td className="px-4 py-3">{row.stamp || "—"}</td></>}
+                {isAdmin && <><td className="px-4 py-3">{row.is_deleted ? "Deleted" : "Active"}</td><td className="px-4 py-3">{formatStamp(row.stamp)}</td></>}
                 {canChangeHistory && (
                   <td className="px-4 py-3">
                     <div className="flex gap-3">

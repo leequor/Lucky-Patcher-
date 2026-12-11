@@ -16,7 +16,7 @@ function getRecoveryAccessToken(href) {
   return new URLSearchParams(new URL(href).hash.slice(1)).get("access_token");
 }
 
-export default function ResetPasswordForm() {
+export default function ResetPasswordForm({ isInitialSetup = false } = {}) {
   const router = useRouter();
   const [isCheckingLink, setIsCheckingLink] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -27,6 +27,15 @@ export default function ResetPasswordForm() {
   const [setupAccessToken, setSetupAccessToken] = useState(null);
   const [retrySetupLink, setRetrySetupLink] = useState(null);
   const [recoveryClient, setRecoveryClient] = useState(null);
+  const invalidMessage = isInitialSetup
+    ? "This setup link is invalid, expired, or already used. Ask your Superadmin for a new setup email."
+    : invalidLinkMessage;
+  const unavailableMessage = isInitialSetup
+    ? "Password setup is temporarily unavailable. Please contact your administrator."
+    : "Password reset is temporarily unavailable. Please contact your administrator.";
+  const verificationFailureMessage = isInitialSetup
+    ? "We couldn't verify this setup link. Ask your Superadmin for a new setup email and try again."
+    : "We couldn't verify this reset link. Request a new one and try again.";
 
   useEffect(() => {
     let active = true;
@@ -37,7 +46,7 @@ export default function ResetPasswordForm() {
     if (!isRecoveryLink(recoveryUrl)) {
       setNotice({
         type: "error",
-        message: invalidLinkMessage,
+        message: invalidMessage,
       });
       setIsCheckingLink(false);
       return () => {
@@ -70,7 +79,7 @@ export default function ResetPasswordForm() {
             type: pending ? "pending" : "error",
             message: result.error || (pending
               ? "Your setup link is still being prepared. Check again shortly."
-              : invalidLinkMessage),
+              : invalidMessage),
           });
           return;
         }
@@ -83,7 +92,7 @@ export default function ResetPasswordForm() {
           setRetrySetupLink(null);
           setNotice({
             type: "error",
-            message: "We couldn't verify this reset link. Request a new one and try again.",
+            message: verificationFailureMessage,
           });
         }
       } finally {
@@ -97,7 +106,7 @@ export default function ResetPasswordForm() {
       const client = await getSupabaseClient({ recoveryUrl });
       if (!active) return null;
       if (!client) {
-        setNotice({ type: "error", message: "Password reset is temporarily unavailable. Please contact your administrator." });
+        setNotice({ type: "error", message: unavailableMessage });
         setIsCheckingLink(false);
         return null;
       }
@@ -116,7 +125,7 @@ export default function ResetPasswordForm() {
         if (!valid || (hasSetupToken && !/^[A-Za-z0-9_-]{43}$/.test(token || ""))) {
           setNotice({
             type: "error",
-            message: invalidLinkMessage,
+            message: invalidMessage,
           });
           setIsCheckingLink(false);
           return;
@@ -133,8 +142,7 @@ export default function ResetPasswordForm() {
         if (active) {
           setNotice({
             type: "error",
-            message:
-              "We couldn't verify this reset link. Request a new one and try again.",
+            message: verificationFailureMessage,
           });
           setIsCheckingLink(false);
         }
@@ -174,8 +182,7 @@ export default function ResetPasswordForm() {
     if (!supabase) {
       setNotice({
         type: "error",
-        message:
-            "Password reset is temporarily unavailable. Please contact your administrator.",
+        message: unavailableMessage,
       });
       return;
     }
@@ -217,8 +224,9 @@ export default function ResetPasswordForm() {
       if (signOutError) {
         setNotice({
           type: "error",
-          message:
-            "Your password was changed, but we couldn't end this session. Please sign out before continuing.",
+          message: isSetup
+            ? "Your password was set, but we couldn't end this session. Please sign out before continuing."
+            : "Your password was changed, but we couldn't end this session. Please sign out before continuing.",
         });
         return;
       }
@@ -232,7 +240,9 @@ export default function ResetPasswordForm() {
     } catch {
       setNotice({
         type: "error",
-        message: "We couldn't reach the sign-in service. Check your connection and try again.",
+        message: isSetup
+          ? "We couldn't set your password. Check your connection and try again."
+          : "We couldn't reach the sign-in service. Check your connection and try again.",
       });
     } finally {
       setIsSubmitting(false);
@@ -245,7 +255,7 @@ export default function ResetPasswordForm() {
   if (isCheckingLink) {
     return (
       <p className="mt-8 text-sm text-slate-600" role="status">
-        Checking your reset link...
+        {isInitialSetup ? "Checking your setup link..." : "Checking your reset link..."}
       </p>
     );
   }
@@ -272,9 +282,9 @@ export default function ResetPasswordForm() {
           </button>
         ) : <Link
           className="flex w-full justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-200"
-          href="/forgot-password"
+          href={isInitialSetup ? "/login" : "/forgot-password"}
         >
-          Request a new reset link
+          {isInitialSetup ? "Back to sign in" : "Request a new reset link"}
         </Link>}
       </div>
     );
@@ -339,7 +349,7 @@ export default function ResetPasswordForm() {
         disabled={isSubmitting}
         type="submit"
       >
-        {isSubmitting ? "Updating password..." : "Reset password"}
+        {isSubmitting ? (isInitialSetup ? "Setting password..." : "Updating password...") : (isInitialSetup ? "Set password" : "Reset password")}
       </button>
     </form>
   );

@@ -9,6 +9,7 @@ import * as presentation from "../app/lib/report-presentation.mjs";
 import * as validation from "../app/lib/user-validation.mjs";
 import * as rights from "../app/lib/rights-registry.mjs";
 import * as auditQuery from "../app/lib/audit-query.mjs";
+import * as businessTime from "../app/lib/business-time.mjs";
 
 const require = createRequire(import.meta.url);
 const componentNames = ["report-list", "user-management", "audit-log-viewer"];
@@ -65,6 +66,7 @@ async function mount(name, options = {}) {
     "../lib/report-presentation.mjs": presentation, "../lib/report-export.mjs": {}, "./report-print.css": {},
     "../lib/user-validation.mjs": validation, "../lib/rights-registry.mjs": rights,
     "../lib/audit-query.mjs": auditQuery,
+    "../lib/business-time.mjs": businessTime,
   };
   const module = { exports: {} };
   new Function("require", "module", "exports", "fetch", compiled[name])(

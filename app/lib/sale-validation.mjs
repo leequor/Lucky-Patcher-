@@ -1,3 +1,5 @@
+import { businessDate } from "./business-time.mjs";
+
 export function isValidSaleDate(value) {
   if (typeof value !== "string" || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00.000Z`);
@@ -34,7 +36,7 @@ export function validateSaleInput(input) {
   }
   if (!isValidSaleDate(saleDate)) {
     errors.saleDate = "Enter a valid sale date.";
-  } else if (saleDate > new Date().toISOString().slice(0, 10)) {
+  } else if (saleDate > businessDate()) {
     errors.saleDate = "Sale date cannot be in the future.";
   }
 

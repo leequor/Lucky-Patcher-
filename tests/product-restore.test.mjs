@@ -5,6 +5,7 @@ import test from "node:test";
 import { transform } from "next/dist/build/swc/index.js";
 import { buildAccessSession, hasSessionRight } from "../app/lib/rights-registry.mjs";
 import * as stockValidation from "../app/lib/product-stock-validation.mjs";
+import * as businessTime from "../app/lib/business-time.mjs";
 
 const require = createRequire(import.meta.url);
 const source = await readFile(new URL("../app/components/product-list.js", import.meta.url), "utf8");
@@ -44,6 +45,7 @@ async function mount({ product = deleted, admin = true, restoreStatus = 200, sto
     react: hooks, "next/link": "a", "next/navigation": { useRouter: () => router },
     "../lib/list-query.mjs": { DEFAULT_PAGE_SIZE: 20 }, "./price-history": "price-history", "./product-form": "product-form",
     "../lib/product-stock-validation.mjs": stockValidation,
+    "../lib/business-time.mjs": businessTime,
     "./supabase-client": { getSupabaseClient: () => ({ auth: { getSession: async () => ({ data: { session: { access_token: "synthetic-session" } }, error: null }) } }) },
   };
   const fetch = async (url, init = {}) => {

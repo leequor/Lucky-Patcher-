@@ -57,6 +57,7 @@ async function mount(options = {}) {
   const renderComponent = new Function("useRouter", "useState", "useEffect", "getSupabaseClient", "isRecoveryLink", "verifyRecoverySession", "window", "FormData", "fetch", `
     const minimumPasswordLength = 6, setupMinimumPasswordLength = 8, maximumSetupPasswordLength = 128;
     const invalidLinkMessage = "Invalid recovery link";
+    const isInitialSetup = ${Boolean(options.setup)};
     function getRecoveryAccessToken(href) { return new URLSearchParams(new URL(href).hash.slice(1)).get("access_token"); }
     ${body}
     return { handleSubmit, linkIsValid, notice, isCheckingLink };`);

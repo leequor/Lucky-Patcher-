@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { formatStamp } from "../lib/business-time.mjs";
 import { DEPARTMENT_PAGE_SIZE } from "../lib/department-query.mjs";
 import DepartmentForm from "./department-form";
 import HrConfirmDialog from "./hr-confirm-dialog";
@@ -288,7 +289,7 @@ export default function DepartmentList() {
                             <details className="mt-2 max-w-xs">
                               <summary className="cursor-pointer text-sm text-slate-600">Record details</summary>
                               <dl className="record-secondary mt-3 space-y-1 break-words text-sm text-slate-600">
-                                <div><dt className="font-medium">Stamp</dt><dd>{department.stamp || "—"}</dd></div>
+                                <div><dt className="font-medium">Stamp</dt><dd>{formatStamp(department.stamp)}</dd></div>
                               </dl>
                             </details>
                           </td>}

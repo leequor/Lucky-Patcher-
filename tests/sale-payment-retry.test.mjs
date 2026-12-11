@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { runInNewContext } from "node:vm";
 import { saleCents } from "../app/lib/sale-money.mjs";
 import * as helpers from "../app/lib/sale-payment-attempt.mjs";
+import * as businessTime from "../app/lib/business-time.mjs";
 
 const source = (await readFile(new URL("../app/components/sale-list.js", import.meta.url), "utf8")).replace(/\r\n/g, "\n");
 // Execute the actual event handlers, with browser/network boundaries substituted.
@@ -25,7 +26,7 @@ function paymentForm({ pending = payment, balance = "0.29", response, networkErr
   const storage = new Map(pending ? [[key, JSON.stringify(pending)]] : []);
   const calls = [];
   const state = {
-    ...helpers, saleCents,
+    ...helpers, ...businessTime, saleCents,
     EMPTY_PAYMENT: { paymentDate: "2026-12-01", amount: "", method: "cash", reference: "" },
     EMPTY_DETAIL: { productCode: "", quantity: "1" },
     expandedSaleId: "S000001", activeSaleRef: { current: "S000001" }, accessToken: "fixture",

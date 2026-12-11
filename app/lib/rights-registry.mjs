@@ -1,3 +1,5 @@
+import { businessDate } from "./business-time.mjs";
+
 // The 36 action/report checkboxes and five module switches in asd.html.
 export const PERMISSION_GROUPS = [
   { key: "customers", label: "Customer management", view: "customers.view", items: {
@@ -51,7 +53,7 @@ export function canonicalRight(code) {
   return Object.hasOwn(RIGHT_ALIASES, code) ? RIGHT_ALIASES[code] : code;
 }
 
-export function accountState(profile, today = new Date().toISOString().slice(0, 10)) {
+export function accountState(profile, today = businessDate()) {
   if (!profile) return "missing";
   if (profile.is_deleted) return "deleted";
   if (profile.separation_date && profile.separation_date <= today) return "separated";
