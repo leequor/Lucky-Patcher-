@@ -227,12 +227,12 @@ export default function CustomerList() {
         return;
       }
       if (!response.ok) {
-        setActionError(result.error || "Customer could not be deleted.");
+        setActionError(result.error || "Customer could not be archived.");
         return;
       }
 
       setPendingDelete(null);
-      setNotice("Customer moved to deleted records. Its code stays reserved; an administrator can restore the original customer.");
+      setNotice("Customer archived. Its sales, payments and code are preserved; an administrator can restore the original customer.");
       setReloadKey((current) => current + 1);
     } catch {
       setActionError("We couldn't reach the server. Check your connection and try again.");
@@ -488,7 +488,7 @@ export default function CustomerList() {
                                   }}
                                   type="button"
                                 >
-                                  Delete
+                                  Archive
                                 </button>
                               )}
                                {rights?.restore && customer.is_deleted && (
@@ -556,10 +556,10 @@ export default function CustomerList() {
         >
           <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
             <h2 className="text-lg font-semibold text-slate-900" id="delete-customer-title">
-              Delete customer?
+              Archive customer?
             </h2>
             <p className="mt-2 text-sm text-slate-600">
-              {pendingDelete.name} will be removed from active use. Its history and code will be kept so an administrator can restore the same customer.
+              {pendingDelete.name} will be removed from active use. Existing sales, payments and its code will be kept. An administrator can restore the same customer.
             </p>
             {actionError && (
               <p className="mt-4 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
@@ -581,7 +581,7 @@ export default function CustomerList() {
                 onClick={confirmDelete}
                 type="button"
               >
-                {isMutating ? "Deleting..." : "Confirm delete"}
+                {isMutating ? "Archiving..." : "Archive"}
               </button>
             </div>
           </div>

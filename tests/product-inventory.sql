@@ -165,10 +165,8 @@ BEGIN
   ASSERT (SELECT unitprice FROM public.get_product_price_as_of('INVQA1',CURRENT_DATE))=199;
   ASSERT (SELECT on_hand FROM public.product_stock WHERE prodcode='INVQA1')=4;
   ASSERT (public.erp_catalogue_list('product','INVQA1')->'records'->0->>'stamp') LIKE 'RESTORE %';
-  BEGIN
-    PERFORM public.soft_delete_customer('INVQA1');
-    RAISE EXCEPTION 'Customer guard was relaxed with product archive';
-  EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+  ASSERT (public.soft_delete_customer('INVQA1')->>'success')::boolean,'Customer with retained sales must archive';
+  ASSERT (public.restore_customer('INVQA1')->>'success')::boolean;
   ASSERT EXISTS(SELECT 1 FROM public.audit_log WHERE entity_type='product_stock' AND entity_id='INVQA1' AND action='count');
   ASSERT EXISTS(SELECT 1 FROM public.audit_log WHERE entity_type='product_stock' AND entity_id='INVQA1' AND action='sale_allocate');
   ASSERT EXISTS(SELECT 1 FROM public.audit_log WHERE entity_type='product_stock' AND entity_id='INVQA1' AND action='sale_release');

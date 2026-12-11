@@ -172,7 +172,7 @@ export default function EmployeeList() {
         return;
       }
       setPendingAction(null);
-      setNotice(isEmployment ? (pendingAction.action === "separate" ? "Employment separation saved." : "Employment reinstated.") : isRestore ? "Employee restored; separation date preserved." : "Employee moved to deleted records; employment dates preserved.");
+      setNotice(isEmployment ? (pendingAction.action === "separate" ? "Employment separation saved." : "Employment reinstated.") : isRestore ? "Employee restored. Employment dates and related records stay unchanged." : "Employee archived. Employment dates, history and sales are preserved; login access stays unchanged.");
       setReloadKey((current) => current + 1);
     } catch {
       setActionError("We couldn't reach the server. Check your connection and try again.");
@@ -258,13 +258,13 @@ export default function EmployeeList() {
               </label>
               {isAdmin && <label className="grid gap-1 text-sm" htmlFor="employee-status">Records<select
                 id="employee-status"
-                aria-label="Filter employee records by deletion status"
+                aria-label="Filter employee records by archive status"
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 value={statusInput}
                 onChange={(event) => setStatusInput(event.target.value)}
               >
-                <option value="active">Not deleted{counts ? ` (${counts.active})` : ""}</option>
-                <option value="deleted">Deleted{counts ? ` (${counts.deleted})` : ""}</option>
+                <option value="active">Not archived{counts ? ` (${counts.active})` : ""}</option>
+                <option value="deleted">Archived{counts ? ` (${counts.deleted})` : ""}</option>
                 <option value="all">All records{counts ? ` (${counts.all})` : ""}</option>
               </select></label>}
               <button
@@ -301,7 +301,7 @@ export default function EmployeeList() {
                           <th className="max-w-xs break-words px-4 py-4 font-semibold" scope="row">
                             {employee.name || "—"}
                             <span className="record-secondary mt-1 block text-sm font-normal text-slate-600">{employee.empno}</span>
-                            {isAdmin && <span className="record-secondary mt-1 block text-sm font-normal text-slate-600">Record: {employee.is_deleted ? "Deleted" : "Active"}</span>}
+                            {isAdmin && <span className="record-secondary mt-1 block text-sm font-normal text-slate-600">Record: {employee.is_deleted ? "Archived" : "Active"}</span>}
                             <details className="mt-2 font-normal">
                               <summary className="cursor-pointer text-sm text-slate-600">Record details<span className="sr-only"> for {employee.empno}</span></summary>
                               <dl className="record-secondary mt-3 grid gap-2 text-sm text-slate-600">
@@ -368,7 +368,7 @@ export default function EmployeeList() {
                                     onClick={() => setPendingAction({ action: "delete", employee })}
                                     type="button"
                                   >
-                                    Delete
+                                    Archive
                                   </button>
                                 )}
                               </>
@@ -411,9 +411,9 @@ export default function EmployeeList() {
           )}
         </section>
         {pendingAction && (
-          <HrConfirmDialog title={`${pendingAction.action[0].toUpperCase() + pendingAction.action.slice(1)} employee?`}
-            description={`${pendingAction.employee.name || pendingAction.employee.email}. ${["delete", "restore"].includes(pendingAction.action) ? "Employment dates are preserved." : "This changes employment only."}`}
-            action={pendingAction.action} busy={isMutating} error={actionError} onCancel={() => { setPendingAction(null); setActionError(""); }} onConfirm={confirmAction}>
+          <HrConfirmDialog title={`${pendingAction.action === "delete" ? "Archive" : pendingAction.action[0].toUpperCase() + pendingAction.action.slice(1)} employee?`}
+            description={`${pendingAction.employee.name || pendingAction.employee.empno}. ${pendingAction.action === "delete" ? "Employment dates, job history and sales are preserved. Login access stays unchanged. You can restore this record later." : pendingAction.action === "restore" ? "Employment dates and related records stay unchanged." : "This changes employment only."}`}
+            action={pendingAction.action === "delete" ? "Archive" : pendingAction.action} busy={isMutating} error={actionError} onCancel={() => { setPendingAction(null); setActionError(""); }} onConfirm={confirmAction}>
             {pendingAction.action === "separate" && <label className="mt-4 block text-sm" htmlFor="separation-action-date">Separation date
               <input id="separation-action-date" type="date" required min={pendingAction.employee.service_date || undefined} value={separationDate}
                 className="mt-1 block w-full rounded-lg border px-3 py-2" disabled={isMutating} onChange={(event) => setSeparationDate(event.target.value)} />

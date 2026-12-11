@@ -44,9 +44,13 @@ BEGIN
   ASSERT (SELECT x->>'assignmentState' FROM jsonb_array_elements(r->'history') x WHERE x->>'id'=h2::text)='scheduled';
   ASSERT (SELECT x->>'assignmentState' FROM jsonb_array_elements(r->'history') x WHERE x->>'effectiveDate'=(CURRENT_DATE-75)::text)='past';
   IF (SELECT jobcode FROM public.erp_employee_current_assignment(e)) IS DISTINCT FROM j THEN RAISE EXCEPTION 'Future row replaced current assignment.'; END IF;
-  BEGIN PERFORM public.soft_delete_job(j); RAISE EXCEPTION 'Job child guard failed'; EXCEPTION WHEN foreign_key_violation THEN NULL; END;
-  BEGIN PERFORM public.soft_delete_department(d); RAISE EXCEPTION 'Department child guard failed'; EXCEPTION WHEN foreign_key_violation THEN NULL; END;
-  BEGIN PERFORM public.soft_delete_employee_master(e); RAISE EXCEPTION 'Employee child guard failed'; EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+  ASSERT (public.soft_delete_job(j)->>'success')::boolean, 'Job with history must archive';
+  ASSERT (public.soft_delete_department(d)->>'success')::boolean, 'Department with history must archive';
+  ASSERT (public.soft_delete_employee_master(e)->>'success')::boolean, 'Employee with history must archive';
+  ASSERT jsonb_array_length(public.erp_list_employee_history(e,'all')->'history')=3, 'Archive lost retained history';
+  ASSERT (public.restore_employee_master(e)->>'success')::boolean;
+  ASSERT (public.restore_job(j)->>'success')::boolean;
+  ASSERT (public.restore_department(d)->>'success')::boolean;
   BEGIN
     PERFORM public.save_employee_history(e,NULL,jsonb_build_object('effectiveDate',(CURRENT_DATE-50)::text,'jobCode',j2,'departmentCode',d,'action','transfer','salary','25.00'));
     RAISE EXCEPTION 'Duplicate effective date accepted';

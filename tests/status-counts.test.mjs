@@ -7,9 +7,9 @@ import test from "node:test";
 const { parse } = createRequire(import.meta.url)("next/dist/compiled/babel/parser");
 const modules = [
   ["sales", "sale", "Sale status", "Active", 20],
-  ["employees", "employee", "Filter employee records by deletion status", "Not deleted", 20],
-  ["departments", "department", "Filter department deletion status", "Active", 10],
-  ["jobs", "job", "Filter job deletion status", "Active", 10],
+  ["employees", "employee", "Filter employee records by archive status", "Not archived", 20],
+  ["departments", "department", "Filter department archive status", "Active", 10],
+  ["jobs", "job", "Filter job archive status", "Active", 10],
 ];
 function find(node, predicate, ancestors = []) {
   if (!node || typeof node !== "object") return;
@@ -45,6 +45,7 @@ async function actualListRoute(module, data) {
 }
 
 for (const [module, singular, selectLabel, activeLabel, pageSize] of modules) {
+  const deletedLabel = module === "sales" ? "Deleted" : "Archived";
   test(`${module} actual GET preserves filtered counts and omits absent User counts`, async () => {
     for (const elevated of [true, false]) {
       const data = { [module]: [], total: elevated ? 7 : 0, isAdmin: elevated,
@@ -66,6 +67,7 @@ for (const [module, singular, selectLabel, activeLabel, pageSize] of modules) {
       && source.slice(node.start, node.end).includes(`/api/${module}?`));
     const selector = find(ast, (node) => node.type === "JSXElement" && node.openingElement.name.name === "select"
       && node.openingElement.attributes.some((attribute) => attribute.name?.name === "aria-label" && attribute.value.value === selectLabel));
+    assert.ok(selector, `${module}: labelled status filter is present`);
     const gate = selector.ancestors.findLast((node) => node.type === "LogicalExpression" && node.operator === "&&").left;
     const search = find(ast, (node) => node.type === "JSXOpeningElement" && node.name.name === "input"
       && node.attributes.some((attribute) => attribute.name?.name === "type" && attribute.value.value === "search")).node;
@@ -107,7 +109,7 @@ for (const [module, singular, selectLabel, activeLabel, pageSize] of modules) {
     await finish(latest, { active: 41, deleted: 7, all: 48 }, 41);
     assert.equal(state.state.kind, "ready");
     assert.equal(state.total, 41, "Pagination uses selected-status total");
-    assert.deepEqual(labels(), { active: `${activeLabel} (41)`, deleted: "Deleted (7)", all: `${singular === "employee" ? "All records" : "All"} (48)` });
+    assert.deepEqual(labels(), { active: `${activeLabel} (41)`, deleted: `${deletedLabel} (7)`, all: `${singular === "employee" ? "All records" : "All"} (48)` });
     await finish(stale, { active: 999, deleted: 999, all: 1998 });
     assert.equal(state.counts.all, 48, "A superseded request must not replace the filtered counts");
     state.page = 3; state.statusInput = "deleted";
@@ -123,7 +125,7 @@ for (const [module, singular, selectLabel, activeLabel, pageSize] of modules) {
     runInNewContext(`(${source.slice(searchChange.start, searchChange.end)})`, state)({ target: { value: "no match" } });
     render();
     await finish(requests.slice(-latest.length), { active: 0, deleted: 0, all: 0 }, 0);
-    assert.equal(labels().deleted, "Deleted (0)", "Zero matches remains an explicit count");
+    assert.equal(labels().deleted, `${deletedLabel} (0)`, "Zero matches remains an explicit count");
     state.rights = { view: true, metadata: false }; state.isAdmin = false;
     assert.equal(Boolean(evaluate(gate)), false, "An ordinary User cannot see deletion-status counts or choices");
     render(); await finish(requests.slice(-latest.length), undefined, 0, false);

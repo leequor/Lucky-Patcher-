@@ -158,7 +158,7 @@ export default function JobList() {
         return;
       }
       setPendingAction(null);
-      setNotice(isRestore ? "Job restored." : "Job moved to deleted records.");
+      setNotice(isRestore ? "Job restored. Related records stay unchanged." : "Job archived. Existing job history is preserved.");
       setReloadKey((current) => current + 1);
     } catch {
       setActionError("We couldn't reach the server. Check your connection and try again.");
@@ -244,13 +244,13 @@ export default function JobList() {
               </label>
               {isAdmin && <label className="grid gap-1 text-sm" htmlFor="job-status">Records<select
                 id="job-status"
-                aria-label="Filter job deletion status"
+                aria-label="Filter job archive status"
                 className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 value={statusInput}
                 onChange={(event) => setStatusInput(event.target.value)}
               >
                 <option value="active">Active{counts ? ` (${counts.active})` : ""}</option>
-                <option value="deleted">Deleted{counts ? ` (${counts.deleted})` : ""}</option>
+                <option value="deleted">Archived{counts ? ` (${counts.deleted})` : ""}</option>
                 <option value="all">All{counts ? ` (${counts.all})` : ""}</option>
               </select></label>}
               <button className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold" type="submit">
@@ -286,7 +286,7 @@ export default function JobList() {
                           </th>
                           <td className="max-w-md break-words px-4 py-4 text-slate-600">{job.description || "—"}</td>
                           {isAdmin && <td className="px-4 py-4">
-                            <span>{job.is_deleted ? "Deleted" : "Active"}</span>
+                            <span>{job.is_deleted ? "Archived" : "Active"}</span>
                             <details className="mt-2 max-w-xs">
                               <summary className="cursor-pointer text-sm text-slate-600">Record details</summary>
                               <dl className="record-secondary mt-3 space-y-1 break-words text-sm text-slate-600">
@@ -323,7 +323,7 @@ export default function JobList() {
                                     onClick={() => setPendingAction({ action: "delete", job })}
                                     type="button"
                                   >
-                                    Delete
+                                    Archive
                                   </button>
                                 )}
                               </>
@@ -353,9 +353,9 @@ export default function JobList() {
         </section>
 
         {pendingAction && (
-          <HrConfirmDialog title={pendingAction.action === "restore" ? "Restore job?" : "Delete job?"}
-            description={`${pendingAction.job.title} (${pendingAction.job.code})`}
-            action={pendingAction.action === "restore" ? "Restore" : "Delete"} busy={isMutating} error={actionError}
+          <HrConfirmDialog title={pendingAction.action === "restore" ? "Restore job?" : "Archive job?"}
+            description={`${pendingAction.job.title} (${pendingAction.job.code}). ${pendingAction.action === "restore" ? "Related records stay unchanged." : "Existing job history is preserved. This job is hidden from new assignments and can be restored."}`}
+            action={pendingAction.action === "restore" ? "Restore" : "Archive"} busy={isMutating} error={actionError}
             onCancel={() => { setPendingAction(null); setActionError(""); }} onConfirm={confirmAction} />
         )}
       </div>

@@ -48,26 +48,22 @@ CREATE TEMP TABLE hr_delete_history_before AS SELECT id,to_jsonb(h)-ARRAY['is_de
 SET LOCAL ROLE authenticated;
 DO $$ DECLARE n bigint; BEGIN
   ASSERT EXISTS(SELECT 1 FROM public.erp_employee_current_assignment('HD-E'));
-  BEGIN
-    PERFORM public.soft_delete_employee_master('HD-E');
-    RAISE EXCEPTION 'Employee with retained job history was deleted';
-  EXCEPTION WHEN foreign_key_violation THEN
-    ASSERT SQLERRM='employee_has_job_history', 'Delete must name job history, not an unavailable parent';
-  END;
+  ASSERT (public.soft_delete_employee_master('HD-E')->>'success')::boolean, 'Retained history must not block archive';
+  ASSERT (public.restore_employee_master('HD-E')->>'success')::boolean;
 END $$;
 RESET ROLE;
 DO $$ BEGIN
   ASSERT NOT (SELECT is_deleted FROM public.employee WHERE empno='HD-E');
   ASSERT (SELECT to_jsonb(e)-ARRAY['is_deleted','stamp'] FROM public.employee e WHERE empno='HD-E')=
-    (SELECT value FROM hr_delete_employee_before), 'Rejected deletion changed employment';
+    (SELECT value FROM hr_delete_employee_before), 'Archive/restore changed employment';
   ASSERT NOT EXISTS(SELECT 1 FROM public.jobhistory h JOIN hr_delete_history_before b USING(id)
-    WHERE h.is_deleted OR to_jsonb(h)-ARRAY['is_deleted','stamp']<>b.value), 'Rejected deletion changed history';
-  ASSERT NOT EXISTS(SELECT 1 FROM public.audit_log WHERE entity_type='employee' AND entity_id='HD-E' AND action='delete'),
-    'Rejected deletion left a delete audit';
+    WHERE h.is_deleted OR to_jsonb(h)-ARRAY['is_deleted','stamp']<>b.value), 'Archive/restore changed history';
+  ASSERT (SELECT count(*) FROM public.audit_log WHERE entity_type='employee' AND entity_id='HD-E' AND action='delete')=1,
+    'Archive omitted its audit';
 END $$;
 
--- Deleting history is reversible. Deleted lookups never require auto-restoration
--- to archive the employee after its active dependencies have been resolved.
+-- Explicit history deletion remains reversible and separate from master archive.
+-- Archived lookups never require automatic restoration to archive the employee.
 SET LOCAL ROLE authenticated;
 DO $$ DECLARE h jsonb; BEGIN
   FOR h IN SELECT value FROM jsonb_array_elements(public.erp_list_employee_history('HD-E','active')->'history') LOOP
@@ -117,17 +113,14 @@ DO $$ DECLARE v_history_id uuid; BEGIN
     'Delete/restore must preserve separation independently';
 END $$;
 
--- Uncopied legacy history blocks deletion; a copied row's canonical status is
--- authoritative, so its retained source copy must not permanently block it.
+-- Both uncopied and copied legacy history survive independent master archive.
 INSERT INTO public.employee_job_history(id,employee_id,jobcode,deptcode,effective_date,action,salary)
   VALUES('f0600000-0000-4000-8000-000000000010','f0600000-0000-4000-8000-000000000003',
     'HD-J','HD-D',CURRENT_DATE-20,'initial',75);
 SET LOCAL ROLE authenticated;
 DO $$ BEGIN
-  BEGIN
-    PERFORM public.soft_delete_employee_master('HD-L');
-    RAISE EXCEPTION 'Uncopied legacy history lost its guard';
-  EXCEPTION WHEN foreign_key_violation THEN ASSERT SQLERRM='employee_has_legacy_job_history'; END;
+  ASSERT (public.soft_delete_employee_master('HD-L')->>'success')::boolean;
+  ASSERT (public.restore_employee_master('HD-L')->>'success')::boolean;
 END $$;
 RESET ROLE;
 INSERT INTO public.jobhistory(id,empno,jobcode,deptcode,effdate,action,salary)
@@ -147,10 +140,8 @@ SET LOCAL ROLE authenticated;
 DO $$ DECLARE s text; r jsonb; BEGIN
   r:=public.erp_create_sale(jsonb_build_object('customerCode','HD-C','salespersonId','HD-S','saleDate',CURRENT_DATE::text));
   s:=r->'sale'->>'id';
-  BEGIN
-    PERFORM public.soft_delete_employee_master('HD-S');
-    RAISE EXCEPTION 'Employee with active master-linked sales was deleted';
-  EXCEPTION WHEN foreign_key_violation THEN ASSERT SQLERRM='employee_has_sales'; END;
+  ASSERT (public.soft_delete_employee_master('HD-S')->>'success')::boolean;
+  ASSERT (public.restore_employee_master('HD-S')->>'success')::boolean;
   PERFORM public.erp_sale_lifecycle(s,false);
 END $$;
 RESET ROLE;
@@ -158,12 +149,9 @@ INSERT INTO public.sale(saleno,custno,salesperson_id,saledate)
   VALUES('HD-LEGACY-SALE','HD-C','f0600000-0000-4000-8000-000000000004',CURRENT_DATE);
 SET LOCAL ROLE authenticated;
 DO $$ BEGIN
-  BEGIN
-    PERFORM public.soft_delete_employee_master('HD-S');
-    RAISE EXCEPTION 'Employee with active account-linked sales was deleted';
-  EXCEPTION WHEN foreign_key_violation THEN ASSERT SQLERRM='employee_has_sales'; END;
-  PERFORM public.erp_sale_lifecycle('HD-LEGACY-SALE',false);
   ASSERT (public.soft_delete_employee_master('HD-S')->>'success')::boolean;
+  PERFORM public.erp_sale_lifecycle('HD-LEGACY-SALE',false);
+  ASSERT NOT (public.soft_delete_employee_master('HD-S')->>'success')::boolean;
   BEGIN
     PERFORM public.erp_create_sale(jsonb_build_object('customerCode','HD-C','salespersonId','HD-S','saleDate',CURRENT_DATE::text));
     RAISE EXCEPTION 'Deleted employee accepted a new sale';
