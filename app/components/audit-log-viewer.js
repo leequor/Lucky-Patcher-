@@ -20,22 +20,38 @@ export default function AuditLogViewer() {
   const [expanded, setExpanded] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [sessionAttempt, setSessionAttempt] = useState(0);
 
   useEffect(() => {
+    let active = true;
     const supabase = getSupabaseClient();
     if (!supabase) {
       setError("The audit log is temporarily unavailable. Please contact your administrator.");
       setLoading(false);
       return undefined;
     }
+    setLoading(true);
+    setError("");
     supabase.auth.getSession().then(({ data, error: sessionError }) => {
-      if (sessionError || !data.session) {
+      if (!active) return;
+      if (sessionError) {
+        setError("Your session could not be loaded. Check your connection and retry.");
+        setLoading(false);
+        return;
+      }
+      if (!data.session) {
         router.replace("/login");
         return;
       }
       setAccessToken(data.session.access_token);
+    }).catch(() => {
+      if (active) {
+        setError("Your session could not be loaded. Check your connection and retry.");
+        setLoading(false);
+      }
     });
-  }, [router]);
+    return () => { active = false; };
+  }, [router, sessionAttempt]);
 
   useEffect(() => {
     if (!accessToken) return;
@@ -173,7 +189,10 @@ export default function AuditLogViewer() {
           {loading ? (
             <p className="p-6 text-sm text-slate-600" role="status">Loading audit log...</p>
           ) : error ? (
-            <p className="p-6 text-sm text-rose-700" role="alert">{error}</p>
+            <div className="p-6">
+              <p className="text-sm text-rose-700" role="alert">{error}</p>
+              {!accessToken && <button className="mt-3 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold" type="button" onClick={() => setSessionAttempt((attempt) => attempt + 1)}>Retry</button>}
+            </div>
           ) : entries.length === 0 ? (
             <p className="p-6 text-sm text-slate-600">No audit entries found.</p>
           ) : (

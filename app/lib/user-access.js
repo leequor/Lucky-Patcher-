@@ -50,6 +50,9 @@ export async function getUserSession(request, { allowInactive = false, moduleNam
       data: { user: authenticatedUser },
       error: authError,
     } = await supabase.auth.getUser(tokenMatch[1]);
+    if (authError && (["AuthRetryableFetchError", "AuthUnknownError"].includes(authError.name) || authError.status === 429 || authError.status >= 500)) {
+      return failure(`${moduleName} access could not be checked. Please try again.`, 503);
+    }
     if (authError || !authenticatedUser) {
       return failure("Your session has expired. Sign in again.", 401);
     }

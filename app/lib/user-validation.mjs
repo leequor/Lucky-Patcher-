@@ -11,7 +11,10 @@ export function validateRegistrationInput(input) {
     if (typeof input[key] !== "string" || !input[key].trim() || input[key].trim().length > 50 || /[\u0000-\u001f\u007f]/.test(input[key])) return { error: "Enter first and last names of 1–50 characters each." };
   }
   if (typeof input.email !== "string" || input.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim())) return { error: "Enter a valid email address." };
-  return { value: { firstName: input.firstName.trim(), lastName: input.lastName.trim(), name: `${input.firstName.trim()} ${input.lastName.trim()}`.slice(0, 100), email: input.email.trim().toLowerCase() } };
+  const firstName = input.firstName.trim(), lastName = input.lastName.trim();
+  const name = `${firstName} ${lastName}`;
+  if (name.length > 100) return { error: "Keep your combined first and last name within 100 characters, including the space." };
+  return { value: { firstName, lastName, name, email: input.email.trim().toLowerCase() } };
 }
 
 export function validateUserInput(input, { creating = false } = {}) {

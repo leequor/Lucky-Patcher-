@@ -199,6 +199,7 @@ export default function UserManagement() {
   const [filters, setFilters] = useState({ search: "", status: "all" });
   const [page, setPage] = useState(1);
   const [reload, setReload] = useState(0);
+  const [sessionAttempt, setSessionAttempt] = useState(0);
   const [state, setState] = useState("loading");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -211,17 +212,19 @@ export default function UserManagement() {
     let active = true;
     const supabase = getSupabaseClient();
     if (!supabase) { setState("error"); setError("User management is not configured."); return; }
+    setState("loading"); setError("");
     supabase.auth.getSession().then(({ data, error: failure }) => {
       if (!active) return;
-      if (failure || !data.session) { router.replace("/login"); return; }
+      if (failure) { setState("error"); setError("Your session could not be loaded. Check your connection and retry."); return; }
+      if (!data.session) { router.replace("/login"); return; }
       setToken(data.session.access_token);
     }).catch(() => { if (active) { setState("error"); setError("Your session could not be loaded."); } });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!active) return;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active || event === "INITIAL_SESSION") return;
       if (session) setToken(session.access_token); else router.replace("/login");
     });
     return () => { active = false; subscription.unsubscribe(); };
-  }, [router]);
+  }, [router, sessionAttempt]);
 
   async function request(url, options = {}) {
     const response = await fetch(url, { cache: "no-store", ...options, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...options.headers } });
@@ -279,7 +282,7 @@ export default function UserManagement() {
           </form>
         </div>
         {(state === "loading" || state === "refreshing") && <p role="status" className="p-6 text-sm text-slate-600">Loading user accounts…</p>}
-        {state === "error" && <div className="p-6"><button className={button} onClick={() => setReload((value) => value + 1)} type="button">Retry</button></div>}
+        {state === "error" && <div className="p-6"><button className={button} onClick={() => token ? setReload((value) => value + 1) : setSessionAttempt((value) => value + 1)} type="button">Retry</button></div>}
         {ready && <>
           <div className="relative overflow-x-auto"><table className="w-full text-left text-sm">
             <caption className="sr-only">Registered accounts, roles, approval status and available actions</caption>

@@ -1,6 +1,6 @@
 export const AUDIT_PAGE_SIZE = 20;
 export const AUDIT_ACTIONS = { insert: "Insert", update: "Update", delete: "Delete", restore: "Restore",
-  access_update: "Access change", setup_link_issued: "Password setup link" };
+  access_update: "Access change", setup_link_issued: "Password setup link", setup_link_published: "Password setup email accepted" };
 
 export function parseAuditParams(searchParams) {
   const entityType = (searchParams.get("entityType") || "").trim();
@@ -17,7 +17,7 @@ export function parseAuditParams(searchParams) {
   if (!/^[1-9]\d*$/.test(rawPageSize) || !Number.isSafeInteger(pageSize) || pageSize > 100) {
     return { error: "Page size must be between 1 and 100." };
   }
-  if (entityType.length > 50 || action.length > 20 || search.length > 100) {
+  if (entityType.length > 50 || action.length > 50 || search.length > 100) {
     return { error: "Audit filters must be 100 characters or fewer." };
   }
   if (action && !Object.hasOwn(AUDIT_ACTIONS, action)) {

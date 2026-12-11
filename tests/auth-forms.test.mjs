@@ -141,7 +141,7 @@ test("registration posts only trimmed names and email and shows the neutral API 
   assert.equal(ui.resets, 1);
 });
 
-test("registration rejects blank and overlong names before sending and accepts the 50-character boundary", async () => {
+test("registration rejects blank and overlong names before sending and preserves names within the combined limit", async () => {
   for (const field of ["first-name", "last-name"]) {
     for (const value of [" ", "a".repeat(51)]) {
       const ui = await mount("register");
@@ -151,18 +151,31 @@ test("registration rejects blank and overlong names before sending and accepts t
       assert.match(text(ui.find((node) => node.props.role === "alert")), /50/);
     }
   }
+  const rejected = await mount("register");
+  await rejected.submit({ ...registration, "first-name": "a".repeat(50), "last-name": "b".repeat(50) });
+  assert.equal(rejected.requests.length, 0, "A 101-character combined name must not be silently truncated");
+  assert.match(text(rejected.find((node) => node.props.role === "alert")), /combined.*100.*space/i);
+  assert.equal(rejected.resets, 0);
   const ui = await mount("register", { fetch: () => Response.json({ message: "Check your email." }, { status: 202 }) });
-  await ui.submit({ ...registration, "first-name": "a".repeat(50), "last-name": "b".repeat(50) });
+  await ui.submit({ ...registration, "first-name": "a".repeat(50), "last-name": "b".repeat(49) });
   assert.equal(ui.requests.length, 1);
+  assert.deepEqual(JSON.parse(ui.requests[0][1].body), { firstName: "a".repeat(50), lastName: "b".repeat(49), email: "ada@example.test" });
 });
 
 test("registration preserves entered values and allows retry after API or network failure", async () => {
-  for (const fetch of [() => Response.json({ error: "Registration is temporarily unavailable." }, { status: 503 }), () => { throw new Error("offline"); }]) {
+  for (const [fetch, message] of [
+    [() => Response.json({ error: "Registration email delivery is restricted. Ask the system operator to configure a custom SMTP sender in Supabase Auth before trying again." }, { status: 503 }), /custom SMTP sender/],
+    [() => Response.json({ error: "The registration email limit was reached. Wait before trying again." }, { status: 429 }), /email limit.*Wait/],
+    [() => Response.json({ error: "Registration is temporarily unavailable." }, { status: 503 }), /temporarily unavailable/],
+    [() => { throw new Error("offline"); }, /Check your connection/],
+  ]) {
     const ui = await mount("register", { fetch });
     await ui.submit(registration);
-    assert.ok(ui.find((node) => node.props.role === "alert"));
+    assert.match(text(ui.find((node) => node.props.role === "alert")), message);
     assert.equal(ui.find((node) => node.type === "button" && node.props.type === "submit").props.disabled, false);
     assert.equal(ui.resets, 0);
+    assert.equal(ui.requests.length, 1, "Provider failures never trigger an automatic retry");
+    assert.deepEqual(ui.authCalls, [], "The form only uses the server registration contract");
   }
 });
 

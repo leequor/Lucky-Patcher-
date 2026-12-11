@@ -62,13 +62,20 @@ export default function AppShell({ children }) {
         if (pathname !== "/") router.replace("/login");
       }
     }
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => update(nextSession));
+    let authChanged = false;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      // Initial recovery can emit null on a temporary refresh failure. The
+      // explicit read below distinguishes that error from a missing session.
+      if (event === "INITIAL_SESSION") return;
+      authChanged = true;
+      update(nextSession);
+    });
     supabase.auth.getSession().then(({ data, error: sessionError }) => {
-      if (!active) return;
+      if (!active || authChanged) return;
       if (sessionError) throw sessionError;
       update(data.session);
     }).catch(() => {
-      if (active) { setError("We couldn't check your sign-in status. Please try again."); setChecking(false); }
+      if (active && !authChanged) { setAccess(null); setError("We couldn't check your sign-in status. Please try again."); setChecking(false); }
     });
     return () => { active = false; subscription.unsubscribe(); };
   }, [isPublic, pathname, reload, router]);

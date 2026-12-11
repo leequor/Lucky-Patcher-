@@ -15,13 +15,17 @@ export async function POST(request) {
   try {
     const { data: check, error: checkError } = await access.supabase.rpc("erp_check_password_setup", { p_token_hash: tokenHash });
     if (checkError || !check?.valid) return Response.json({ error: "This one-time setup link is invalid, expired, or already used." }, { status: 403 });
-    if (!check.passwordChanged) {
-      // Use the caller's verified provider session, never a service-role reset.
-      const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/user`, {
-        method: "PUT", headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, Authorization: request.headers.get("authorization"), "Content-Type": "application/json" },
-        body: JSON.stringify({ password: input.password }), cache: "no-store",
-      });
-      if (!response.ok) return Response.json({ error: "The password could not be set. The recovery session may have expired; request a new setup link." }, { status: 409 });
+    // Confirm this submission's password even when an earlier Auth update succeeded.
+    // Use the caller's verified provider session, never a service-role reset.
+    const response = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/user`, {
+      method: "PUT", headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, Authorization: request.headers.get("authorization"), "Content-Type": "application/json" },
+      body: JSON.stringify({ password: input.password }), cache: "no-store",
+    });
+    if (!response.ok) {
+      const providerError = await response.json().catch(() => null);
+      const errorCode = typeof providerError?.code === "string" ? providerError.code : providerError?.error_code;
+      // Auth's same_password result confirms equality, but cannot establish setup progress.
+      if (check.passwordChanged !== true || response.status !== 422 || errorCode !== "same_password") return Response.json({ error: "The password could not be set. The recovery session may have expired; request a new setup link." }, { status: 409 });
     }
     const { data, error } = await access.supabase.rpc("erp_complete_password_setup", { p_token_hash: tokenHash });
     if (error) return Response.json({ error: error.code === "42501" ? "This one-time setup link is invalid, expired, or already used." : "Password setup could not be completed." }, { status: error.code === "42501" ? 403 : 409 });

@@ -80,7 +80,8 @@ export default function ReportList() {
     if (!supabase) { setError("Report access is not configured."); return; }
     supabase.auth.getSession().then(({ data, error: sessionError }) => {
       if (!active) return;
-      if (sessionError || !data.session) { router.replace("/login"); return; }
+      if (sessionError) { setError("Your session could not be checked. Check your connection and retry access."); return; }
+      if (!data.session) { router.replace("/login"); return; }
       setToken(data.session.access_token);
     }).catch(() => { if (active) setError("Your session could not be checked."); });
     return () => { active = false; };

@@ -24,7 +24,7 @@ describe("audit log query", () => {
   });
 
   it("accepts access changes and setup-link audit events", () => {
-    for (const action of ["access_update", "setup_link_issued"]) {
+    for (const action of ["access_update", "setup_link_issued", "setup_link_published"]) {
       assert.equal(parseAuditParams(new URLSearchParams({ action })).filters?.action, action);
     }
   });

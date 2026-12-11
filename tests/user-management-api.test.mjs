@@ -76,6 +76,32 @@ test("list authorizes before querying and hides superadmins for admin viewers", 
   assert.equal(calls.length, 0);
 });
 
+test("HR employee rights never authorize account reads or mutations", async () => {
+  const { buildAccessSession, hasSessionRight } = await import("../app/lib/rights-registry.mjs");
+  const profile = { ...actor, role: "user" };
+  const session = buildAccessSession(profile, ["employees.view", "employees.history.view"], { hr: true });
+  assert.equal(hasSessionRight(session, "employees.view"), true);
+  assert.equal(hasSessionRight(session, "users.manage"), false);
+  const previousAccess = globalThis.__erpApiAccess;
+  globalThis.__erpApiAccess = async (_request, codes) => ({ supabase, profile, session,
+    rights: Object.fromEntries(Object.entries(codes).map(([key, code]) => [key, hasSessionRight(session, code)])),
+  });
+  try {
+    for (const operation of [
+      () => list.GET(request()),
+      () => list.POST(request("POST", { name: "New Staff", email: "new@example.test", role: "user", rights: [], modules })),
+      () => item.GET(request(), context),
+      () => item.PATCH(request("PATCH", { name: "Changed", expectedVersion: 3 }), context),
+      () => item.POST(request("POST", { action: "approve", expectedVersion: 3 }), context),
+      () => item.PUT(request("PUT", { action: "resend", expectedVersion: 3 }), context),
+    ]) {
+      setup();
+      assert.equal((await operation()).status, 403);
+      assert.deepEqual(calls, [], "Account operations must reject HR readers before querying or sending mail");
+    }
+  } finally { globalThis.__erpApiAccess = previousAccess; }
+});
+
 test("account details and patches reject inaccessible targets and malformed identifiers", async () => {
   setup({ target: { ...target, role: "superadmin" } });
   assert.equal((await item.GET(request(), context)).status, 404);
@@ -194,6 +220,31 @@ test("setup without installed-password progress submits the chosen password befo
     globalThis.fetch = originalFetch;
     if (originalUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL; else process.env.NEXT_PUBLIC_SUPABASE_URL = originalUrl;
     if (originalKey === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY; else process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = originalKey;
+  }
+});
+
+test("approval remains saved when the setup mail provider rejects delivery", async () => {
+  const before = { ...process.env };
+  Object.assign(process.env, { NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co", NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-anon-key", APP_URL: "https://erp.test" });
+  try {
+    for (const [code, status] of [["email_address_not_authorized", 503], ["over_email_send_rate_limit", 429], ["over_request_rate_limit", 429]]) {
+      setup({ actor: { ...actor, role: "superadmin" }, emailError: { code, status: status === 429 ? 429 : 422, message: "private-provider-details" } });
+      const response = await item.POST(request("POST", { action: "approve", expectedVersion: 3 }), context);
+      assert.equal(response.status, status);
+      const body = await response.json();
+      assert.equal(body.approved, true, "The existing UI reloads saved approval on a mail failure");
+      assert.equal(body.setupLinkSent, false);
+      assert.doesNotMatch(JSON.stringify(body), /private-provider-details/);
+      assert.equal(calls.filter(([method]) => method === "setup-email").length, 1, "No automatic email retry");
+      assert.deepEqual(calls.filter(([method]) => method === "rpc").map(([, name]) => name), ["erp_update_user", "erp_reserve_password_setup", "erp_cancel_password_setup"]);
+      const reservation = calls.find(([method, name]) => method === "rpc" && name === "erp_reserve_password_setup");
+      assert.equal(reservation[2].p_expected_version, 4, "Reservation uses the saved approval version");
+      assert.equal(calls.find(([method, name]) => method === "rpc" && name === "erp_cancel_password_setup")[2].p_token_hash, reservation[2].p_token_hash);
+    }
+  } finally {
+    for (const key of ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "APP_URL"]) {
+      if (before[key] === undefined) delete process.env[key]; else process.env[key] = before[key];
+    }
   }
 });
 

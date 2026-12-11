@@ -23,6 +23,10 @@ export default function RegisterForm() {
       setNotice({ type: "error", message: `Enter your first and last name, up to ${maximumNameLength} characters each.` });
       return;
     }
+    if (`${firstName} ${lastName}`.length > 100) {
+      setNotice({ type: "error", message: "Keep your combined first and last name within 100 characters, including the space." });
+      return;
+    }
 
     setIsSubmitting(true);
 
