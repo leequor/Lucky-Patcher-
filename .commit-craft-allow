@@ -1,0 +1,5 @@
+# Exact synthetic connection-string fixtures; none is used by a running service.
+06672e60e68896f9  Offline local-status fixture uses an invented unit-test password, never a real credential.
+b24dabae0e2a9b18  Negative target guard fixture uses a dummy password and reserved remote.test domain.
+37a97dcb69c1d106  Negative loopback-alias fixture uses an invented password; no connection is attempted.
+69d36dd7c31fa844  Negative query/default-port fixtures use a dummy password; no connection is attempted.

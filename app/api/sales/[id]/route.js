@@ -1,28 +1,24 @@
 import { authorizeSalesRight } from "../../../lib/sales-access";
+import { validateSaleInput } from "../../../lib/sale-validation.mjs";
+import { saleInput, saleRpc, validSaleId } from "../../../lib/sale-rpc.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function DELETE(request, { params }) {
-  const authorization = await authorizeSalesRight(request, "delete");
-  if (authorization.response) return authorization.response;
+export async function PATCH(request, { params }) {
+  const access = await authorizeSalesRight(request, "edit");
+  if (access.response) return access.response;
   const { id } = await params;
-  if (!id) return Response.json({ error: "Choose a valid sale." }, { status: 400 });
+  if (!validSaleId(id)) return Response.json({ error: "Choose a valid sale." }, { status: 400 });
+  const input = await saleInput(request, validateSaleInput);
+  if (input.response) return input.response;
+  return saleRpc(access.supabase, "erp_update_sale", { p_saleno: id, p_input: input.value });
+}
 
-  try {
-    const { count, error } = await authorization.supabase
-      .from("sale")
-      .update({ is_deleted: true }, { count: "exact" })
-      .eq("saleno", id)
-      .eq("is_deleted", false);
-    if (error) {
-      console.error("Could not delete sale.", error);
-      return Response.json({ error: "Sale could not be deleted." }, { status: 500 });
-    }
-    if (count !== 1) return Response.json({ error: "Active sale was not found." }, { status: 404 });
-    return Response.json({ success: true });
-  } catch (error) {
-    console.error("Could not reach Supabase while deleting sale.", error);
-    return Response.json({ error: "Sale could not be deleted. Check your connection and try again." }, { status: 502 });
-  }
+export async function DELETE(request, { params }) {
+  const access = await authorizeSalesRight(request, "delete");
+  if (access.response) return access.response;
+  const { id } = await params;
+  if (!validSaleId(id)) return Response.json({ error: "Choose a valid sale." }, { status: 400 });
+  return saleRpc(access.supabase, "erp_sale_lifecycle", { p_saleno: id, p_restore: false });
 }

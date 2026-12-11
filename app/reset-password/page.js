@@ -1,28 +1,14 @@
-import Link from "next/link";
 import ResetPasswordForm from "../components/reset-password-form";
+import AuthFrame from "../components/auth-frame";
 
-export const metadata = {
-  title: "Choose a new password | Hope Inc. ERP",
-};
+export async function generateMetadata({ searchParams }) {
+  const isInitialSetup = Object.hasOwn((await searchParams) || {}, "setup_token");
+  return { title: `${isInitialSetup ? "Set password" : "Reset password"} | Hope Inc. ERP` };
+}
 
-export default function ResetPasswordPage() {
+export default async function ResetPasswordPage({ searchParams } = {}) {
+  const isInitialSetup = Object.hasOwn((await searchParams) || {}, "setup_token");
   return (
-    <main className="flex min-h-screen items-center justify-center px-6 py-12">
-      <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm sm:p-10">
-        <Link
-          className="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-600"
-          href="/"
-        >
-          Hope Inc.
-        </Link>
-        <h1 className="mt-8 text-2xl font-semibold tracking-tight text-slate-950">
-          Choose a new password
-        </h1>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
-          Enter and confirm a new password for your account.
-        </p>
-        <ResetPasswordForm />
-      </section>
-    </main>
+    <AuthFrame title={isInitialSetup ? "Set password" : "Reset password"} description={isInitialSetup ? "Set your password to complete your approved registration. You’ll sign in once it is saved." : "Enter and confirm your new password. You’ll sign in again once it is saved."}><ResetPasswordForm isInitialSetup={isInitialSetup} /></AuthFrame>
   );
 }

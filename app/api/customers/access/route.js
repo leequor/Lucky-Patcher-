@@ -14,6 +14,7 @@ export async function GET(request) {
     canAddCustomers: access.rights.add,
     canEditCustomers: access.rights.edit,
     canDeleteCustomers: access.rights.delete,
-    canRestoreCustomers: access.rights.restore,
+    canRestoreCustomers: access.canSeeDeleted && access.rights.restore,
+    canSeeDeleted: access.canSeeDeleted,
   });
 }

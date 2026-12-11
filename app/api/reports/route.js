@@ -1,100 +1,40 @@
-import { authorizeEmployeeRight } from "../../lib/employee-access";
-import { authorizeProductRight } from "../../lib/product-access";
+import { authorizeReport } from "../../lib/report-access";
+import { parseReportQuery } from "../../lib/report-query.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+const headers = { "Cache-Control": "private, no-store" };
 
 export async function GET(request) {
-  const report = new URL(request.url).searchParams.get("report") || "";
-
-  if (report === "products") {
-    const authorization = await authorizeProductRight(request, "view");
-    if (authorization.response) return authorization.response;
-    try {
-      const { data: products, error: productError } = await authorization.supabase
-        .from("product_active")
-        .select("prodcode,description,unit")
-        .order("description", { ascending: true });
-      if (productError) throw productError;
-
-      const codes = (products || []).map((product) => product.prodcode);
-      const prices = new Map();
-      if (codes.length > 0) {
-        const { data: priceRows, error: priceError } = await authorization.supabase
-          .from("product_current_price")
-          .select("prodcode,unitprice")
-          .in("prodcode", codes);
-        if (priceError) throw priceError;
-        for (const price of priceRows || []) {
-          prices.set(price.prodcode, price.unitprice);
-        }
-      }
-      return Response.json({
-        title: "Product Master List",
-        rows: (products || []).map((product) => ({
-          code: product.prodcode,
-          description: product.description,
-          unit: product.unit,
-          unitPrice: prices.get(product.prodcode) ?? null,
-        })),
-      });
-    } catch (error) {
-      console.error("Could not generate product report.", error);
-      return Response.json({ error: "Product report could not be generated." }, { status: 500 });
-    }
+  const params = new URL(request.url).searchParams;
+  if (params.getAll("export").length > 1 || params.has("export") && params.get("export") !== "all") {
+    return Response.json({ error: "Choose a valid report export." }, { status: 400, headers });
   }
-
-  if (report === "employees-active" || report === "employees-all") {
-    const authorization = await authorizeEmployeeRight(request, "view");
-    if (authorization.response) return authorization.response;
-    try {
-      let query = authorization.supabase
-        .from(report === "employees-active" ? "employee_active" : "users")
-        .select("id,name,email,role,created_at,service_date,separation_date,is_deleted")
-        .order("name", { ascending: true, nullsFirst: false });
-      if (report === "employees-active") query = query.eq("is_deleted", false);
-      const { data, error } = await query;
-      if (error) throw error;
-      return Response.json({
-        title: report === "employees-active" ? "Active Employees" : "All Employees",
-        rows: data || [],
-      });
-    } catch (error) {
-      console.error("Could not generate employee report.", error);
-      return Response.json({ error: "Employee report could not be generated." }, { status: 500 });
+  const exporting = params.get("export") === "all";
+  const parsed = parseReportQuery(params);
+  if (parsed.error) return Response.json({ error: parsed.error }, { status: 400, headers });
+  const { report, filters } = parsed;
+  const access = await authorizeReport(request, report.id);
+  if (access.response) return access.response;
+  try {
+    const { data, error } = await access.supabase.rpc(exporting ? "erp_report_export" : "erp_report_data", {
+      p_report: report.id,
+      p_start_date: filters.startDate || null,
+      p_end_date: filters.endDate || null,
+      p_top_n: filters.limit,
+      p_employee_id: filters.employeeId || null,
+      ...(exporting ? {} : { p_offset: (filters.page - 1) * filters.pageSize, p_page_size: filters.pageSize }),
+    });
+    if (error) {
+      const status = error.code === "42501" ? 403 : error.code === "22023" ? 400 : error.code === "54000" ? 413 : 503;
+      return Response.json({ error: status === 403 ? "You do not have permission to view this report." : status === 413 ? "The report is too large to export. Narrow its filters and try again." : "Report could not be generated. Please try again." }, { status, headers });
     }
-  }
-
-  if (report === "employee-history") {
-    const authorization = await authorizeEmployeeRight(request, "historyView");
-    if (authorization.response) return authorization.response;
-    try {
-      const { data, error } = await authorization.supabase
-        .from("employee_job_history")
-        .select("id,employee_id,effective_date,jobcode,deptcode,action,salary,is_deleted,employee:users(name,email),job:job(jobtitle),department:department(deptname)")
-        .eq("is_deleted", false)
-        .order("effective_date", { ascending: false });
-      if (error) throw error;
-      return Response.json({
-        title: "Employee Job History",
-        rows: (data || []).map((row) => ({
-          id: row.id,
-          employeeId: row.employee_id,
-          employeeName: row.employee?.name || row.employee?.email || row.employee_id,
-          effectiveDate: row.effective_date,
-          jobCode: row.jobcode,
-          jobTitle: row.job?.jobtitle || null,
-          departmentCode: row.deptcode,
-          departmentName: row.department?.deptname || null,
-          action: row.action,
-          salary: row.salary,
-        })),
-      });
-    } catch (error) {
-      console.error("Could not generate employee job history report.", error);
-      return Response.json({ error: "Employee job history report could not be generated." }, { status: 500 });
+    if (!data || !Array.isArray(data.rows)) throw new Error("Invalid report response.");
+    if (exporting && (!Number.isSafeInteger(data.total) || data.total < 0 || data.total > 10000000 || data.rows.length !== data.total)) {
+      throw new Error("Incomplete report export.");
     }
+    return Response.json({ ...data, report: report.id, title: report.title, filters }, { headers });
+  } catch {
+    return Response.json({ error: "Report could not be generated. Check your connection and try again." }, { status: 502, headers });
   }
-
-  return Response.json({ error: "Choose a valid report." }, { status: 400 });
 }

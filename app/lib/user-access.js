@@ -1,10 +1,11 @@
 import { createClient } from "@supabase/supabase-js";
+import { accountState, buildAccessSession, hasSessionRight } from "./rights-registry.mjs";
 
 function failure(message, status) {
   return { response: Response.json({ error: message }, { status }) };
 }
 
-export async function getUserRights(request, rightCodes, moduleName) {
+export async function getUserSession(request, { allowInactive = false, moduleName = "Account" } = {}) {
   const authorization = request.headers.get("authorization") || "";
   const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
   if (!tokenMatch) {
@@ -35,7 +36,7 @@ export async function getUserRights(request, rightCodes, moduleName) {
         persistSession: false,
       },
       global: {
-        headers: { Authorization: `Bearer ${tokenMatch[1]}` },
+        headers: { Authorization: `Bearer ${tokenMatch[1]}`, Prefer: "timezone=Asia/Manila" },
       },
     });
   } catch (error) {
@@ -49,6 +50,9 @@ export async function getUserRights(request, rightCodes, moduleName) {
       data: { user: authenticatedUser },
       error: authError,
     } = await supabase.auth.getUser(tokenMatch[1]);
+    if (authError && (["AuthRetryableFetchError", "AuthUnknownError"].includes(authError.name) || authError.status === 429 || authError.status >= 500)) {
+      return failure(`${moduleName} access could not be checked. Please try again.`, 503);
+    }
     if (authError || !authenticatedUser) {
       return failure("Your session has expired. Sign in again.", 401);
     }
@@ -62,7 +66,7 @@ export async function getUserRights(request, rightCodes, moduleName) {
   try {
     const { data, error } = await supabase
       .from("users")
-      .select("role")
+      .select("id,name,email,role,account_status,is_deleted,separation_date,password_setup_required")
       .eq("id", user.id)
       .maybeSingle();
 
@@ -80,11 +84,12 @@ export async function getUserRights(request, rightCodes, moduleName) {
     return failure("Your account does not have an access profile.", 403);
   }
 
-  if (["superadmin", "admin"].includes(profile.role)) {
-    return {
-      supabase,
-      rights: Object.fromEntries(Object.keys(rightCodes).map((right) => [right, true])),
-    };
+  const state = accountState(profile);
+  if (!allowInactive && state !== "active") {
+    return failure(state === "pending" ? "Your account is pending administrator approval." : `Your account is ${state}. Contact an administrator.`, 403);
+  }
+  if (state !== "active" || ["superadmin", "admin"].includes(profile.role)) {
+    return { supabase, user, profile, session: buildAccessSession(profile) };
   }
 
   let permissions;
@@ -93,7 +98,7 @@ export async function getUserRights(request, rightCodes, moduleName) {
       .from("user_rights")
       .select("right_code")
       .eq("user_id", user.id)
-      .in("right_code", Object.values(rightCodes));
+      .eq("is_deleted", false);
 
     if (error) {
       console.error(`Could not read the user's ${moduleName.toLowerCase()} rights.`, error);
@@ -105,13 +110,21 @@ export async function getUserRights(request, rightCodes, moduleName) {
     return failure(`${moduleName} access could not be checked. Please try again.`, 502);
   }
 
-  const grantedRights = new Set((permissions || []).map(({ right_code }) => right_code));
-  return {
-    supabase,
-    rights: Object.fromEntries(
-      Object.entries(rightCodes).map(([right, code]) => [right, grantedRights.has(code)]),
-    ),
-  };
+  try {
+    const { data, error } = await supabase.from("user_modules").select("module_code,enabled").eq("user_id", user.id);
+    if (error) return failure(`${moduleName} access could not be checked.`, 500);
+    const modules = Object.fromEntries((data || []).map(({ module_code, enabled }) => [module_code, enabled]));
+    return { supabase, user, profile, session: buildAccessSession(profile, (permissions || []).map(({ right_code }) => right_code), modules) };
+  } catch {
+    return failure(`${moduleName} access could not be checked. Please try again.`, 502);
+  }
+}
+
+export async function getUserRights(request, rightCodes, moduleName) {
+  const access = await getUserSession(request, { moduleName });
+  if (access.response) return access;
+  return { ...access, modules: access.session.modules, rightsList: access.session.rights,
+    rights: Object.fromEntries(Object.entries(rightCodes).map(([right, code]) => [right, hasSessionRight(access.session, code)])) };
 }
 
 export async function authorizeUserRight(request, rightCodes, moduleName, right) {
@@ -129,5 +142,5 @@ export async function authorizeUserRight(request, rightCodes, moduleName, right)
     };
   }
 
-  return { supabase: access.supabase };
+  return access;
 }

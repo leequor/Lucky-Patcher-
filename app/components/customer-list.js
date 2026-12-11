@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { formatStamp } from "../lib/business-time.mjs";
 import { CUSTOMER_PAGE_SIZE } from "../lib/customer-query.mjs";
 import CustomerForm from "./customer-form";
 import { getSupabaseClient } from "./supabase-client";
@@ -18,6 +19,7 @@ export default function CustomerList() {
   const [page, setPage] = useState(1);
   const [customers, setCustomers] = useState([]);
   const [total, setTotal] = useState(0);
+  const [counts, setCounts] = useState({ active: 0, deleted: 0, all: 0 });
   const [rights, setRights] = useState(null);
   const [activeForm, setActiveForm] = useState(null);
   const [notice, setNotice] = useState("");
@@ -34,7 +36,7 @@ export default function CustomerList() {
     if (!supabase) {
       setState({
         kind: "error",
-        message: "Customer access is not configured. Add the Supabase URL and anon key.",
+        message: "Customers are temporarily unavailable. Please try again later or contact your administrator.",
       });
       return () => {
         active = false;
@@ -101,6 +103,7 @@ export default function CustomerList() {
           edit: result.canEditCustomers,
           delete: result.canDeleteCustomers,
           restore: result.canRestoreCustomers,
+          metadata: result.canSeeDeleted === true,
         });
         if (!result.canViewCustomers) {
           setState({
@@ -146,6 +149,7 @@ export default function CustomerList() {
           signal: controller.signal,
         });
         const result = await response.json();
+        if (controller.signal.aborted) return;
 
         if (response.status === 401) {
           router.replace("/login");
@@ -163,9 +167,13 @@ export default function CustomerList() {
 
         setCustomers(result.customers);
         setTotal(result.total);
+        setCounts(result.counts);
+        const lastPage = Math.max(1, Math.ceil(result.total / CUSTOMER_PAGE_SIZE));
+        if (page > lastPage) setPage(lastPage);
         setState({ kind: "ready", message: "" });
       } catch (error) {
-        if (error.name === "AbortError") return;
+        if (controller.signal.aborted || error.name === "AbortError") return;
+        setCustomers([]);
         setState({
           kind: "error",
           message: error.message || "Customers could not be loaded. Please try again.",
@@ -189,6 +197,17 @@ export default function CustomerList() {
     });
   }
 
+  function findExistingCustomer(code) {
+    setActiveForm(null);
+    setSearchInput(code);
+    setPayTermsInput("");
+    setStatusInput("all");
+    setFilters({ search: code, payTerms: "", status: "all" });
+    setPage(1);
+    setActionError("");
+    setNotice("Review the existing customer and restore it if deleted to keep its history. Use a different code for a new customer.");
+  }
+
   async function confirmDelete() {
     if (!pendingDelete) return;
 
@@ -209,12 +228,12 @@ export default function CustomerList() {
         return;
       }
       if (!response.ok) {
-        setActionError(result.error || "Customer could not be deleted.");
+        setActionError(result.error || "Customer could not be archived.");
         return;
       }
 
       setPendingDelete(null);
-      setNotice("Customer moved to deleted records.");
+      setNotice("Customer archived. Its sales, payments and code are preserved; an administrator can restore the original customer.");
       setReloadKey((current) => current + 1);
     } catch {
       setActionError("We couldn't reach the server. Check your connection and try again.");
@@ -259,11 +278,12 @@ export default function CustomerList() {
 
   const pageCount = Math.max(1, Math.ceil(total / CUSTOMER_PAGE_SIZE));
   const hasActionColumn = Boolean(rights?.edit || rights?.delete || rights?.restore);
+  const columnCount = 2 + (rights?.metadata ? 1 : 0) + (hasActionColumn ? 1 : 0);
 
   return (
-    <main className="min-h-screen bg-slate-100 px-4 py-6 text-slate-800 sm:px-8 lg:px-12">
-      <div className="mx-auto max-w-7xl">
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <main className="erp-page min-h-screen bg-slate-100 px-4 py-6 text-slate-800 sm:px-8 lg:px-12">
+      <div className="erp-page-content mx-auto max-w-7xl">
+        <header className="erp-page-header mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
             <Link className="text-sm font-medium text-indigo-700 hover:text-indigo-900" href="/">
               &larr; Dashboard
@@ -272,7 +292,7 @@ export default function CustomerList() {
               Customers
             </h1>
             <p className="mt-1 text-sm text-slate-600">
-              Search and review customer accounts.
+              Customer accounts, payment terms and contact details.
             </p>
           </div>
           {rights?.add && (
@@ -317,11 +337,13 @@ export default function CustomerList() {
 
             {activeForm && (
               <CustomerForm
+                key={activeForm.customer?.id || "add"}
                 accessToken={accessToken}
                 customer={activeForm.customer}
                 mode={activeForm.mode}
                 onAuthExpired={() => router.replace("/login")}
                 onCancel={() => setActiveForm(null)}
+                onFindExisting={rights?.metadata && rights?.restore ? findExistingCustomer : undefined}
                 onSuccess={(message) => {
                   setActiveForm(null);
                   setNotice(message);
@@ -331,37 +353,41 @@ export default function CustomerList() {
             )}
 
             <form
-              className="mb-5 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-[minmax(14rem,2fr)_minmax(10rem,1fr)_minmax(10rem,1fr)_auto]"
+              className="erp-toolbar mb-5 flex flex-wrap items-end gap-3"
               onSubmit={applyFilters}
             >
-              <label className="text-sm font-medium text-slate-700">
+              <label className="min-w-0 basis-full flex-1 text-sm font-medium text-slate-700 sm:basis-64">
                 Search
                 <input
                   autoComplete="off"
                   className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                   maxLength={100}
-                  onChange={(event) => setSearchInput(event.target.value)}
+                  onChange={(event) => {
+                    setSearchInput(event.target.value);
+                    setPage(1);
+                    setFilters((current) => ({ ...current, search: event.target.value.trim() }));
+                  }}
                   placeholder="Code, name, or address"
                   type="search"
                   value={searchInput}
                 />
               </label>
 
-              <label className="text-sm font-medium text-slate-700">
+              {rights?.metadata && <label className="min-w-0 flex-1 basis-36 text-sm font-medium text-slate-700">
                 Status
                 <select
                   className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                   onChange={(event) => setStatusInput(event.target.value)}
                   value={statusInput}
                 >
-                  <option value="active">Active</option>
-                  <option value="all">All records</option>
-                  {rights?.restore && <option value="deleted">Deleted</option>}
+                  <option value="active">Active ({counts.active})</option>
+                  <option value="all">All records ({counts.all})</option>
+                  <option value="deleted">Deleted ({counts.deleted})</option>
                 </select>
-              </label>
+              </label>}
 
-              <label className="text-sm font-medium text-slate-700">
-                Pay terms
+              <label className="min-w-0 flex-1 basis-36 text-sm font-medium text-slate-700">
+                Payment terms
                 <input
                   className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                   maxLength={100}
@@ -372,7 +398,7 @@ export default function CustomerList() {
               </label>
 
               <button
-                className="self-end rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700 focus:outline-none focus:ring-4 focus:ring-slate-300"
+                className="self-end rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                 type="submit"
               >
                 Apply filters
@@ -385,7 +411,7 @@ export default function CustomerList() {
               </p>
             )}
 
-            <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <section className="erp-table-panel min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
               <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-4 sm:px-6">
                 <h2 className="font-semibold text-slate-900">Customer list</h2>
                 <p className="text-sm text-slate-500">
@@ -395,15 +421,14 @@ export default function CustomerList() {
                 </p>
               </div>
 
-              <div className="overflow-x-auto">
-                <table className="min-w-[820px] w-full divide-y divide-slate-200 text-left text-sm">
-                  <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Customer list">
+                <table className="min-w-[520px] w-full divide-y divide-slate-200 text-left text-sm">
+                  <caption className="sr-only">Customer accounts and payment terms</caption>
+                  <thead className="text-xs text-slate-500">
                     <tr>
-                      <th className="px-5 py-3 font-semibold" scope="col">Code</th>
-                      <th className="px-5 py-3 font-semibold" scope="col">Name</th>
-                      <th className="px-5 py-3 font-semibold" scope="col">Address</th>
-                      <th className="px-5 py-3 font-semibold" scope="col">Pay terms</th>
-                      <th className="px-5 py-3 font-semibold" scope="col">Status</th>
+                      <th className="w-1/2 px-5 py-3 font-medium" scope="col">Customer</th>
+                      <th className="px-5 py-3 font-medium" scope="col">Payment terms</th>
+                      {rights?.metadata && <th className="px-5 py-3 font-medium" scope="col">Status</th>}
                       {hasActionColumn && (
                         <th className="px-5 py-3 font-semibold" scope="col">
                           Actions
@@ -413,16 +438,22 @@ export default function CustomerList() {
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {customers.map((customer) => (
-                      <tr key={customer.id} className="hover:bg-slate-50">
-                        <td className="whitespace-nowrap px-5 py-4 font-medium text-slate-900">
-                          {customer.code}
-                        </td>
-                        <td className="px-5 py-4 text-slate-800">{customer.name}</td>
-                        <td className="px-5 py-4 text-slate-600">{customer.address || "—"}</td>
+                      <tr key={customer.id} className={customer.is_deleted ? "bg-slate-100 text-slate-500" : "hover:bg-slate-50"}>
+                        <th className="px-5 py-4 text-left font-normal align-top" scope="row">
+                          <p className="break-words text-sm font-medium text-slate-900">{customer.name}</p>
+                          <p className="record-secondary mt-1 text-xs text-slate-600">{customer.code}</p>
+                          <details className="record-details mt-2">
+                            <summary className="cursor-pointer text-sm font-medium text-slate-600">Account details<span className="sr-only"> for {customer.name}</span></summary>
+                            <dl className="record-secondary mt-3 space-y-2 text-sm text-slate-600">
+                              <div><dt className="font-medium">Address</dt><dd className="whitespace-pre-line break-words">{customer.address || "—"}</dd></div>
+                              {rights?.metadata && <div><dt className="font-medium">Stamp</dt><dd className="break-words">{formatStamp(customer.stamp)}</dd></div>}
+                            </dl>
+                          </details>
+                        </th>
                         <td className="whitespace-nowrap px-5 py-4 text-slate-600">
                           {customer.pay_terms || "—"}
                         </td>
-                        <td className="px-5 py-4">
+                        {rights?.metadata && <td className="px-5 py-4">
                           <span
                             className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
                               customer.is_deleted
@@ -432,11 +463,11 @@ export default function CustomerList() {
                           >
                             {customer.is_deleted ? "Deleted" : "Active"}
                           </span>
-                        </td>
+                        </td>}
                         {hasActionColumn && (
                           <td className="px-5 py-4">
-                            <div className="flex items-center gap-3">
-                              {rights?.edit && filters.status !== "deleted" && (
+                             <div className="row-actions flex flex-wrap items-center gap-3">
+                               {rights?.edit && !customer.is_deleted && (
                                 <button
                                   className="font-medium text-indigo-700 hover:text-indigo-900"
                                   onClick={() => {
@@ -458,10 +489,10 @@ export default function CustomerList() {
                                   }}
                                   type="button"
                                 >
-                                  Delete
+                                  Archive
                                 </button>
                               )}
-                              {rights?.restore && filters.status === "deleted" && (
+                               {rights?.restore && customer.is_deleted && (
                                 <button
                                   className="font-medium text-emerald-700 hover:text-emerald-900 disabled:opacity-50"
                                   disabled={isMutating}
@@ -480,7 +511,7 @@ export default function CustomerList() {
                       <tr>
                         <td
                           className="px-5 py-12 text-center text-slate-500"
-                          colSpan={hasActionColumn ? 6 : 5}
+                           colSpan={columnCount}
                         >
                           No customers match these filters.
                         </td>
@@ -526,10 +557,10 @@ export default function CustomerList() {
         >
           <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
             <h2 className="text-lg font-semibold text-slate-900" id="delete-customer-title">
-              Delete customer?
+              Archive customer?
             </h2>
             <p className="mt-2 text-sm text-slate-600">
-              {pendingDelete.name} will be removed from active use but its history will be kept.
+              {pendingDelete.name} will be removed from active use. Existing sales, payments and its code will be kept. An administrator can restore the same customer.
             </p>
             {actionError && (
               <p className="mt-4 rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
@@ -551,7 +582,7 @@ export default function CustomerList() {
                 onClick={confirmDelete}
                 type="button"
               >
-                {isMutating ? "Deleting..." : "Confirm delete"}
+                {isMutating ? "Archiving..." : "Archive"}
               </button>
             </div>
           </div>

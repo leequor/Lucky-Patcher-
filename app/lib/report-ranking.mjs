@@ -1,16 +1,16 @@
 export function parseReportParams(searchParams) {
-  const rawLimit = searchParams.get("limit") || "10";
+  const rawLimit = searchParams.get("limit") ?? "10";
   const startDate = searchParams.get("startDate") || "";
   const endDate = searchParams.get("endDate") || "";
   const limit = Number(rawLimit);
 
-  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+  if (!/^\d+$/.test(rawLimit) || !Number.isInteger(limit) || limit < 1 || limit > 100) {
     return { error: "Top N must be a whole number from 1 to 100." };
   }
-  if (startDate && !/^\d{4}-\d{2}-\d{2}$/.test(startDate)) {
+  if (startDate && !isReportDate(startDate)) {
     return { error: "Choose a valid start date." };
   }
-  if (endDate && !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+  if (endDate && !isReportDate(endDate)) {
     return { error: "Choose a valid end date." };
   }
   if (startDate && endDate && startDate > endDate) {
@@ -18,6 +18,12 @@ export function parseReportParams(searchParams) {
   }
 
   return { filters: { limit, startDate, endDate } };
+}
+
+export function isReportDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000")) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
 export function aggregateBalances(sales, details, payments) {

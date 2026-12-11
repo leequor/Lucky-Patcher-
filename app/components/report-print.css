@@ -1,0 +1,35 @@
+.report-page > .report-export { display: none; }
+
+@media print {
+  html:has(.report-page) { color-scheme: light !important; background: white !important; }
+  body:has(.report-page),
+  .erp-shell:has(.report-page),
+  .erp-canvas:has(.report-page),
+  .erp-content:has(.report-page),
+  .report-page {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: white !important;
+    color: black !important;
+  }
+  body:has(.report-page) :is(.shell-sidebar, .shell-topbar, .skip-link, dialog),
+  .report-page > :not(.report-export) { display: none !important; }
+  .report-page > .report-export { display: block; page: hope-report; }
+  .report-page .report-export * { color: black !important; background: transparent !important; box-shadow: none !important; }
+  .report-page .report-export .report-print-area { margin: 0; }
+  .report-page .report-export .report-table-wrap { overflow: visible; border: 0; }
+  .report-page .report-export table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 9pt; }
+  .report-page .report-export thead { display: table-header-group; }
+  .report-page .report-export tr { break-inside: avoid; }
+  .report-page .report-export :is(th, td) { padding: 6pt; border-bottom: 1px solid #aaa; white-space: normal; overflow-wrap: anywhere; }
+  .report-page .report-export th { background: #eee !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .report-page .report-export h2 { break-after: avoid; }
+  @page hope-report { size: landscape; margin: 12mm; }
+}

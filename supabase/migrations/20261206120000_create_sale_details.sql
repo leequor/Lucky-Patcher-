@@ -130,15 +130,13 @@ BEGIN
     END IF;
 
     INSERT INTO public.audit_log (
-        table_name, record_key, action,
-        action_by, old_values, new_values
+        entity_type, entity_id, action, actor_id, details
     ) VALUES (
         'sale_detail',
         COALESCE(v_after ->> 'id', v_before ->> 'id'),
         lower(TG_OP),
-        auth.uid()::TEXT,
-        v_before,
-        v_after
+        auth.uid(),
+        jsonb_build_object('before', v_before, 'after', v_after)
     );
 
     IF TG_OP = 'DELETE' THEN

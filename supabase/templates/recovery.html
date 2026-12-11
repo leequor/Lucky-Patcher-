@@ -1,0 +1,12 @@
+{{ $setupPrefix := printf "%s/reset-password?setup_token=" .SiteURL }}
+{{ $isSetup := and (ge (len .RedirectTo) (len $setupPrefix)) (eq (slice .RedirectTo 0 (len $setupPrefix)) $setupPrefix) }}
+{{ if $isSetup }}
+<h2>Set password</h2>
+<p>Your Hope ERP registration has been approved. Follow this link to set your password and finish account setup.</p>
+<p><a href="{{ .ConfirmationURL }}">Set password</a></p>
+{{ else }}
+<h2>Reset password</h2>
+<p>Follow this link to choose a new password for your Hope ERP account.</p>
+<p><a href="{{ .ConfirmationURL }}">Reset password</a></p>
+{{ end }}
+<p>If you did not request this, you can ignore this email.</p>

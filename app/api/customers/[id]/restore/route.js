@@ -11,7 +11,7 @@ export async function POST(request, { params }) {
   }
 
   const { id } = await params;
-  if (!id || id.length > 100) {
+  if (typeof id !== "string" || !id || id.length > 10) {
     return Response.json({ error: "Choose a valid customer to restore." }, { status: 400 });
   }
 

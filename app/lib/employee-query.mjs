@@ -4,7 +4,6 @@ export function parseEmployeeListParams(searchParams) {
   const rawPage = searchParams.get("page") || "1";
   const rawPageSize = searchParams.get("pageSize") || String(EMPLOYEE_PAGE_SIZE);
   const search = (searchParams.get("search") || "").trim();
-  const role = searchParams.get("role") || "all";
   const status = searchParams.get("status") || "active";
 
   const page = Number(rawPage);
@@ -16,19 +15,16 @@ export function parseEmployeeListParams(searchParams) {
   if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100) {
     return { error: "Page size must be between 1 and 100." };
   }
-  if (!["all", "superadmin", "admin", "user"].includes(role)) {
-    return { error: "Choose a valid employee role." };
-  }
-  if (!["active", "deleted"].includes(status)) {
-    return { error: "Status must be active or deleted." };
+  if (!["active", "deleted", "all"].includes(status)) {
+    return { error: "Status must be active, deleted or all." };
   }
   if (search.length > 100) {
     return { error: "Search must be 100 characters or fewer." };
   }
 
-  return { filters: { search, role, status, page, pageSize } };
+  return { filters: { search, status, page, pageSize } };
 }
 
 export function escapeEmployeeSearch(search) {
-  return search.replaceAll("\\", "\\\\").replaceAll("*", "\\*").replaceAll("%", "\\%");
+  return search.replaceAll("\\", "\\\\").replaceAll("*", "\\*").replaceAll("%", "\\%").replaceAll("_", "\\_").replace(/[(),.\"]/g, " ");
 }

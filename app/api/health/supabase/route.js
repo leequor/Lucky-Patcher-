@@ -15,10 +15,11 @@ export async function GET() {
     );
   }
 
-  let restUrl;
+  let healthUrl;
   try {
-    restUrl = new URL("/rest/v1/", supabaseUrl);
-    if (restUrl.protocol !== "https:" && restUrl.protocol !== "http:") {
+    // The REST schema root can be disabled while authenticated database calls work.
+    healthUrl = new URL("/auth/v1/settings", supabaseUrl);
+    if (healthUrl.protocol !== "https:" && healthUrl.protocol !== "http:") {
       throw new Error("Supabase URL must use HTTP or HTTPS.");
     }
   } catch {
@@ -32,10 +33,10 @@ export async function GET() {
   }
 
   try {
-    const response = await fetch(restUrl, {
+    const response = await fetch(healthUrl, {
       headers: {
         apikey: supabaseAnonKey,
-        Accept: "application/openapi+json",
+        Accept: "application/json",
       },
       cache: "no-store",
       signal: AbortSignal.timeout(8000),

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   CUSTOMER_PAY_TERMS,
+  normalizeCustomerPayTerms,
   validateCustomerInput,
 } from "../lib/customer-validation.mjs";
 
@@ -19,7 +20,7 @@ function getCustomerValues(customer) {
         code: customer.code || "",
         name: customer.name || "",
         address: customer.address || "",
-        pay_terms: customer.pay_terms || "",
+        pay_terms: normalizeCustomerPayTerms(customer.pay_terms || ""),
       }
     : EMPTY_CUSTOMER;
 }
@@ -30,11 +31,13 @@ export default function CustomerForm({
   mode,
   onAuthExpired,
   onCancel,
+  onFindExisting,
   onSuccess,
 }) {
   const [values, setValues] = useState(() => getCustomerValues(customer));
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
+  const [existingCode, setExistingCode] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   function updateField(event) {
@@ -42,12 +45,14 @@ export default function CustomerForm({
     setValues((current) => ({ ...current, [name]: value }));
     setErrors((current) => ({ ...current, [name]: "" }));
     setFormError("");
+    setExistingCode("");
   }
 
   async function submitForm(event) {
     event.preventDefault();
     setErrors({});
     setFormError("");
+    setExistingCode("");
 
     const validation = validateCustomerInput(values);
     if (validation.errors) {
@@ -82,7 +87,10 @@ export default function CustomerForm({
       }
       if (response.status === 409 || response.status === 422) {
         setErrors(result.errors || {});
-        setFormError(result.errors ? "" : result.error);
+        setFormError(result.error || "");
+        if (!isEditing && result.code === "customer_code_reserved") {
+          setExistingCode(validation.value.code);
+        }
         return;
       }
       if (!response.ok) {
@@ -129,6 +137,7 @@ export default function CustomerForm({
             maxLength={10}
             name="code"
             onChange={updateField}
+            readOnly={mode === "edit"}
             required
             value={values.code}
           />
@@ -163,7 +172,7 @@ export default function CustomerForm({
 
         <div>
           <label className="text-sm font-medium text-slate-700" htmlFor="customer-address">
-            Address
+            Address <span aria-hidden="true">*</span>
           </label>
           <input
             aria-describedby={errors.address ? "customer-address-error" : undefined}
@@ -173,6 +182,7 @@ export default function CustomerForm({
             maxLength={200}
             name="address"
             onChange={updateField}
+            required
             value={values.address}
           />
           {errors.address && (
@@ -184,7 +194,7 @@ export default function CustomerForm({
 
         <div>
           <label className="text-sm font-medium text-slate-700" htmlFor="customer-pay-terms">
-            Pay terms
+            Payment terms <span aria-hidden="true">*</span>
           </label>
           <select
             aria-describedby={errors.pay_terms ? "customer-pay-terms-error" : undefined}
@@ -193,6 +203,7 @@ export default function CustomerForm({
             id="customer-pay-terms"
             name="pay_terms"
             onChange={updateField}
+            required
             value={values.pay_terms}
           >
             <option value="">Select pay terms</option>
@@ -213,6 +224,19 @@ export default function CustomerForm({
           <p className="rounded-lg bg-rose-50 px-4 py-3 text-sm text-rose-800 sm:col-span-2" role="alert">
             {formError}
           </p>
+        )}
+
+        {existingCode && onFindExisting && (
+          <div className="sm:col-span-2">
+            <button
+              className="text-sm font-semibold text-indigo-700 hover:text-indigo-900 disabled:opacity-60"
+              disabled={isSubmitting}
+              onClick={() => onFindExisting(existingCode)}
+              type="button"
+            >
+              Find existing customer
+            </button>
+          </div>
         )}
 
         <div className="flex flex-wrap justify-end gap-3 sm:col-span-2">

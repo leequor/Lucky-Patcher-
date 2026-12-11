@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="310" viewBox="0 0 960 310" role="img" aria-labelledby="title desc">
+  <title id="title">Hope ERP cutover transaction</title>
+  <desc id="desc">Read-only preflight and fixed target checks precede one locked transaction that applies 40 migrations and reconciles preservation. Original Patchwork signup objects remain untouched while a separately named ERP handler and Auth trigger are created with TRIGGER permission. Default rolls back; explicit apply commits. Both finish with independent read-only confirmation and a private receipt.</desc>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#374151"/></marker></defs>
+  <rect width="960" height="310" fill="#fff"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#111827">
+    <text x="26" y="31" font-size="21" font-weight="650">One transaction • exact Supabase target • no raw rows in receipts</text>
+    <rect x="23" y="77" width="171" height="91" rx="9" fill="#eff6ff" stroke="#2563eb"/>
+    <text x="108" y="106" font-size="15" text-anchor="middle" font-weight="600">Read-only preflight</text>
+    <text x="108" y="130" font-size="13" text-anchor="middle">Link + owner + version</text>
+    <text x="108" y="151" font-size="13" text-anchor="middle">12 original ledger rows</text>
+    <rect x="226" y="65" width="392" height="142" rx="9" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+    <text x="422" y="92" font-size="15" text-anchor="middle" font-weight="650">Database-owner transaction + locks</text>
+    <text x="422" y="119" font-size="14" text-anchor="middle">Hash 9 originals → apply 40 migrations</text>
+    <text x="422" y="145" font-size="14" text-anchor="middle">Insert 40 exact-source ledger entries</text>
+    <text x="422" y="174" font-size="14" text-anchor="middle" font-weight="600">Reconcile rows, objects and all 52 entries</text>
+    <rect x="657" y="65" width="118" height="58" rx="9" fill="#eff6ff" stroke="#2563eb"/>
+    <text x="716" y="89" font-size="14" text-anchor="middle" font-weight="650">ROLLBACK</text>
+    <text x="716" y="110" font-size="12" text-anchor="middle">default dry run</text>
+    <rect x="657" y="149" width="118" height="58" rx="9" fill="#f0fdf4" stroke="#15803d"/>
+    <text x="716" y="173" font-size="14" text-anchor="middle" font-weight="650">COMMIT</text>
+    <text x="716" y="194" font-size="12" text-anchor="middle">explicit --apply</text>
+    <rect x="810" y="94" width="128" height="85" rx="9" fill="#f8fafc" stroke="#475569"/>
+    <text x="874" y="120" font-size="14" text-anchor="middle" font-weight="600">Read-only verify</text>
+    <text x="874" y="144" font-size="13" text-anchor="middle">12 or 52 entries</text>
+    <text x="874" y="165" font-size="13" text-anchor="middle">Private receipt</text>
+    <text x="27" y="242" font-size="14">Original signup OIDs preserved • separate ERP handler + trigger • pending User backfill</text>
+    <text x="27" y="265" font-size="13">Failed guard aborts. Lost response = unknown outcome: inspect before retrying.</text>
+    <text x="27" y="288" font-size="13" fill="#4b5563">Preparation only. Hosted execution and independent review belong to the coordinator.</text>
+  </g>
+  <g stroke="#374151" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M194 123H220"/><path d="M618 105H649"/><path d="M618 178H649"/>
+    <path d="M775 94H792V118H803"/><path d="M775 178H792V151H803"/>
+  </g>
+</svg>

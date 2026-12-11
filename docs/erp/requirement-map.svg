@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="740" viewBox="0 0 1120 740" role="img" aria-labelledby="title desc">
+  <title id="title">Lucky ERP acceptance and deployment evidence map</title>
+  <desc id="desc">Five archived references and the supplied HTML define requirements. Each requirement maps to source, then an executable assertion, then candidate-specific runtime evidence. Source presence and historical pull requests do not establish acceptance. The ERP deployment target remains unverified; the preserved Patchwork backups are a separate product.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L9 5L0 10Z" fill="#526375"/></marker>
+    <style>
+      text { font-family: Segoe UI, Arial, sans-serif; fill: #203047; }
+      .title { font-size: 28px; font-weight: 700; }
+      .label { font-size: 19px; font-weight: 700; }
+      .body { font-size: 16px; }
+      .small { font-size: 14px; }
+      .box { fill: #fff; stroke: #b5c1ce; stroke-width: 1.5; }
+      .flow { fill: none; stroke: #526375; stroke-width: 2; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1120" height="740" fill="#f3f6f9"/>
+  <text class="title" x="36" y="48">Lucky ERP: what counts as evidence</text>
+  <text class="body" x="36" y="78">Audit baseline 46e387a · 10 December 2026 · read-only product and hosted inspection</text>
+  <rect class="box" x="36" y="112" width="310" height="178" rx="10"/>
+  <text class="label" x="56" y="143">1. Reference requirements</text>
+  <text class="body" x="56" y="174">asd.html + archived index.html</text>
+  <text class="body" x="56" y="201">18-page guide + SQL schema</text>
+  <text class="body" x="56" y="228">Sprint plan + grading workbook</text>
+  <text class="small" x="56" y="265">Cite exact line / physical page / cell.</text>
+  <path class="flow" d="M352 198H392"/>
+  <rect class="box" x="404" y="112" width="310" height="178" rx="10"/>
+  <text class="label" x="424" y="143">2. Trace source behavior</text>
+  <text class="body" x="424" y="174">Route → API → permission → data</text>
+  <text class="body" x="424" y="201">Six modules; 36 action/report rights</text>
+  <text class="body" x="424" y="228">Keep reference conflicts explicit.</text>
+  <text class="small" x="424" y="265">Component exists ≠ feature accepted.</text>
+  <path class="flow" d="M720 198H760"/>
+  <rect class="box" x="772" y="112" width="310" height="178" rx="10"/>
+  <text class="label" x="792" y="143">3. Prove the assertion</text>
+  <text class="body" x="792" y="174">Allowed and denied role cases</text>
+  <text class="body" x="792" y="201">CRUD, history, totals, Print / PDF</text>
+  <text class="body" x="792" y="228">Exact commit + test environment</text>
+  <text class="small" x="792" y="265">Runtime proof still required.</text>
+  <path class="flow" d="M926 300V338H558V366"/>
+  <rect x="36" y="380" width="1046" height="102" rx="10" fill="#fff3dd" stroke="#ac7429" stroke-width="1.5"/>
+  <text class="label" x="56" y="412">Release remains HOLD</text>
+  <text class="body" x="56" y="441">Missing account controls, independent report rights, schema reconciliation and hosted target receipts.</text>
+  <text class="small" x="56" y="465">Historical PRs and Scrum documents remain workflow records; neither substitutes for tested product behavior.</text>
+  <rect class="box" x="36" y="516" width="510" height="158" rx="10"/>
+  <text class="label" x="56" y="548">ERP target: not established</text>
+  <text class="body" x="56" y="578">Repository: leequor/Lucky-Patcher-</text>
+  <text class="body" x="56" y="605">No local Vercel link or Supabase project ref.</text>
+  <text class="small" x="56" y="644">Identify project, review migrations, then obtain runtime receipts.</text>
+  <rect class="box" x="572" y="516" width="510" height="158" rx="10"/>
+  <text class="label" x="592" y="548">Patchwork: preserved separately</text>
+  <text class="body" x="592" y="578">Two design/source backups match their manifest.</text>
+  <text class="body" x="592" y="605">Backup names do not identify an ERP deployment.</text>
+  <text class="small" x="592" y="644">No hosted mutation, source overwrite or automatic file opening.</text>
+  <text class="small" x="36" y="713">See acceptance-map.md for assertions and deployment-audit.md for the exact inspection scope and remaining actions.</text>
+</svg>

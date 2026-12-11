@@ -37,4 +37,13 @@ describe("employee job history validation", () => {
     assert.ok(result.errors.action);
     assert.ok(result.errors.salary);
   });
+
+  it("preserves an imported action only in an explicit edit validation context", () => {
+    const row = { effectiveDate: "2026-01-01", jobCode: "DEV", departmentCode: "ENG", action: "legacy", salary: "45.50" };
+    assert.ok(validateEmployeeJobHistoryInput(row).errors.action);
+    assert.ok(validateEmployeeJobHistoryInput({ ...row, allowLegacy: true }).errors.action);
+    assert.deepEqual(validateEmployeeJobHistoryInput(row, {}, { allowLegacy: true }), { value: row });
+    assert.ok(validateEmployeeJobHistoryInput({ ...row, salary: "-1" }, {}, { allowLegacy: true }).errors.salary);
+    assert.ok(validateEmployeeJobHistoryInput({ ...row, effectiveDate: "2026-02-30" }, {}, { allowLegacy: true }).errors.effectiveDate);
+  });
 });

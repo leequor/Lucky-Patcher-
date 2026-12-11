@@ -1,7 +1,8 @@
 
 import { authorizeCustomerRight } from "../../lib/customer-access";
-import { escapeCustomerSearch, parseCustomerListParams } from "../../lib/customer-query.mjs";
+import { parseCustomerListParams } from "../../lib/customer-query.mjs";
 import { validateCustomerInput } from "../../lib/customer-validation.mjs";
+import { CUSTOMER_COLUMNS, customerDatabaseError } from "../../lib/customer-response.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export async function GET(request) {
 
   const authorization = await authorizeCustomerRight(
     request,
-    status === "deleted" ? "restore" : "view",
+    "view",
   );
 
   if (authorization.response) {
@@ -36,39 +37,14 @@ export async function GET(request) {
     );
   }
 
-  const table = status === "active" ? "customer_active" : "customer";
-
-  let query = authorization.supabase
-    .from(table)
-    .select(
-      "id:custno, code:custno, name:custname, address, pay_terms:payterm, is_deleted, stamp",
-      { count: "exact" },
-    )
-    .order("custname", { ascending: true })
-    .range(firstRow, firstRow + pageSize - 1);
-
-  if (status === "deleted") {
-    query = query.eq("is_deleted", true);
-  }
-
-  if (payTerms) {
-    query = query.ilike("payterm", payTerms);
-  }
-
-  const safeSearch = escapeCustomerSearch(search);
-
-  if (safeSearch) {
-    const pattern = `*${safeSearch}*`;
-
-    query = query.or(
-      `custno.ilike.${pattern},custname.ilike.${pattern},address.ilike.${pattern}`,
-    );
-  }
-
   try {
-    const { data, error, count } = await query;
+    const { data, error } = await authorization.supabase.rpc("erp_catalogue_list", {
+      p_entity: "customer", p_search: search, p_filter: payTerms,
+      p_status: status, p_page: page, p_page_size: pageSize,
+    });
 
     if (error) {
+      if (error.code === "42501") return Response.json({ error: "Only administrators can view deleted customers." }, { status: 403 });
       console.error("Could not load customer records.", error);
 
       return Response.json(
@@ -78,8 +54,9 @@ export async function GET(request) {
     }
 
     return Response.json({
-      customers: data || [],
-      total: count || 0,
+      customers: data.records,
+      total: data.total,
+      counts: data.counts,
       page,
       pageSize,
     });
@@ -126,20 +103,11 @@ export async function POST(request) {
     address: validation.value.address,
     payterm: validation.value.pay_terms,
   })
-  .select(
-    "id:custno, code:custno, name:custname, address, pay_terms:payterm, is_deleted, stamp",
-  )
+  .select(CUSTOMER_COLUMNS)
   .single();
 
-    if (error?.code === "23505") {
-      return Response.json(
-        {
-          error: "A customer with this code already exists.",
-          errors: { code: "This code is already in use." },
-        },
-        { status: 409 },
-      );
-    }
+    const failure = customerDatabaseError(error);
+    if (failure) return failure;
 
     if (error) {
       console.error("Could not create customer.", error);

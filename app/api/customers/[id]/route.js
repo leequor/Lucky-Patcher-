@@ -2,6 +2,7 @@
 import { authorizeCustomerRight } from "../../../lib/customer-access";
 import { runCustomerLifecycleAction } from "../../../lib/customer-lifecycle.mjs";
 import { validateCustomerInput } from "../../../lib/customer-validation.mjs";
+import { CUSTOMER_COLUMNS, customerDatabaseError } from "../../../lib/customer-response.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ export async function PATCH(request, { params }) {
 
   const { id } = await params;
 
-  if (!id || id.length > 100) {
+  if (typeof id !== "string" || !id || id.length > 10) {
     return Response.json(
       { error: "Choose a valid customer to update." },
       { status: 400 },
@@ -45,30 +46,24 @@ export async function PATCH(request, { params }) {
     );
   }
 
+  if (validation.value.code !== id) {
+    return Response.json({ error: "Customer codes cannot be changed.", errors: { code: "Keep the original customer code." } }, { status: 422 });
+  }
+
   try {
     const { data, error } = await authorization.supabase
       .from("customer")
       .update({
-        custno: validation.value.code,
         custname: validation.value.name,
         address: validation.value.address,
         payterm: validation.value.pay_terms,
       })
       .eq("custno", id)
-      .select(
-        "id:custno, code:custno, name:custname, address, pay_terms:payterm, is_deleted, stamp",
-      )
+      .select(CUSTOMER_COLUMNS)
       .maybeSingle();
 
-    if (error?.code === "23505") {
-      return Response.json(
-        {
-          error: "A customer with this code already exists.",
-          errors: { code: "This code is already in use." },
-        },
-        { status: 409 },
-      );
-    }
+    const failure = customerDatabaseError(error);
+    if (failure) return failure;
 
     if (error) {
       console.error("Could not update customer.", error);
@@ -107,7 +102,7 @@ export async function DELETE(request, { params }) {
 
   const { id } = await params;
 
-  if (!id || id.length > 100) {
+  if (typeof id !== "string" || !id || id.length > 10) {
     return Response.json(
       { error: "Choose a valid customer to delete." },
       { status: 400 },

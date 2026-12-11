@@ -39,7 +39,7 @@ TO authenticated
 USING (auth.uid() = id);
 
 -- Automatically create a user profile after registration
-CREATE OR REPLACE FUNCTION public.handle_new_user()
+CREATE OR REPLACE FUNCTION public.erp_handle_new_user()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -53,10 +53,8 @@ BEGIN
 END;
 $$;
 
--- Create the signup trigger
-DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
-
-CREATE TRIGGER on_auth_user_created
+-- Create the ERP signup trigger alongside the existing Patchwork trigger.
+CREATE TRIGGER erp_on_auth_user_created
 AFTER INSERT ON auth.users
 FOR EACH ROW
-EXECUTE FUNCTION public.handle_new_user();
+EXECUTE FUNCTION public.erp_handle_new_user();

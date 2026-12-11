@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="550" viewBox="0 0 1120 550" role="img" aria-labelledby="title desc">
+  <title id="title">Hope ERP release evidence boundaries</title>
+   <desc id="desc">The final application and broader customer and HR archives are deployed with fifty exact migration sources and sixty-two ledger entries, a verified production alias and live protected reads. Read-only preservation confirms all one hundred thirty-seven original rows and nine hundred twenty-eight reference rows, unchanged financial totals, the owner and three demo accounts. The full browser sweep has one hundred twenty-two resolved cases on its recorded earlier build; later corrections have separate regression and build evidence. Full mail lifecycle, isolated paid HTTP, Git connection and genuine human records remain separate acceptance gates.</desc>
+  <defs>
+    <style>
+      text{font-family:Segoe UI,Arial,sans-serif;fill:#193742}.title{font-size:27px;font-weight:700}.label{font-size:19px;font-weight:700}.body{font-size:16px}.small{font-size:14px}.box{fill:#fff;stroke:#b0c7ca;stroke-width:1.5}.arrow{fill:none;stroke:#53747b;stroke-width:2;marker-end:url(#arrowhead)}
+    </style>
+    <marker id="arrowhead" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#53747b"/></marker>
+  </defs>
+  <rect width="1120" height="550" fill="#f2f7f6"/>
+  <text class="title" x="32" y="45">Hope ERP: which evidence supports which claim</text>
+    <text class="body" x="32" y="74">11 December 2026 · final application live · broader archives installed</text>
+  <rect class="box" x="32" y="102" width="310" height="165" rx="9"/>
+  <text class="label" x="50" y="134">Preserved requirements</text>
+  <text class="body" x="50" y="166">83 product IDs + 8 rubric IDs</text>
+  <text class="body" x="50" y="194">120 separate workbook task cells</text>
+  <text class="small" x="50" y="239">Original audit and workbook unchanged</text>
+  <path class="arrow" d="M350 185H385"/>
+  <rect class="box" x="397" y="102" width="310" height="165" rx="9"/>
+  <text class="label" x="415" y="134">Integrated source + Node</text>
+  <text class="body" x="415" y="166">Actual handlers and source contracts</text>
+  <text class="body" x="415" y="194">External boundaries supplied in tests</text>
+    <text class="small" x="415" y="239">Next 15.5.29 · 393 pass / 7 skips</text>
+  <path class="arrow" d="M715 185H750"/>
+  <rect class="box" x="762" y="102" width="326" height="165" rx="9"/>
+  <text class="label" x="780" y="134">Bounded local runtime</text>
+  <text class="body" x="780" y="166">SQL + two real PostgreSQL backends</text>
+    <text class="body" x="780" y="194">122 resolved prior-build UI checks</text>
+    <text class="small" x="780" y="239">50 sources · final regressions + build</text>
+  <path class="arrow" d="M923 278V301H552V319"/>
+  <rect x="32" y="332" width="510" height="153" rx="9" fill="#fff3dc" stroke="#aa7c28" stroke-width="1.5"/>
+    <text class="label" x="50" y="364">Verified production release</text>
+    <text class="body" x="50" y="394">62 ledger entries · 137 originals + 928 imports kept</text>
+    <text class="body" x="50" y="422">130 live role checks · separate browser sweep</text>
+    <text class="small" x="50" y="461">Sitewide UTC+8 · Set password / Reset password verified</text>
+  <rect x="568" y="332" width="520" height="153" rx="9" fill="#fff" stroke="#b0c7ca" stroke-width="1.5"/>
+  <text class="label" x="586" y="364">Human process: separate records</text>
+  <text class="body" x="586" y="394">Real roster, reviews, demo and ceremonies</text>
+  <text class="body" x="586" y="422">Private peer evaluations and grading evidence</text>
+  <text class="small" x="586" y="461">Tests and prepared documents cannot attest events</text>
+  <text class="small" x="32" y="522">See release-evidence.md for every ID, exact evidence layer, remaining proof and the full 120-cell disposition.</text>
+</svg>

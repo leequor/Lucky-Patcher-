@@ -30,17 +30,10 @@ export async function PATCH(request, { params }) {
   }
 
   try {
-    const { data, error } = await authorization.supabase
-      .from("job")
-      .update({
-        jobcode: validation.value.code,
-        jobtitle: validation.value.title,
-        description: validation.value.description,
-        stamp: new Date().toISOString(),
-      })
-      .eq("jobcode", id)
-      .select("id:jobcode, code:jobcode, title:jobtitle, description, is_deleted, stamp")
-      .maybeSingle();
+    if (validation.value.code !== id) return Response.json({ error: "Job code cannot be changed." }, { status: 422 });
+    const { data, error } = await authorization.supabase.rpc("save_hr_job", {
+      p_id: id, p_details: validation.value,
+    });
 
     if (error?.code === "23505") {
       return Response.json(
@@ -52,16 +45,19 @@ export async function PATCH(request, { params }) {
       );
     }
     if (error) {
+      if (error.code === "P0002") return Response.json({ error: "Job was not found." }, { status: 404 });
+      if (error.code === "42501") return Response.json({ error: "Job edit right is required." }, { status: 403 });
+      if (error.code === "23514") return Response.json({ error: "Check the job fields." }, { status: 422 });
       console.error("Could not update job.", error);
       return Response.json({ error: "Job could not be updated." }, { status: 500 });
     }
-    if (!data) {
+    if (!data?.success) {
       return Response.json(
         { error: "Job was not found or is not available." },
         { status: 404 },
       );
     }
-    return Response.json({ job: data });
+    return Response.json({ success: true });
   } catch (error) {
     console.error("Could not reach Supabase while updating a job.", error);
     return Response.json(

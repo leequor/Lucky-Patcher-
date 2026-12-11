@@ -100,6 +100,7 @@ export default function JobForm({
             aria-invalid={Boolean(errors.code)}
             className={inputClass}
             id="job-code"
+            readOnly={mode === "edit"}
             maxLength={20}
             name="code"
             onChange={updateField}
