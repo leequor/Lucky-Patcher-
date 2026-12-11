@@ -4,9 +4,48 @@
 
 ![Evidence boundaries from references through local checks to hosted delivery and human records](release-evidence.svg)
 
-Production **https://patchwork-production.vercel.app** serves source **`e953bd7eb7ef6454ad406d87712f02cade55d1a1`**, deployment **`dpl_7GQN2Lqrx3wjwSWq9tXQiETkeoaZ`**, independently confirmed through the promoted alias. The application source is published on `feat/erp-design-20261210`; later documentation commits do not change that deployment identity. Draft [PR #302](https://github.com/leequor/Lucky-Patcher-/pull/302) references [issue #301](https://github.com/leequor/Lucky-Patcher-/issues/301), remains open/draft, requires teammate review and has no auto-merge request. Historical sections retain their dated baseline and old deployed sources; later evidence supersedes only the corresponding tested scope.
+Production **https://patchwork-production.vercel.app** serves source **`ecc8bd1db99ca2022029eeb1042a93c2c2f74b7e`**, deployment **`dpl_8gYCPJZjQufX7FjXyAaXXBvKuCSH`**, independently confirmed through the promoted alias. The application source is published on `feat/erp-design-20261210`; later documentation commits do not change that deployment identity. Draft [PR #302](https://github.com/leequor/Lucky-Patcher-/pull/302) references [issue #301](https://github.com/leequor/Lucky-Patcher-/issues/301), remains open/draft, requires teammate review and has no auto-merge request. Historical sections retain their dated baseline and old deployed sources; later evidence supersedes only the corresponding tested scope.
 
 ## Interface and reference-parity verification
+
+### December 11 — UTC+8 and initial-password wording
+
+The database default is persistently `Asia/Manila` (UTC+8), independently read
+back through a new owner CLI session and a separate read-only MCP connection;
+both report offset28800, with the62-entry migration ledger unchanged. The fixed
+configuration script changes no timestamp row. Receipt
+`hope-erp-timezone-rYVUnf/receipt.json` records that narrower configuration scope.
+
+Application source `ecc8bd1db99ca2022029eeb1042a93c2c2f74b7e` makes all12 timestamp
+screens use the shared UTC+8 formatter, including catalogue/HR audit-backed
+stamp text, report/PDF generation and account timestamps. Sale/payment defaults,
+date ceilings and separation checks use the same local calendar. Protected
+PostgREST requests explicitly carry `Prefer: timezone=Asia/Manila` so existing
+pooled sessions use the local business date. Original timestamp instants and
+date-only records are not rewritten; raw audit JSON remains source evidence.
+
+Initial setup uses **Set password** in the document title, page, loading/errors
+and submit button; genuine recovery retains **Reset password**. The hosted
+conditional recovery email subject/body were saved using exactly two config
+properties;17 undeclared remote properties and all secrets were left untouched.
+Read-only declared config diff reports zero drift. The shared recovery type,
+original confirmation URL, captured bearer, isolated account binding and manual
+retries are unchanged. This config/source evidence does not establish inbox delivery.
+
+Final integrated checks: **400 tests /393 passed /zero failures /seven explicit
+skips**, successful Next production build `9t2FK3Vv92nOkanKHLqz0`. Six timezone
+checks cover local midnight/year rollover, account separation, original instant
+and stamp preservation, all12 component wiring and the installed SDK preserving
+timezone preferences alongside count headers. Existing compiled-component test
+harnesses were wired to the real helper without removing assertions. The prior
+383-test/122-case/four-case receipts below retain their exact prior-source scopes.
+Deployment `dpl_8gYCPJZjQufX7FjXyAaXXBvKuCSH` was promoted once after its
+project, source, production target and READY state matched. Independent alias
+verification passed **six checks /16 assets**; receipt
+`hope-erp-reference-final/promoted-4LsCpi/deployment-verified.json`. Public GETs
+returned200 with **Reset password** at `/reset-password` and **Set password**
+with a synthetic `setup_token`; no password update or mail send was requested.
+All67 published README image tags match the preceding published version.
 
 ### December 11 screenshot-fix release — deployed
 

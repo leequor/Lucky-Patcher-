@@ -245,6 +245,16 @@ after customer archive; new sales/header changes still require active parents.
 Promote the matching application after verified database completion. Record the
 actual outcome in [release evidence](release-evidence.md).
 
+## Business timezone configuration
+
+The authorized database default is now `Asia/Manila` (UTC+8). The fixed-target
+`scripts/set-erp-timezone.sql` persisted this setting without changing existing
+timestamp values or migration ledger entries; it has already been applied.
+Protected ERP API clients also request `Prefer: timezone=Asia/Manila` per database
+request, covering previously established PostgREST pool sessions. Date-only
+business records stay unchanged. Display formatting is handled separately by
+`app/lib/business-time.mjs`; raw audit JSON retains the original evidence.
+
 The December 11 authorized60→62 release is already installed and independently
 read back. Do not repeat its apply. The retained committed receipt is
 `archive-OlXPWI/receipt.json`, SHA-256

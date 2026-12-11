@@ -20,7 +20,7 @@
   <text class="label" x="415" y="134">Integrated source + Node</text>
   <text class="body" x="415" y="166">Actual handlers and source contracts</text>
   <text class="body" x="415" y="194">External boundaries supplied in tests</text>
-    <text class="small" x="415" y="239">Next 15.5.29 · 383 pass / 7 skips</text>
+    <text class="small" x="415" y="239">Next 15.5.29 · 393 pass / 7 skips</text>
   <path class="arrow" d="M715 185H750"/>
   <rect class="box" x="762" y="102" width="326" height="165" rx="9"/>
   <text class="label" x="780" y="134">Bounded local runtime</text>
@@ -32,7 +32,7 @@
     <text class="label" x="50" y="364">Verified production release</text>
     <text class="body" x="50" y="394">62 ledger entries · 137 originals + 928 imports kept</text>
     <text class="body" x="50" y="422">130 live role checks · separate browser sweep</text>
-    <text class="small" x="50" y="461">Live RESTORED label · owner + demos active · QA disabled</text>
+    <text class="small" x="50" y="461">Sitewide UTC+8 · Set password / Reset password verified</text>
   <rect x="568" y="332" width="520" height="153" rx="9" fill="#fff" stroke="#b0c7ca" stroke-width="1.5"/>
   <text class="label" x="586" y="364">Human process: separate records</text>
   <text class="body" x="586" y="394">Real roster, reviews, demo and ceremonies</text>

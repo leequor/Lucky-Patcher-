@@ -51,6 +51,12 @@ Supabase's built-in sender currently allows **two emails per hour per project** 
 
 The application surfaces sender restrictions and `429` limits without automatic resend loops. Approval can be saved while email fails; inspect Auth/provider logs and inbox/spam before an explicit resend. The December 11, 12:17 +08:00 read-only inspection confirms custom SMTP enabled with the required nonsecret settings present; the owner subsequently reported registration resolved. Full confirmation/setup/recovery inbox acceptance remains separate. The default **two-emails-per-hour limit is unrelated to the app's one-hour setup-token expiry**. Follow the [release evidence register](docs/erp/release-evidence.md) for current delivery status.
 
+Approved registration links use **Set password** in the email subject, heading, button and setup page. Forgotten-password recovery retains **Reset password**. Both use the existing protected `/reset-password` route; the setup query changes wording, not authorization. The saved template is `supabase/templates/recovery.html`, declared in `supabase/config.toml`.
+
+### Business timezone
+
+Hope ERP uses **Asia/Manila (UTC+8)** for displayed timestamps, audit/catalogue/HR stamps, report generation times, sale/payment date defaults and today's validation/access checks. Protected database requests explicitly select the same timezone, and the database default is persisted as `Asia/Manila`. Existing timestamps keep their original instants; date-only business records are not shifted. Raw audit JSON remains source evidence. The fixed-target `scripts/set-erp-timezone.sql` changes configuration only and does not add migration-ledger entries.
+
 
 Users with the `customers.view` right can open the Customers page from the dashboard. The list defaults to active customers and supports searching by customer number, name, and address, payment-term filtering, and pagination. Active customer records are retrieved through the `customer_active` database view, which excludes soft-deleted records. Users need matching `customers.add`, `customers.edit`, `customers.delete`, or `customers.restore` rights to use those actions. The server checks permissions, while database policies control row access.
 
@@ -148,7 +154,7 @@ The application is deployed and the repository contains scoped database, import,
 
 ![Evidence boundaries from references through local checks to hosted delivery and human records](docs/erp/release-evidence.svg)
 
-The final application is live at **https://patchwork-production.vercel.app**: source `e953bd7eb7ef6454ad406d87712f02cade55d1a1`, deployment `dpl_7GQN2Lqrx3wjwSWq9tXQiETkeoaZ`. It includes stock counts, product/customer/HR archive and restore, whole sale quantities, report snapshots, permission fixes, Sales pagination and recovery-account binding. The database has **50 exact ERP migration sources /62 ledger entries**; preservation checks retain the original/imported records and financial totals. Final local verification passed **383 tests / zero failures / seven explicit skips** and the production build. The separate122-case three-role browser sweep retains its earlier build boundary. Deployment identities and scoped runtime receipts are recorded in the release register.
+The final application is live at **https://patchwork-production.vercel.app**: source `ecc8bd1db99ca2022029eeb1042a93c2c2f74b7e`, deployment `dpl_8gYCPJZjQufX7FjXyAaXXBvKuCSH`. It includes sitewide UTC+8, initial **Set password** wording, stock counts, product/customer/HR archive and restore, whole sale quantities, report snapshots, permission fixes, Sales pagination and recovery-account binding. The database has **50 exact ERP migration sources /62 ledger entries**; preservation checks retain the original/imported records and financial totals. Final local verification passed **393 tests / zero failures / seven explicit skips** and the production build. Promotion readback passed six checks with 16 assets; both live setup/recovery headings passed. The separate122-case three-role browser sweep retains its earlier build boundary. Deployment identities and scoped runtime receipts are recorded in the release register.
 
 ## Database Migration Setup
 
